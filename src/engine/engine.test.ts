@@ -22,6 +22,12 @@ import {
   sampleHabitatLightingFrame,
 } from './habitatLighting';
 import {
+  DEFAULT_SPRING_PHYSICS_CONFIG,
+  getSpeciesSpringProfile,
+  resolveSpringPhysicsConfig,
+  SpringPhysicsEngine,
+} from './springPhysics';
+import {
   analyzeChatSentiment,
   createEmotionMachine,
   getEmotionRigAdjustment,
@@ -889,6 +895,79 @@ test('buildStandaloneHtmlBundle embeds habitat lighting FX filter and zero exter
   assert.ok(html.includes('id="envBounce"'));
   assert.ok(html.includes('id="envPostFx"'));
   assert.ok(!/https?:\/\//i.test(html), 'Exported habitat lighting HTML bundle must contain zero external URLs');
+});
+
+test('springPhysics differentiates all 6 species, responds to impulses stably, and settles without NaN', () => {
+  const labels = new Set<string>();
+  for (const sp of BUILTIN_SPECIES) {
+    const prof = getSpeciesSpringProfile(sp);
+    labels.add(prof.label);
+    assert.ok(prof.channels.tail.stiffness > 0);
+    assert.ok(prof.channels.squash.damping > 0);
+  }
+  assert.equal(labels.size, BUILTIN_SPECIES.length);
+
+  const raccoon = BUILTIN_SPECIES.find((s) => s.id === 'raccoon')!;
+  const bandit = createProfileFromSpecies(BUILTIN_PROFILES[0], raccoon);
+  const engine = new SpringPhysicsEngine(raccoon);
+  const baseFrame = stepRigFrame(
+    bandit,
+    {
+      timeMs: 0,
+      emotion: 'neutral',
+      gestureId: 'none',
+      gestureStartMs: 0,
+      pointerX: 0,
+      pointerY: 0,
+      isSpeaking: false,
+      viseme: 'rest',
+      audioOpenness: 0,
+    },
+    createRigMemory('neutral')
+  );
+
+  // Initialize clock then trigger tap impulse
+  engine.step(baseFrame, 0, DEFAULT_SPRING_PHYSICS_CONFIG);
+  engine.triggerInteractionImpulse('tap');
+  const peak = engine.step(baseFrame, 45, DEFAULT_SPRING_PHYSICS_CONFIG);
+  assert.ok(peak.physics && peak.physics.energy > 0.05, 'Tap impulse should excite spring energy');
+  assert.notEqual(peak.bones.tail.rot, baseFrame.bones.tail.rot, 'Tail spring should deflect on tap');
+  assert.notEqual(peak.bones.earL.rot, baseFrame.bones.earL.rot, 'Ear spring should deflect on tap');
+
+  // Huge frame gap (tab switch) must remain finite and settle cleanly
+  let settled = peak;
+  for (let t = 90; t <= 4500; t += 45) {
+    settled = engine.step(baseFrame, t, DEFAULT_SPRING_PHYSICS_CONFIG);
+    assert.ok(Number.isFinite(settled.bones.tail.rot));
+    assert.ok(Number.isFinite(settled.bones.torso.scaleY));
+  }
+  assert.ok((settled.physics?.energy ?? 1) < (peak.physics?.energy ?? 0), 'Damped springs must settle over time');
+
+  // Disabled physics zeroes offsets cleanly
+  const off = engine.step(baseFrame, 4550, { ...DEFAULT_SPRING_PHYSICS_CONFIG, enabled: false });
+  assert.equal(off.physics?.energy, 0);
+  assert.equal(off.bones.tail.rot, baseFrame.bones.tail.rot);
+
+  // Config clamping safety
+  const clamped = resolveSpringPhysicsConfig({
+    ...bandit,
+    springPhysics: { enabled: true, strength: 300, stiffness: 9, damping: 0.01 },
+  });
+  assert.equal(clamped.strength, 150);
+  assert.equal(clamped.stiffness, 1.8);
+  assert.equal(clamped.damping, 0.5);
+});
+
+test('buildStandaloneHtmlBundle embeds spring physics profile and zero external URLs', () => {
+  const bandit = createProfileFromSpecies(
+    BUILTIN_PROFILES[0],
+    BUILTIN_SPECIES.find((s) => s.id === 'raccoon')!
+  );
+  const html = buildStandaloneHtmlBundle(bandit, { includeEditor: true });
+  assert.ok(html.includes('SPRING_PROFILE'));
+  assert.ok(html.includes('SPRING_CFG'));
+  assert.ok(html.includes('joltSprings'));
+  assert.ok(!/https?:\/\//i.test(html), 'Exported spring physics HTML bundle must contain zero external URLs');
 });
 
 

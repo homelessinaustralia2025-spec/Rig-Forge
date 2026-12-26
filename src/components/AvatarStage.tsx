@@ -249,6 +249,9 @@ export function AvatarStage({
         data-lighting-intensity={lightingConfig.intensity}
         data-lighting-rim={lightingProfile?.rimColor ?? ''}
         data-lighting-mode={lightingProfile?.mode ?? ''}
+        data-physics-enabled={frame.physics?.enabled === false ? 'off' : 'on'}
+        data-physics-strength={frame.physics?.strength ?? 100}
+        data-physics-energy={Math.round((frame.physics?.energy ?? 0) * 100)}
         onPointerMove={(e) => {
           if (activeHandle) return;
           const rect = stageRef.current?.getBoundingClientRect();

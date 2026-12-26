@@ -17,6 +17,8 @@ import {
 } from './environmentEngine';
 import { buildSoundscapeRecipe } from './ambientAudioEngine';
 import { buildHabitatLightingProfile, resolveLightingConfig } from './habitatLighting';
+import { getSpeciesSpringProfile, resolveSpringPhysicsConfig } from './springPhysics';
+import { getEffectiveSpecies } from './species';
 
 export interface ExportBundleOptions {
   includeEditor: boolean;
@@ -44,7 +46,9 @@ export function buildStandaloneHtmlBundle(
   const envAudioRecipe = buildSoundscapeRecipe(activeEnvironment);
   const envLighting = buildHabitatLightingProfile(activeEnvironment);
   const envLightingFx = resolveLightingConfig(activeEnvironment);
-  const bakedProfile = { ...profile, environment: activeEnvironment };
+  const springProfile = getSpeciesSpringProfile(getEffectiveSpecies(profile));
+  const springCfg = resolveSpringPhysicsConfig(profile);
+  const bakedProfile = { ...profile, environment: activeEnvironment, springPhysics: springCfg };
   const safeProfileJson = JSON.stringify(bakedProfile).replace(/</g, '\\u003c');
   const safeEmotionsJson = JSON.stringify(EMOTION_POSES).replace(/</g, '\\u003c');
   const safeVisemesJson = JSON.stringify(VISEME_SHAPES).replace(/</g, '\\u003c');
@@ -59,6 +63,8 @@ export function buildStandaloneHtmlBundle(
   const safeEnvAudioJson = JSON.stringify(envAudioRecipe).replace(/</g, '\\u003c');
   const safeEnvLightingJson = JSON.stringify(envLighting).replace(/</g, '\\u003c');
   const safeEnvLightingFxJson = JSON.stringify(envLightingFx).replace(/</g, '\\u003c');
+  const safeSpringProfileJson = JSON.stringify(springProfile).replace(/</g, '\\u003c');
+  const safeSpringCfgJson = JSON.stringify(springCfg).replace(/</g, '\\u003c');
   const titleText = `${profile.name} — Local Avatar Bundle`.replace(/[<>&"]/g, '');
 
   return `<!doctype html>
@@ -298,6 +304,15 @@ export function buildStandaloneHtmlBundle(
   var ENV_AUDIO_RECIPE = ${safeEnvAudioJson};
   var ENV_LIGHTING = ${safeEnvLightingJson};
   var ENV_LIGHTING_FX = ${safeEnvLightingFxJson};
+  var SPRING_PROFILE = ${safeSpringProfileJson};
+  var SPRING_CFG = ${safeSpringCfgJson};
+  var spState = { tail: 0, tailV: 0, ear: 0, earV: 0, sq: 0, sqV: 0, lastRot: 0, lastMs: 0 };
+  function joltSprings(mag) {
+    var m = mag || 1;
+    spState.tailV += -240 * m;
+    spState.earV += 210 * m;
+    spState.sqV += 1.35 * m;
+  }
   var ambientCtx = null, ambientGain = null, ambientFilter = null, ambientOn = false;
   var activeReactions = [];
   var lastReactionLabel = '';
@@ -620,6 +635,21 @@ export function buildStandaloneHtmlBundle(
     var prop = profile.visual.proportions;
     var vShape = VISEMES[viseme] || VISEMES.rest;
     var headRot = pose.headTilt + gRot + pointer.x * 4.5 + Math.sin(phase * 0.5) * 1.8 + rxOff.headRot;
+    var spTail = 0, spEar = 0, spSq = 0;
+    if (SPRING_CFG && SPRING_CFG.enabled && SPRING_CFG.strength > 0) {
+      var spDt = spState.lastMs ? clamp((now - spState.lastMs) / 1000, 0.001, 0.05) : 0.016;
+      var spVRot = (headRot - spState.lastRot) / spDt;
+      spState.lastRot = headRot; spState.lastMs = now;
+      var sk = SPRING_CFG.stiffness || 1, sc = SPRING_CFG.damping || 1, ss = SPRING_CFG.strength / 100;
+      var tp = SPRING_PROFILE.channels.tail, ep = SPRING_PROFILE.channels.earL, qp = SPRING_PROFILE.channels.squash;
+      spState.tailV += (-tp.stiffness * sk * spState.tail - tp.damping * sc * spState.tailV - spVRot * tp.inertia * 0.7) * spDt;
+      spState.tail = clamp(spState.tail + spState.tailV * spDt, -tp.maxValue, tp.maxValue);
+      spState.earV += (-ep.stiffness * sk * spState.ear - ep.damping * sc * spState.earV - spVRot * ep.inertia * 0.6) * spDt;
+      spState.ear = clamp(spState.ear + spState.earV * spDt, -ep.maxValue, ep.maxValue);
+      spState.sqV += (-qp.stiffness * sk * spState.sq - qp.damping * sc * spState.sqV) * spDt;
+      spState.sq = clamp(spState.sq + spState.sqV * spDt, -qp.maxValue, qp.maxValue);
+      spTail = spState.tail * ss; spEar = spState.ear * ss; spSq = spState.sq * ss;
+    }
     var torsoY = breath * 0.55 + rxOff.torsoY;
     var headY = -60 - (prop.neckLength - 1) * 16 + pose.headLift + gHeadY + rxOff.headY;
     var shW = 64 * prop.shoulderWidth;
@@ -735,7 +765,7 @@ export function buildStandaloneHtmlBundle(
       var cMaskSvg = sp.faceMask ? '<path d="M ' + (-hw * 0.96) + ' ' + sRig.eyeY + ' Q ' + (-hw * 0.45) + ' ' + (sRig.eyeY - 22) + ' 0 ' + (sRig.eyeY - 8) + ' Q ' + (hw * 0.45) + ' ' + (sRig.eyeY - 22) + ' ' + (hw * 0.96) + ' ' + sRig.eyeY + ' Q ' + (hw * 0.65) + ' ' + (sRig.eyeY + 22) + ' 0 ' + (sRig.eyeY + 8) + ' Q ' + (-hw * 0.65) + ' ' + (sRig.eyeY + 22) + ' ' + (-hw * 0.96) + ' ' + sRig.eyeY + ' Z" fill="' + p.hair + '" opacity="0.88"/>' : '';
       var cTailScale = sRig.tailScale * (1 + rxOff.tailPuff * 0.42);
       var cTailSvg = sp.tailType !== 'none'
-        ? '<g transform="translate(' + (tw * 0.6) + ',' + (th * 0.35) + ') rotate(' + (Math.sin(phase * 2.4) * 10 + rxOff.tailRot) + ')">' +
+        ? '<g transform="translate(' + (tw * 0.6) + ',' + (th * 0.35) + ') rotate(' + (Math.sin(phase * 2.4) * 10 + rxOff.tailRot + spTail) + ')">' +
           (rxOff.tailPuff > 0.08 ? '<ellipse cx="' + (52 * cTailScale) + '" cy="' + (-26 * cTailScale) + '" rx="' + (52 * cTailScale) + '" ry="' + (34 * cTailScale) + '" fill="' + p.skin + '" opacity="' + (rxOff.tailPuff * 0.4) + '"/>' : '') +
           '<path d="M 0 0 C ' + (42 * cTailScale) + ' ' + (-12 * cTailScale) + ' ' + (80 * cTailScale) + ' ' + (-38 * cTailScale) + ' ' + (96 * cTailScale) + ' ' + (-86 * cTailScale) + ' C ' + (108 * cTailScale) + ' ' + (-58 * cTailScale) + ' ' + (96 * cTailScale) + ' ' + (-12 * cTailScale) + ' ' + (62 * cTailScale) + ' ' + (18 * cTailScale) + ' Z" fill="' + p.skin + '" stroke="' + strokeCol + '" stroke-width="' + strokeW + '"/></g>'
         : '';
@@ -764,13 +794,13 @@ export function buildStandaloneHtmlBundle(
       svg.innerHTML = fxDefs +
         '<g transform="translate(200,' + sRig.rootY + ')">' +
           cPulseSvg +
-          '<g transform="translate(' + (sway * 0.35 + rxOff.headX) + ',' + (torsoY + hover + rxOff.hoverLift) + ') rotate(' + rxOff.torsoRot + ') scale(' + (1 - sq * 0.65 + rxOff.torsoScaleX) + ',' + (1 + sq + rxOff.torsoScaleY) + ')">' +
+          '<g transform="translate(' + (sway * 0.35 + rxOff.headX) + ',' + (torsoY + hover + rxOff.hoverLift) + ') rotate(' + rxOff.torsoRot + ') scale(' + (1 - (sq + spSq) * 0.65 + rxOff.torsoScaleX) + ',' + (1 + sq + spSq + rxOff.torsoScaleY) + ')">' +
             cOrbitSvg +
             cTailSvg +
             '<path d="' + cTorso + '" fill="' + p.primaryCloth + '" stroke="' + strokeCol + '" stroke-width="' + strokeW + '"/>' +
             (sp.bellyPatch ? '<ellipse cx="0" cy="' + (th * 0.22) + '" rx="' + (tw * 0.56) + '" ry="' + (th * 0.56) + '" fill="' + p.accent + '" opacity="0.72"/>' : '') +
             cBubbleSvg + cSporeSvg +
-            '<g transform="translate(' + (sway * 0.5) + ',' + (sRig.headY + gHeadY + rxOff.headY) + ') rotate(' + headRot + ') scale(' + prop.headScale + ')">' +
+            '<g transform="translate(' + (sway * 0.5) + ',' + (sRig.headY + gHeadY + rxOff.headY) + ') rotate(' + (headRot + spEar * 0.14) + ') scale(' + prop.headScale + ')">' +
               cEarsSvg +
               '<path d="' + cHead + '" fill="' + p.skin + '" stroke="' + strokeCol + '" stroke-width="' + strokeW + '"/>' +
               cMaskSvg +
@@ -935,7 +965,7 @@ export function buildStandaloneHtmlBundle(
     setAmbientPresence(true);
   });
   dropStage.addEventListener('pointerleave', function () { pointer.x = 0; pointer.y = 0; setAmbientPresence(false); });
-  dropStage.addEventListener('click', function () { dispatchInteraction('tap'); });
+  dropStage.addEventListener('click', function () { joltSprings(1.2); dispatchInteraction('tap'); });
 
   function applyToken(tok) {
     if (!tok) return;

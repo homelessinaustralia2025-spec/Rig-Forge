@@ -1,9 +1,12 @@
-import { Pause, Play, Shuffle, Sparkles, Zap } from 'lucide-react';
+import { Activity, Pause, Play, Shuffle, Sparkles, Zap } from 'lucide-react';
+import type { SpeciesSpringProfile } from '../engine/springPhysics';
 import type {
   BehaviorChannel,
   BehaviorProfile,
   BehaviorSnapshot,
   SpeciesDefinition,
+  SpringPhysicsConfig,
+  SpringPhysicsSnapshot,
 } from '../engine/types';
 
 interface BehaviorPanelProps {
@@ -11,12 +14,18 @@ interface BehaviorPanelProps {
   profileName: string;
   behaviorProfile: BehaviorProfile;
   snapshot: BehaviorSnapshot;
+  springProfile: SpeciesSpringProfile;
+  springConfig: SpringPhysicsConfig;
+  springSnapshot?: SpringPhysicsSnapshot;
   onIntensityChange: (value: number) => void;
   onTogglePaused: () => void;
   onRandomize: () => void;
   onResetDefault: () => void;
   onTriggerAction: (actionId: string) => void;
   onTriggerRandomTick: () => void;
+  onUpdateSpringConfig: (patch: Partial<SpringPhysicsConfig>) => void;
+  onResetSpringConfig: () => void;
+  onJoltPhysics: () => void;
 }
 
 const CHANNEL_LABELS: Record<BehaviorChannel, string> = {
@@ -47,14 +56,24 @@ export function BehaviorPanel({
   profileName,
   behaviorProfile,
   snapshot,
+  springProfile,
+  springConfig,
+  springSnapshot,
   onIntensityChange,
   onTogglePaused,
   onRandomize,
   onResetDefault,
   onTriggerAction,
   onTriggerRandomTick,
+  onUpdateSpringConfig,
+  onResetSpringConfig,
+  onJoltPhysics,
 }: BehaviorPanelProps) {
   const activeMap = new Map(snapshot.activeActions.map((a) => [a.id, a]));
+  const earsPct = Math.round((springSnapshot?.ears ?? 0) * 100);
+  const tailPct = Math.round((springSnapshot?.tail ?? 0) * 100);
+  const squashPct = Math.round((springSnapshot?.squash ?? 0) * 100);
+  const limbsPct = Math.round((springSnapshot?.limbs ?? 0) * 100);
 
   return (
     <div className="flex flex-col gap-5">
@@ -135,6 +154,149 @@ export function BehaviorPanel({
             className="ml-auto text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
           >
             Species Default
+          </button>
+        </div>
+      </section>
+
+      {/* Secondary Motion & Spring Physics */}
+      <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/65 p-3.5 flex flex-col gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              Spring Physics &amp; Follow-Through
+            </h3>
+            <p className="text-[11px] font-mono text-[var(--text-muted)] mt-0.5">
+              {springProfile.label}
+            </p>
+            <p className="text-[11px] text-[var(--text-secondary)] mt-0.5 leading-snug">
+              {springProfile.summary}
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={onJoltPhysics}
+              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)] hover:bg-[var(--surface-hover)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] cursor-pointer transition-colors"
+            >
+              <Activity className="w-3.5 h-3.5 text-[var(--accent)]" />
+              <span>Jolt</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onUpdateSpringConfig({ enabled: !springConfig.enabled })}
+              aria-pressed={springConfig.enabled}
+              className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
+                springConfig.enabled
+                  ? 'border-[var(--accent)] bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--surface-panel)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              {springConfig.enabled ? 'On' : 'Off'}
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center justify-between text-xs">
+              <label htmlFor="spring-strength-slider" className="font-medium text-[var(--text-primary)]">
+                Spring Strength
+              </label>
+              <span className="font-mono tabular-nums text-[var(--text-secondary)]">
+                {springConfig.enabled ? `${springConfig.strength}%` : 'Off'}
+              </span>
+            </div>
+            <input
+              id="spring-strength-slider"
+              type="range"
+              min={0}
+              max={150}
+              step={5}
+              disabled={!springConfig.enabled}
+              value={springConfig.strength}
+              onChange={(e) => onUpdateSpringConfig({ strength: Number(e.target.value) })}
+              className="w-full accent-[var(--accent)] cursor-pointer disabled:opacity-40"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center justify-between text-[11px]">
+                <label htmlFor="spring-stiffness-slider" className="text-[var(--text-secondary)]">
+                  Snap (Stiffness)
+                </label>
+                <span className="font-mono tabular-nums text-[var(--text-primary)]">
+                  {springConfig.stiffness.toFixed(2)}×
+                </span>
+              </div>
+              <input
+                id="spring-stiffness-slider"
+                type="range"
+                min={0.5}
+                max={1.8}
+                step={0.05}
+                disabled={!springConfig.enabled}
+                value={springConfig.stiffness}
+                onChange={(e) => onUpdateSpringConfig({ stiffness: Number(e.target.value) })}
+                className="w-full accent-[var(--accent)] cursor-pointer disabled:opacity-40"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center justify-between text-[11px]">
+                <label htmlFor="spring-damping-slider" className="text-[var(--text-secondary)]">
+                  Damping
+                </label>
+                <span className="font-mono tabular-nums text-[var(--text-primary)]">
+                  {springConfig.damping.toFixed(2)}×
+                </span>
+              </div>
+              <input
+                id="spring-damping-slider"
+                type="range"
+                min={0.5}
+                max={1.8}
+                step={0.05}
+                disabled={!springConfig.enabled}
+                value={springConfig.damping}
+                onChange={(e) => onUpdateSpringConfig({ damping: Number(e.target.value) })}
+                className="w-full accent-[var(--accent)] cursor-pointer disabled:opacity-40"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Live damped spring channel meters */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-[var(--border-subtle)]">
+          {[
+            { label: 'Ears', pct: earsPct },
+            { label: 'Tail', pct: tailPct },
+            { label: 'Squash', pct: squashPct },
+            { label: 'Limbs', pct: limbsPct },
+          ].map((m) => (
+            <div key={m.label} className="flex flex-col gap-1 min-w-0">
+              <div className="flex items-center justify-between text-[10px] gap-1">
+                <span className="text-[var(--text-muted)]">{m.label}</span>
+                <span className="font-mono tabular-nums text-[var(--text-secondary)]">{m.pct}%</span>
+              </div>
+              <div className="h-1.5 rounded-full bg-[var(--border-subtle)]/80 overflow-hidden">
+                <div
+                  className="h-full bg-[var(--accent)] transition-[width] duration-75"
+                  style={{ width: `${Math.min(100, m.pct)}%` }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)]">
+          <span>Lower damping increases overshoot &amp; jelly wobble.</span>
+          <button
+            type="button"
+            onClick={onResetSpringConfig}
+            className="font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+          >
+            Reset
           </button>
         </div>
       </section>

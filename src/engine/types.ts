@@ -270,6 +270,7 @@ export interface AvatarProfile {
   movement: MovementSignature;
   voice: VoiceProfileHooks;
   environment?: EnvironmentLayer;
+  springPhysics?: SpringPhysicsConfig;
 }
 
 export interface EmotionPose {
@@ -338,6 +339,29 @@ export interface RigFrameState {
   emotionWeights: Record<EmotionId, number>;
   morphs?: SpeciesMorphState;
   behaviorOffsets?: BehaviorAdditiveOffsets;
+  physics?: SpringPhysicsSnapshot;
+}
+
+export interface SpringPhysicsConfig {
+  enabled: boolean;
+  strength: number;  // 0 - 150 (%)
+  stiffness: number; // 0.5 - 1.8 multiplier
+  damping: number;   // 0.5 - 1.8 multiplier (lower = bouncier)
+}
+
+export interface SpringPhysicsSnapshot {
+  profileId: string;
+  profileLabel: string;
+  enabled: boolean;
+  strength: number;
+  ears: number;    // 0 - 1 normalized displacement
+  tail: number;    // 0 - 1
+  squash: number;  // 0 - 1
+  limbs: number;   // 0 - 1
+  energy: number;  // 0 - 1 overall secondary motion activity
+  tailAngleDelta: number;
+  earLAngleDelta: number;
+  squashDelta: number;
 }
 
 export interface SentenceSegment {

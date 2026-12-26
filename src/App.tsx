@@ -22,6 +22,12 @@ import {
   randomizeEnvironment,
 } from './engine/environmentEngine';
 import {
+  DEFAULT_SPRING_PHYSICS_CONFIG,
+  getSpeciesSpringProfile,
+  resolveSpringPhysicsConfig,
+  SpringPhysicsEngine,
+} from './engine/springPhysics';
+import {
   InteractionEngine,
   type InteractionLogEntry,
   type InteractionType,
@@ -78,6 +84,7 @@ import type {
   RigFrameState,
   SpeciesDefinition,
   SpeechPlan,
+  SpringPhysicsConfig,
   VisemeId,
 } from './engine/types';
 
@@ -220,6 +227,9 @@ export default function App() {
   const speechEngineRef = useRef<SpeechEngine>(new SpeechEngine());
   const interactionEngineRef = useRef<InteractionEngine>(new InteractionEngine(90));
   const ambientAudioRef = useRef<AmbientAudioEngine>(new AmbientAudioEngine());
+  const springPhysicsRef = useRef<SpringPhysicsEngine>(
+    new SpringPhysicsEngine(getEffectiveSpecies(loadInitialProfiles().find((p) => p.id === 'pip-frog') ?? loadInitialProfiles()[0]))
+  );
 
   const activeProfile = useMemo(
     () => profiles.find((p) => p.id === activeId) ?? profiles[0],
@@ -346,6 +356,7 @@ export default function App() {
       setBehaviorProfile(nextBeh);
       setBehaviorSnapshot(behaviorEngineRef.current.getSnapshot());
     }
+    springPhysicsRef.current.setSpecies(sp);
   }, [activeProfile]);
 
   // Persist profiles & custom species locally
@@ -382,6 +393,9 @@ export default function App() {
 
   const triggerGesture = useCallback((gestureId: GestureId) => {
     gestureRef.current = { id: gestureId, startMs: performance.now() };
+    if (gestureId !== 'none') {
+      springPhysicsRef.current.triggerJolt(gestureId === 'bounce' || gestureId === 'recoil' ? 1.15 : 0.72, gestureId === 'tilt' ? -1 : 1);
+    }
   }, []);
 
   const stopSpeech = useCallback(() => {
@@ -405,6 +419,7 @@ export default function App() {
       });
       behaviorEngineRef.current.injectInteractionOverride(res.overrideActions, now);
       setBehaviorSnapshot(behaviorEngineRef.current.update(now));
+      springPhysicsRef.current.triggerInteractionImpulse(type);
       setInteractionLog([...interactionEngineRef.current.getLog()]);
       setLastInteractionLabel(res.entry.reactionLabel);
       if (options?.triggerGestureToo && res.suggestedGesture && res.suggestedGesture !== 'none') {
@@ -640,7 +655,7 @@ export default function App() {
       const behSnap = behaviorEngineRef.current.update(nowMs);
       setBehaviorSnapshot(behSnap);
 
-      const nextFrame = stepRigFrame(
+      const rawFrame = stepRigFrame(
         profileRef.current,
         {
           timeMs: nowMs,
@@ -659,6 +674,11 @@ export default function App() {
         },
         rigMemoryRef.current
       );
+
+      const springCfg = prefersReduced
+        ? { ...resolveSpringPhysicsConfig(profileRef.current), enabled: false }
+        : resolveSpringPhysicsConfig(profileRef.current);
+      const nextFrame = springPhysicsRef.current.step(rawFrame, nowMs, springCfg);
 
       setEnvironmentTimeMs(nowMs);
       setFrame(nextFrame);
@@ -1248,12 +1268,38 @@ export default function App() {
                   profileName={activeProfile.name}
                   behaviorProfile={behaviorProfile}
                   snapshot={behaviorSnapshot}
+                  springProfile={getSpeciesSpringProfile(getEffectiveSpecies(activeProfile))}
+                  springConfig={resolveSpringPhysicsConfig(activeProfile)}
+                  springSnapshot={frame.physics}
                   onIntensityChange={handleBehaviorIntensityChange}
                   onTogglePaused={handleToggleBehaviorPaused}
                   onRandomize={handleRandomizeBehavior}
                   onResetDefault={handleResetBehaviorDefault}
                   onTriggerAction={handleTriggerBehaviorAction}
                   onTriggerRandomTick={handleTriggerRandomTick}
+                  onUpdateSpringConfig={(patch: Partial<SpringPhysicsConfig>) => {
+                    const currentCfg = resolveSpringPhysicsConfig(activeProfile);
+                    updateActiveProfile({
+                      ...activeProfile,
+                      updatedAt: new Date().toISOString(),
+                      springPhysics: {
+                        ...currentCfg,
+                        ...patch,
+                      },
+                    });
+                  }}
+                  onResetSpringConfig={() => {
+                    updateActiveProfile({
+                      ...activeProfile,
+                      updatedAt: new Date().toISOString(),
+                      springPhysics: { ...DEFAULT_SPRING_PHYSICS_CONFIG },
+                    });
+                    springPhysicsRef.current.reset();
+                    showNotice(`Reset ${activeProfile.name} springs to species default`);
+                  }}
+                  onJoltPhysics={() => {
+                    springPhysicsRef.current.triggerJolt(1.35, 1);
+                  }}
                 />
               )}
 
