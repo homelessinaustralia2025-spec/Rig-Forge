@@ -1,0 +1,1427 @@
+import type {
+  BehaviorActionDef,
+  BehaviorActiveAction,
+  BehaviorAdditiveOffsets,
+  BehaviorCurve,
+  BehaviorLogEntry,
+  BehaviorProfile,
+  BehaviorSnapshot,
+  SpeciesDefinition,
+} from './types';
+
+export const ZERO_BEHAVIOR_OFFSETS: BehaviorAdditiveOffsets = {
+  torsoY: 0,
+  torsoRot: 0,
+  torsoScaleX: 0,
+  torsoScaleY: 0,
+  headRot: 0,
+  headY: 0,
+  headX: 0,
+  earLRot: 0,
+  earRRot: 0,
+  tailRot: 0,
+  limbLRot: 0,
+  limbRRot: 0,
+  limbLY: 0,
+  limbRY: 0,
+  snoutX: 0,
+  snoutY: 0,
+  blinkAdd: 0,
+  throatSwell: 0,
+  tongueFlick: 0,
+  antennaBob: 0,
+  antennaBallSpin: 0,
+  prismRot: 0,
+  orbPulse: 0,
+  coreShimmer: 0,
+  sporeRelease: 0,
+  bubblePop: 0,
+  oozeWave: 0,
+  sneezeJolt: 0,
+  hoverLift: 0,
+  colorCycle: 0,
+  tailPuff: 0,
+  reactionGlow: 0,
+};
+
+const OFFSET_KEYS = Object.keys(ZERO_BEHAVIOR_OFFSETS) as Array<keyof BehaviorAdditiveOffsets>;
+
+function clamp(v: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, v));
+}
+
+function createSeededRng(seed: number): () => number {
+  let s = (Math.floor(seed) >>> 0) || 1;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+function rangeWithRng(rng: () => number, min: number, max: number): number {
+  return min + (max - min) * rng();
+}
+
+export function evaluateBehaviorCurve(progress: number, curve: BehaviorCurve): number {
+  const p = clamp(progress, 0, 1);
+  switch (curve) {
+    case 'sine':
+      return Math.sin(p * Math.PI * 2);
+    case 'pulse':
+      return Math.sin(p * Math.PI);
+    case 'doublePulse': {
+      const a = p < 0.45 ? Math.sin((p / 0.45) * Math.PI) : 0;
+      const b = p > 0.55 ? Math.sin(((p - 0.55) / 0.45) * Math.PI) : 0;
+      return Math.max(a, b);
+    }
+    case 'flick':
+      // Fast snap out, slightly slower ease back
+      if (p < 0.25) return p / 0.25;
+      return Math.pow(1 - (p - 0.25) / 0.75, 1.8);
+    case 'snap':
+      // Damped micro-oscillation for twitches / sneezes
+      return Math.sin(p * Math.PI * 4) * Math.pow(1 - p, 1.5);
+    default:
+      return Math.sin(p * Math.PI);
+  }
+}
+
+function buildHumanoidProfile(seed: number): BehaviorProfile {
+  return {
+    id: 'beh-humanoid',
+    name: 'Composed Humanoid Idle',
+    speciesId: 'humanoid',
+    summary: 'Subtle breathing, occasional blinking, slight posture shifts, and calm head tilts.',
+    seed,
+    tickWindowMs: [4500, 9500],
+    sequence: [
+      {
+        id: 'hum-breath',
+        label: 'Subtle Breathing',
+        channel: 'breath',
+        description: 'Gentle chest rise and shoulder settle.',
+        durationMs: 2600,
+        minIntervalMs: 1200,
+        maxIntervalMs: 2600,
+        repeatRange: [1, 2],
+        intensity: 0.65,
+        curve: 'pulse',
+        offsets: { torsoY: -3.2, torsoScaleY: 0.018, headY: -1.4 },
+      },
+      {
+        id: 'hum-blink',
+        label: 'Occasional Blink',
+        channel: 'blink',
+        description: 'Natural eyelid closure with occasional double blink.',
+        durationMs: 240,
+        minIntervalMs: 1800,
+        maxIntervalMs: 4200,
+        repeatRange: [1, 2],
+        intensity: 1.0,
+        curve: 'pulse',
+        offsets: { blinkAdd: 1.0 },
+      },
+      {
+        id: 'hum-posture',
+        label: 'Posture Shift',
+        channel: 'posture',
+        description: 'Weight settles subtly left-to-right across the torso.',
+        durationMs: 2200,
+        minIntervalMs: 2400,
+        maxIntervalMs: 4800,
+        repeatRange: [1, 1],
+        intensity: 0.6,
+        curve: 'sine',
+        offsets: { torsoRot: 2.8, torsoY: 2.0, limbLRot: -3.2, limbRRot: 3.2 },
+      },
+      {
+        id: 'hum-tilt',
+        label: 'Head Tilt',
+        channel: 'head',
+        description: 'Reflective slight head angle while listening.',
+        durationMs: 1700,
+        minIntervalMs: 2200,
+        maxIntervalMs: 4500,
+        repeatRange: [1, 1],
+        intensity: 0.72,
+        curve: 'pulse',
+        offsets: { headRot: 5.5, headY: 1.6 },
+      },
+    ],
+    ticks: [
+      {
+        id: 'hum-tick-tilt',
+        label: 'Quick Head Tilt',
+        channel: 'tick',
+        description: 'Sudden curious micro-tilt.',
+        durationMs: 650,
+        minIntervalMs: 4500,
+        maxIntervalMs: 9000,
+        repeatRange: [1, 1],
+        intensity: 0.85,
+        curve: 'flick',
+        isTick: true,
+        offsets: { headRot: -7.5, headY: -2.0 },
+      },
+      {
+        id: 'hum-tick-doubleblink',
+        label: 'Double Blink',
+        channel: 'blink',
+        description: 'Quick attentive double blink.',
+        durationMs: 420,
+        minIntervalMs: 5000,
+        maxIntervalMs: 9800,
+        repeatRange: [1, 1],
+        intensity: 1.0,
+        curve: 'doublePulse',
+        isTick: true,
+        offsets: { blinkAdd: 1.0 },
+      },
+      {
+        id: 'hum-tick-sneeze',
+        label: 'Small Sneeze',
+        channel: 'tick',
+        description: 'Quick inhale and forward jolt.',
+        durationMs: 580,
+        minIntervalMs: 7500,
+        maxIntervalMs: 14000,
+        repeatRange: [1, 1],
+        intensity: 0.82,
+        curve: 'flick',
+        isTick: true,
+        offsets: { headY: 6.5, torsoY: 4.5, blinkAdd: 0.95, sneezeJolt: 1.0, headRot: 5 },
+      },
+    ],
+  };
+}
+
+function buildPondFrogProfile(seed: number): BehaviorProfile {
+  return {
+    id: 'beh-frog',
+    name: 'Pond Frog Idle',
+    speciesId: 'frog',
+    summary: 'Vocal sac throat swelling, relaxed blinks, quick tongue flicks, and webbed leg shifts.',
+    seed,
+    tickWindowMs: [3800, 8200],
+    sequence: [
+      {
+        id: 'frog-throat',
+        label: 'Throat Swelling',
+        channel: 'throat',
+        description: 'Rhythmic amphibian vocal sac expansion.',
+        durationMs: 1400,
+        minIntervalMs: 900,
+        maxIntervalMs: 2200,
+        repeatRange: [1, 3],
+        intensity: 0.85,
+        curve: 'pulse',
+        offsets: { throatSwell: 0.95, headY: -1.8, torsoScaleY: 0.03 },
+      },
+      {
+        id: 'frog-blink',
+        label: 'Slow Pond Blink',
+        channel: 'blink',
+        description: 'Independent eyelid blink on turret eyes.',
+        durationMs: 260,
+        minIntervalMs: 1400,
+        maxIntervalMs: 3200,
+        repeatRange: [1, 2],
+        intensity: 1.0,
+        curve: 'pulse',
+        offsets: { blinkAdd: 1.0, headY: 1.2 },
+      },
+      {
+        id: 'frog-tongue',
+        label: 'Tongue Flick',
+        channel: 'tongue',
+        description: 'Fast darting tongue flick to sample the air.',
+        durationMs: 420,
+        minIntervalMs: 2200,
+        maxIntervalMs: 4800,
+        repeatRange: [1, 1],
+        intensity: 0.92,
+        curve: 'flick',
+        offsets: { tongueFlick: 1.0, headY: -2.0, throatSwell: 0.3 },
+      },
+      {
+        id: 'frog-leg',
+        label: 'Leg Shift',
+        channel: 'limbs',
+        description: 'Subtle crouch and webbed foot adjustment.',
+        durationMs: 1100,
+        minIntervalMs: 1800,
+        maxIntervalMs: 3800,
+        repeatRange: [1, 2],
+        intensity: 0.78,
+        curve: 'sine',
+        offsets: { limbLRot: 8.5, limbRRot: -8.5, torsoY: 2.5, torsoScaleX: 0.025 },
+      },
+    ],
+    ticks: [
+      {
+        id: 'frog-tick-tongue',
+        label: 'Bug-Catch Flick',
+        channel: 'tongue',
+        description: 'Sudden rapid tongue snap.',
+        durationMs: 380,
+        minIntervalMs: 3500,
+        maxIntervalMs: 7500,
+        repeatRange: [1, 1],
+        intensity: 1.0,
+        curve: 'flick',
+        isTick: true,
+        offsets: { tongueFlick: 1.0, torsoY: -3.2, headRot: -4.5 },
+      },
+      {
+        id: 'frog-tick-croak',
+        label: 'Double Croak Swell',
+        channel: 'throat',
+        description: 'Two buoyant vocal sac puffs.',
+        durationMs: 920,
+        minIntervalMs: 4500,
+        maxIntervalMs: 9000,
+        repeatRange: [1, 1],
+        intensity: 0.95,
+        curve: 'doublePulse',
+        isTick: true,
+        offsets: { throatSwell: 1.0, torsoScaleX: 0.04, torsoScaleY: 0.04, headY: -3.0 },
+      },
+      {
+        id: 'frog-tick-sneeze',
+        label: 'Mist Sneeze',
+        channel: 'tick',
+        description: 'Bouncy micro-hop sneeze.',
+        durationMs: 520,
+        minIntervalMs: 6500,
+        maxIntervalMs: 12000,
+        repeatRange: [1, 1],
+        intensity: 0.9,
+        curve: 'flick',
+        isTick: true,
+        offsets: { sneezeJolt: 1.0, hoverLift: -8, blinkAdd: 0.9, headRot: 6 },
+      },
+    ],
+  };
+}
+
+function buildPipPresetProfile(seed: number): BehaviorProfile {
+  return {
+    id: 'beh-pip-frog',
+    name: 'Pip Energetic Frog',
+    speciesId: 'frog',
+    presetId: 'pip-frog',
+    summary: 'Bouncy hover, rapid blinking, cheerful head wobble, agile tail flicks, and playful tongue darts.',
+    seed,
+    tickWindowMs: [2800, 6200],
+    sequence: [
+      {
+        id: 'pip-bounce',
+        label: 'Bouncy Hover',
+        channel: 'posture',
+        description: 'Springy buoyant micro-hops keeping Pip light on their feet.',
+        durationMs: 1150,
+        minIntervalMs: 400,
+        maxIntervalMs: 1100,
+        repeatRange: [2, 3],
+        intensity: 0.88,
+        curve: 'pulse',
+        offsets: { hoverLift: -7.5, torsoScaleY: 0.045, torsoScaleX: -0.028, headY: -2.6 },
+      },
+      {
+        id: 'pip-blink',
+        label: 'Rapid Blinking',
+        channel: 'blink',
+        description: 'Quick double blinks full of curiosity.',
+        durationMs: 360,
+        minIntervalMs: 1100,
+        maxIntervalMs: 2500,
+        repeatRange: [1, 2],
+        intensity: 1.0,
+        curve: 'doublePulse',
+        offsets: { blinkAdd: 1.0 },
+      },
+      {
+        id: 'pip-wobble',
+        label: 'Head Wobble',
+        channel: 'head',
+        description: 'Lively side-to-side head tilt oscillation.',
+        durationMs: 1050,
+        minIntervalMs: 900,
+        maxIntervalMs: 2200,
+        repeatRange: [1, 2],
+        intensity: 0.84,
+        curve: 'sine',
+        offsets: { headRot: 8.5, headX: 3.2, throatSwell: 0.35 },
+      },
+      {
+        id: 'pip-tail',
+        label: 'Tail Flick',
+        channel: 'tail',
+        description: 'Brisk little tadpole-tail flick behind the body.',
+        durationMs: 560,
+        minIntervalMs: 800,
+        maxIntervalMs: 1900,
+        repeatRange: [2, 3],
+        intensity: 0.9,
+        curve: 'flick',
+        offsets: { tailRot: 22, torsoRot: 2.2 },
+      },
+      {
+        id: 'pip-throat',
+        label: 'Throat Swell',
+        channel: 'throat',
+        description: 'Soft glowing vocal sac pulse between hops.',
+        durationMs: 1000,
+        minIntervalMs: 1200,
+        maxIntervalMs: 2600,
+        repeatRange: [1, 2],
+        intensity: 0.78,
+        curve: 'pulse',
+        offsets: { throatSwell: 0.88, torsoScaleX: 0.025 },
+      },
+    ],
+    ticks: [
+      {
+        id: 'pip-tick-tongue',
+        label: 'Tongue Flick',
+        channel: 'tongue',
+        description: 'Playful darting tongue snap.',
+        durationMs: 420,
+        minIntervalMs: 3200,
+        maxIntervalMs: 6500,
+        repeatRange: [1, 1],
+        intensity: 1.0,
+        curve: 'flick',
+        isTick: true,
+        offsets: { tongueFlick: 1.0, headY: -2.8, throatSwell: 0.45 },
+      },
+      {
+        id: 'pip-tick-wobble',
+        label: 'Excited Head Tilt',
+        channel: 'tick',
+        description: 'Sudden curious head snap.',
+        durationMs: 500,
+        minIntervalMs: 3000,
+        maxIntervalMs: 6200,
+        repeatRange: [1, 1],
+        intensity: 0.92,
+        curve: 'snap',
+        isTick: true,
+        offsets: { headRot: -12, hoverLift: -4.5, earLRot: -8, earRRot: 8 },
+      },
+      {
+        id: 'pip-tick-sneeze',
+        label: 'Tiny Sneeze',
+        channel: 'tick',
+        description: 'Sudden bouncy micro-sneeze.',
+        durationMs: 480,
+        minIntervalMs: 5500,
+        maxIntervalMs: 10500,
+        repeatRange: [1, 1],
+        intensity: 0.88,
+        curve: 'flick',
+        isTick: true,
+        offsets: { sneezeJolt: 1.0, blinkAdd: 1.0, hoverLift: -9.5, headY: 4.5, tailRot: -16 },
+      },
+    ],
+  };
+}
+
+function buildRaccoonProfile(seed: number, presetId?: string): BehaviorProfile {
+  const isBandit = presetId === 'bandit-raccoon';
+  return {
+    id: isBandit ? 'beh-bandit-raccoon' : 'beh-raccoon',
+    name: isBandit ? 'Bandit Mischief Idle' : 'Bandit Raccoon Idle',
+    speciesId: 'raccoon',
+    presetId,
+    summary: isBandit
+      ? 'Bushy tail wag, inquisitive ear rotation, rapid nose twitch, and paw adjustments.'
+      : 'Tail sway, alert ear rotation, nose twitch, and nimble paw adjustment.',
+    seed,
+    tickWindowMs: [3200, 7400],
+    sequence: [
+      {
+        id: 'rac-tail',
+        label: isBandit ? 'Bushy Tail Wag' : 'Tail Sway',
+        channel: 'tail',
+        description: 'Smooth ringed-tail sweep behind the torso.',
+        durationMs: 1800,
+        minIntervalMs: 600,
+        maxIntervalMs: 1800,
+        repeatRange: [2, 3],
+        intensity: isBandit ? 0.9 : 0.78,
+        curve: 'sine',
+        offsets: { tailRot: isBandit ? 20 : 14, torsoRot: 1.8 },
+      },
+      {
+        id: 'rac-ears',
+        label: 'Ear Rotation',
+        channel: 'ears',
+        description: 'Alert swiveling of rounded bandit ears.',
+        durationMs: 900,
+        minIntervalMs: 1200,
+        maxIntervalMs: 2800,
+        repeatRange: [1, 2],
+        intensity: 0.85,
+        curve: 'flick',
+        offsets: { earLRot: -13, earRRot: 11, headRot: -2.2 },
+      },
+      {
+        id: 'rac-nose',
+        label: 'Nose Twitch',
+        channel: 'snout',
+        description: 'Quick sniffing twitch along the muzzle.',
+        durationMs: 480,
+        minIntervalMs: 1400,
+        maxIntervalMs: 3200,
+        repeatRange: [1, 3],
+        intensity: 0.95,
+        curve: 'doublePulse',
+        offsets: { snoutY: -3.2, snoutX: 1.6, headY: -0.9 },
+      },
+      {
+        id: 'rac-paws',
+        label: 'Paw Adjustment',
+        channel: 'limbs',
+        description: 'Nimble shifting of front paws.',
+        durationMs: 1100,
+        minIntervalMs: 1600,
+        maxIntervalMs: 3600,
+        repeatRange: [1, 2],
+        intensity: 0.74,
+        curve: 'sine',
+        offsets: { limbLRot: 10, limbRRot: -10, limbLY: -3.5, limbRY: 3.5 },
+      },
+    ],
+    ticks: [
+      {
+        id: 'rac-tick-ear',
+        label: 'Sudden Ear Twitch',
+        channel: 'ears',
+        description: 'Sharp independent ear flick toward a sound.',
+        durationMs: 360,
+        minIntervalMs: 3000,
+        maxIntervalMs: 6500,
+        repeatRange: [1, 1],
+        intensity: 1.0,
+        curve: 'snap',
+        isTick: true,
+        offsets: { earRRot: 22, headRot: 3.5 },
+      },
+      {
+        id: 'rac-tick-tilt',
+        label: 'Curious Head Tilt',
+        channel: 'head',
+        description: 'Quick inquisitive side tilt with wide eyes.',
+        durationMs: 700,
+        minIntervalMs: 4000,
+        maxIntervalMs: 8000,
+        repeatRange: [1, 1],
+        intensity: 0.88,
+        curve: 'flick',
+        isTick: true,
+        offsets: { headRot: 11, snoutY: -2.0, earLRot: -8 },
+      },
+      {
+        id: 'rac-tick-sneeze',
+        label: 'Dusty Sneeze',
+        channel: 'tick',
+        description: 'Quick snout wiggle and sneeze bounce.',
+        durationMs: 520,
+        minIntervalMs: 5800,
+        maxIntervalMs: 11500,
+        repeatRange: [1, 1],
+        intensity: 0.9,
+        curve: 'flick',
+        isTick: true,
+        offsets: { sneezeJolt: 1.0, snoutY: -4.0, blinkAdd: 0.95, headY: 5.5, earLRot: 16, earRRot: -16 },
+      },
+    ],
+  };
+}
+
+function buildPrismAlienProfile(seed: number, presetId?: string): BehaviorProfile {
+  const isVex = presetId === 'vex-triangle';
+  return {
+    id: isVex ? 'beh-vex-triangle' : 'beh-triangleAlien',
+    name: isVex ? 'Vex-3 Telemetry Idle' : 'Prism Alien Idle',
+    speciesId: 'triangleAlien',
+    presetId,
+    summary: isVex
+      ? 'Antenna bob, weightless body sway, spinning antenna-ball rings, and triad eye blinks.'
+      : 'Hover drift, antenna oscillation, subtle prism rotation, and synchronized eye blinks.',
+    seed,
+    tickWindowMs: [3600, 8200],
+    sequence: [
+      {
+        id: 'vex-antenna-bob',
+        label: isVex ? 'Antenna Bob' : 'Antenna Oscillation',
+        channel: 'antenna',
+        description: 'Resonant sway of the glowing receiver antennae.',
+        durationMs: 1600,
+        minIntervalMs: 600,
+        maxIntervalMs: 1600,
+        repeatRange: [1, 3],
+        intensity: 0.88,
+        curve: 'sine',
+        offsets: { antennaBob: 11, earLRot: 9.5, earRRot: -9.5 },
+      },
+      {
+        id: 'vex-sway',
+        label: isVex ? 'Body Sway' : 'Hover Drift',
+        channel: 'posture',
+        description: 'Zero-gravity triangular hover drift.',
+        durationMs: 2800,
+        minIntervalMs: 800,
+        maxIntervalMs: 2000,
+        repeatRange: [1, 2],
+        intensity: 0.78,
+        curve: 'sine',
+        offsets: { hoverLift: -9.0, torsoRot: 3.8, headX: 3.0 },
+      },
+      {
+        id: 'vex-ball-spin',
+        label: isVex ? 'Antenna-Ball Spin' : 'Prism Rotation',
+        channel: 'orbit',
+        description: isVex
+          ? 'Rotating energy rings around each antenna bulb.'
+          : 'Subtle crystalline facet rotation and shimmer.',
+        durationMs: 2100,
+        minIntervalMs: 1000,
+        maxIntervalMs: 2400,
+        repeatRange: [1, 2],
+        intensity: 0.9,
+        curve: 'pulse',
+        offsets: { antennaBallSpin: 360, prismRot: 6.5, coreShimmer: 0.8 },
+      },
+      {
+        id: 'vex-blink',
+        label: 'Eye Blink',
+        channel: 'blink',
+        description: 'Clean triad shutter blink.',
+        durationMs: 220,
+        minIntervalMs: 1700,
+        maxIntervalMs: 3900,
+        repeatRange: [1, 2],
+        intensity: 1.0,
+        curve: 'pulse',
+        offsets: { blinkAdd: 1.0 },
+      },
+    ],
+    ticks: [
+      {
+        id: 'vex-tick-ping',
+        label: 'Signal Ping',
+        channel: 'antenna',
+        description: 'Quick burst spin and luminous antenna flash.',
+        durationMs: 560,
+        minIntervalMs: 3400,
+        maxIntervalMs: 7400,
+        repeatRange: [1, 1],
+        intensity: 1.0,
+        curve: 'flick',
+        isTick: true,
+        offsets: { antennaBallSpin: 540, coreShimmer: 1.0, earLRot: -14, earRRot: 14, hoverLift: -5 },
+      },
+      {
+        id: 'vex-tick-prism',
+        label: 'Facet Realign',
+        channel: 'head',
+        description: 'Sharp geometric tilt to recalibrate sensors.',
+        durationMs: 620,
+        minIntervalMs: 4200,
+        maxIntervalMs: 8800,
+        repeatRange: [1, 1],
+        intensity: 0.86,
+        curve: 'snap',
+        isTick: true,
+        offsets: { prismRot: -12, headRot: -8.5 },
+      },
+    ],
+  };
+}
+
+function buildAetherOrbProfile(seed: number): BehaviorProfile {
+  return {
+    id: 'beh-abstractOrb',
+    name: 'Aether Orb Resonance',
+    speciesId: 'abstractOrb',
+    summary: 'Pulse expansion and contraction, orbital rotation, core shimmer, and size shift.',
+    seed,
+    tickWindowMs: [3500, 7800],
+    sequence: [
+      {
+        id: 'orb-pulse',
+        label: 'Pulse Expand/Contract',
+        channel: 'breath',
+        description: 'Harmonic breathing pulse across the sphere.',
+        durationMs: 2200,
+        minIntervalMs: 600,
+        maxIntervalMs: 1600,
+        repeatRange: [1, 3],
+        intensity: 0.85,
+        curve: 'sine',
+        offsets: { orbPulse: 0.14, torsoScaleX: 0.055, torsoScaleY: 0.055 },
+      },
+      {
+        id: 'orb-orbit',
+        label: 'Orbital Rotation',
+        channel: 'orbit',
+        description: 'Accelerated sweep of the surrounding satellite orbs and ring.',
+        durationMs: 2400,
+        minIntervalMs: 800,
+        maxIntervalMs: 2000,
+        repeatRange: [1, 2],
+        intensity: 0.9,
+        curve: 'pulse',
+        offsets: { prismRot: 18, limbLY: -10, limbRY: 10, hoverLift: -7 },
+      },
+      {
+        id: 'orb-shimmer',
+        label: 'Core Shimmer',
+        channel: 'surface',
+        description: 'Luminous glint ripples across the central cyclops iris.',
+        durationMs: 1400,
+        minIntervalMs: 1100,
+        maxIntervalMs: 2600,
+        repeatRange: [1, 2],
+        intensity: 0.92,
+        curve: 'pulse',
+        offsets: { coreShimmer: 1.0, headY: -1.5 },
+      },
+      {
+        id: 'orb-shift',
+        label: 'Size Shift',
+        channel: 'posture',
+        description: 'Subtle buoyant scale swell while idling.',
+        durationMs: 2000,
+        minIntervalMs: 1800,
+        maxIntervalMs: 3800,
+        repeatRange: [1, 1],
+        intensity: 0.72,
+        curve: 'pulse',
+        offsets: { torsoScaleX: 0.08, torsoScaleY: 0.08, hoverLift: -5 },
+      },
+    ],
+    ticks: [
+      {
+        id: 'orb-tick-flare',
+        label: 'Harmonic Flare',
+        channel: 'surface',
+        description: 'Sudden radiant pulse ring expansion.',
+        durationMs: 680,
+        minIntervalMs: 3500,
+        maxIntervalMs: 7500,
+        repeatRange: [1, 1],
+        intensity: 1.0,
+        curve: 'flick',
+        isTick: true,
+        offsets: { orbPulse: 0.24, coreShimmer: 1.0, hoverLift: -10 },
+      },
+      {
+        id: 'orb-tick-blink',
+        label: 'Aperture Blink',
+        channel: 'blink',
+        description: 'Crisp cyclops lens contraction.',
+        durationMs: 300,
+        minIntervalMs: 4200,
+        maxIntervalMs: 9000,
+        repeatRange: [1, 1],
+        intensity: 0.95,
+        curve: 'pulse',
+        isTick: true,
+        offsets: { blinkAdd: 0.9 },
+      },
+    ],
+  };
+}
+
+function buildMossSlimeProfile(seed: number): BehaviorProfile {
+  return {
+    id: 'beh-blobSprite',
+    name: 'Moss Slime Idle',
+    speciesId: 'blobSprite',
+    summary: 'Ooze sway, bubble pops, surface undulation, and drifting spore release.',
+    seed,
+    tickWindowMs: [3400, 7600],
+    sequence: [
+      {
+        id: 'slime-sway',
+        label: 'Ooze Sway',
+        channel: 'posture',
+        description: 'Gelatinous side-to-side jiggle across the base.',
+        durationMs: 2100,
+        minIntervalMs: 600,
+        maxIntervalMs: 1700,
+        repeatRange: [1, 3],
+        intensity: 0.82,
+        curve: 'sine',
+        offsets: { torsoRot: 4.2, headX: 4.5, torsoScaleX: 0.04, torsoScaleY: -0.03 },
+      },
+      {
+        id: 'slime-bubble',
+        label: 'Bubble Pop',
+        channel: 'surface',
+        description: 'Translucent surface bubble rises and pops.',
+        durationMs: 1200,
+        minIntervalMs: 1200,
+        maxIntervalMs: 2800,
+        repeatRange: [1, 2],
+        intensity: 0.92,
+        curve: 'flick',
+        offsets: { bubblePop: 1.0, torsoScaleY: 0.025 },
+      },
+      {
+        id: 'slime-undulate',
+        label: 'Surface Undulation',
+        channel: 'surface',
+        description: 'Soft ripple rolling across the moss body.',
+        durationMs: 1900,
+        minIntervalMs: 900,
+        maxIntervalMs: 2200,
+        repeatRange: [1, 2],
+        intensity: 0.8,
+        curve: 'sine',
+        offsets: { oozeWave: 1.0, torsoScaleX: -0.045, torsoScaleY: 0.045 },
+      },
+      {
+        id: 'slime-spore',
+        label: 'Spore Release',
+        channel: 'surface',
+        description: 'Tiny luminous spores drift upward off the dome.',
+        durationMs: 1800,
+        minIntervalMs: 1800,
+        maxIntervalMs: 3600,
+        repeatRange: [1, 1],
+        intensity: 0.9,
+        curve: 'pulse',
+        offsets: { sporeRelease: 1.0, torsoY: -2.0 },
+      },
+    ],
+    ticks: [
+      {
+        id: 'slime-tick-pop',
+        label: 'Double Bubble Pop',
+        channel: 'surface',
+        description: 'Rapid pair of rising slime bubbles.',
+        durationMs: 900,
+        minIntervalMs: 3200,
+        maxIntervalMs: 6800,
+        repeatRange: [1, 1],
+        intensity: 1.0,
+        curve: 'doublePulse',
+        isTick: true,
+        offsets: { bubblePop: 1.0, oozeWave: 0.85, torsoY: -3.5 },
+      },
+      {
+        id: 'slime-tick-spores',
+        label: 'Spore Puff',
+        channel: 'surface',
+        description: 'Sudden jiggle releasing a puff of spores.',
+        durationMs: 1400,
+        minIntervalMs: 4600,
+        maxIntervalMs: 9400,
+        repeatRange: [1, 1],
+        intensity: 1.0,
+        curve: 'flick',
+        isTick: true,
+        offsets: { sporeRelease: 1.0, sneezeJolt: 0.7, torsoScaleY: 0.07, torsoScaleX: -0.05 },
+      },
+    ],
+  };
+}
+
+function buildCustomSpeciesProfile(species: SpeciesDefinition, seed: number): BehaviorProfile {
+  const rng = createSeededRng(seed);
+  const seq: BehaviorActionDef[] = [];
+  const ticks: BehaviorActionDef[] = [];
+
+  const isHover = species.rig.hoverAmp > 2 || species.bodyPlan === 'floating' || species.bodyPlan === 'geometric';
+  seq.push({
+    id: `${species.id}-idle-base`,
+    label: isHover ? 'Buoyant Hover' : 'Gentle Breathing',
+    channel: isHover ? 'posture' : 'breath',
+    description: isHover
+      ? 'Autonomous levitation drift scaled to species hover amplitude.'
+      : 'Rhythmic core expansion derived from species squash factor.',
+    durationMs: Math.round(rangeWithRng(rng, 1600, 2600)),
+    minIntervalMs: 700,
+    maxIntervalMs: 1800,
+    repeatRange: [1, 3],
+    intensity: clamp(0.6 + species.rig.squashAmt * 3, 0.55, 0.95),
+    curve: isHover ? 'sine' : 'pulse',
+    offsets: isHover
+      ? { hoverLift: -clamp(species.rig.hoverAmp * 0.8, 5, 11), torsoRot: 2.8 }
+      : { torsoY: -3.0, torsoScaleY: clamp(species.rig.squashAmt, 0.02, 0.06), torsoScaleX: -0.018 },
+  });
+
+  seq.push({
+    id: `${species.id}-blink`,
+    label: 'Natural Blink',
+    channel: 'blink',
+    description: `Periodic blink adapted for ${species.eyeLayout} eyes.`,
+    durationMs: Math.round(rangeWithRng(rng, 210, 340)),
+    minIntervalMs: 1400,
+    maxIntervalMs: 3600,
+    repeatRange: [1, 2],
+    intensity: 1.0,
+    curve: rng() > 0.5 ? 'doublePulse' : 'pulse',
+    offsets: { blinkAdd: 1.0 },
+  });
+
+  if (species.earType !== 'none') {
+    const isAnt = species.earType === 'antennae';
+    seq.push({
+      id: `${species.id}-ear`,
+      label: isAnt ? 'Antenna Bob' : 'Ear Rotation',
+      channel: isAnt ? 'antenna' : 'ears',
+      description: `Autonomous micro-motion for ${species.earType} appendages.`,
+      durationMs: Math.round(rangeWithRng(rng, 700, 1500)),
+      minIntervalMs: 1100,
+      maxIntervalMs: 2800,
+      repeatRange: [1, 2],
+      intensity: 0.85,
+      curve: isAnt ? 'sine' : 'flick',
+      offsets: isAnt
+        ? { antennaBob: 10, antennaBallSpin: 180, earLRot: 8.5, earRRot: -8.5 }
+        : { earLRot: -12, earRRot: 12 },
+    });
+    ticks.push({
+      id: `${species.id}-tick-ear`,
+      label: isAnt ? 'Signal Pulse' : 'Ear Twitch',
+      channel: isAnt ? 'antenna' : 'ears',
+      description: 'Sudden appendage flick.',
+      durationMs: 420,
+      minIntervalMs: 3200,
+      maxIntervalMs: 7000,
+      repeatRange: [1, 1],
+      intensity: 0.96,
+      curve: 'snap',
+      isTick: true,
+      offsets: isAnt
+        ? { antennaBallSpin: 360, coreShimmer: 0.85, earLRot: -13, earRRot: 13 }
+        : { earRRot: 20, headRot: 3 },
+    });
+  }
+
+  if (species.tailType !== 'none') {
+    seq.push({
+      id: `${species.id}-tail`,
+      label: 'Tail Sway',
+      channel: 'tail',
+      description: `Expressive sweep for ${species.tailType} tail.`,
+      durationMs: Math.round(rangeWithRng(rng, 1100, 2000)),
+      minIntervalMs: 800,
+      maxIntervalMs: 2200,
+      repeatRange: [2, 3],
+      intensity: 0.86,
+      curve: 'sine',
+      offsets: { tailRot: 18 },
+    });
+  }
+
+  if (species.snoutType === 'wideFrog') {
+    seq.push({
+      id: `${species.id}-throat`,
+      label: 'Throat Swell',
+      channel: 'throat',
+      description: 'Vocal sac swell and darting tongue micro-movement.',
+      durationMs: 1250,
+      minIntervalMs: 1100,
+      maxIntervalMs: 2600,
+      repeatRange: [1, 2],
+      intensity: 0.84,
+      curve: 'pulse',
+      offsets: { throatSwell: 0.88 },
+    });
+    ticks.push({
+      id: `${species.id}-tick-tongue`,
+      label: 'Tongue Flick',
+      channel: 'tongue',
+      description: 'Fast amphibian tongue snap.',
+      durationMs: 400,
+      minIntervalMs: 3800,
+      maxIntervalMs: 8000,
+      repeatRange: [1, 1],
+      intensity: 0.95,
+      curve: 'flick',
+      isTick: true,
+      offsets: { tongueFlick: 1.0 },
+    });
+  } else if (species.snoutType === 'muzzle') {
+    seq.push({
+      id: `${species.id}-snout`,
+      label: 'Nose Twitch',
+      channel: 'snout',
+      description: 'Sniffing micro-twitch along the snout.',
+      durationMs: 520,
+      minIntervalMs: 1500,
+      maxIntervalMs: 3400,
+      repeatRange: [1, 2],
+      intensity: 0.9,
+      curve: 'doublePulse',
+      offsets: { snoutY: -3.0, snoutX: 1.5 },
+    });
+  } else if (species.silhouette === 'blob') {
+    seq.push({
+      id: `${species.id}-surface`,
+      label: 'Bubble & Spore',
+      channel: 'surface',
+      description: 'Gelatinous surface ripple with bubble pop.',
+      durationMs: 1500,
+      minIntervalMs: 1400,
+      maxIntervalMs: 3200,
+      repeatRange: [1, 1],
+      intensity: 0.88,
+      curve: 'flick',
+      offsets: { bubblePop: 0.9, sporeRelease: 0.65, oozeWave: 0.8 },
+    });
+  } else if (species.silhouette === 'orb') {
+    seq.push({
+      id: `${species.id}-orb`,
+      label: 'Core Shimmer',
+      channel: 'surface',
+      description: 'Orbital pulse and luminous shimmer.',
+      durationMs: 1600,
+      minIntervalMs: 1200,
+      maxIntervalMs: 2800,
+      repeatRange: [1, 1],
+      intensity: 0.85,
+      curve: 'pulse',
+      offsets: { orbPulse: 0.14, coreShimmer: 0.9 },
+    });
+  }
+
+  if (species.limbPlan !== 'none') {
+    seq.push({
+      id: `${species.id}-limbs`,
+      label: 'Limb Shift',
+      channel: 'limbs',
+      description: `Subtle balance shift for ${species.limbPlan}.`,
+      durationMs: 1300,
+      minIntervalMs: 1500,
+      maxIntervalMs: 3400,
+      repeatRange: [1, 2],
+      intensity: 0.72,
+      curve: 'sine',
+      offsets: { limbLRot: 8, limbRRot: -8 },
+    });
+  }
+
+  ticks.push({
+    id: `${species.id}-tick-tilt`,
+    label: 'Quick Head Tilt',
+    channel: 'tick',
+    description: 'Unpredictable inquisitive tilt.',
+    durationMs: 580,
+    minIntervalMs: 3800,
+    maxIntervalMs: 8200,
+    repeatRange: [1, 1],
+    intensity: 0.86,
+    curve: 'flick',
+    isTick: true,
+    offsets: { headRot: rng() > 0.5 ? 9.5 : -9.5, headY: -2.0 },
+  });
+
+  ticks.push({
+    id: `${species.id}-tick-sneeze`,
+    label: 'Quick Sneeze',
+    channel: 'tick',
+    description: 'Playful micro-jolt sneeze.',
+    durationMs: 520,
+    minIntervalMs: 6200,
+    maxIntervalMs: 12500,
+    repeatRange: [1, 1],
+    intensity: 0.84,
+    curve: 'flick',
+    isTick: true,
+    offsets: { sneezeJolt: 0.95, blinkAdd: 0.9, torsoY: 3.5, headY: 4.5 },
+  });
+
+  return {
+    id: `beh-custom-${species.id}-${seed}`,
+    name: `${species.name} Custom Idle`,
+    speciesId: species.id,
+    summary: `Generated from ${species.bodyPlan} traits (${species.earType} ears, ${species.tailType} tail, ${species.limbPlan}).`,
+    seed,
+    tickWindowMs: [3400, 8200],
+    sequence: seq,
+    ticks,
+  };
+}
+
+/**
+ * Generates a species-specific autonomous idle behavior profile.
+ * Supports built-in species IDs, character presets (pip-frog, vex-triangle, bandit-raccoon),
+ * and any user-created custom SpeciesDefinition.
+ */
+export function generateBehaviorProfile(
+  species: SpeciesDefinition,
+  options?: { presetId?: string; seed?: number }
+): BehaviorProfile {
+  const seed = options?.seed ?? 101;
+  const presetId = options?.presetId;
+
+  if (presetId === 'pip-frog') return buildPipPresetProfile(seed);
+  if (presetId === 'vex-triangle') return buildPrismAlienProfile(seed, 'vex-triangle');
+  if (presetId === 'bandit-raccoon') return buildRaccoonProfile(seed, 'bandit-raccoon');
+
+  switch (species.id) {
+    case 'humanoid':
+      return buildHumanoidProfile(seed);
+    case 'frog':
+      return buildPondFrogProfile(seed);
+    case 'raccoon':
+      return buildRaccoonProfile(seed);
+    case 'triangleAlien':
+      return buildPrismAlienProfile(seed);
+    case 'abstractOrb':
+      return buildAetherOrbProfile(seed);
+    case 'blobSprite':
+      return buildMossSlimeProfile(seed);
+    default:
+      return buildCustomSpeciesProfile(species, seed);
+  }
+}
+
+/**
+ * Produces a fresh randomized variation of a species' idle behavior profile
+ * with shifted timings, repeat ranges, intensity weights, and shuffled sequence order.
+ */
+export function randomizeBehaviorProfile(
+  species: SpeciesDefinition,
+  options?: { presetId?: string; seed?: number }
+): BehaviorProfile {
+  const seed = options?.seed ?? Math.floor(Math.random() * 90000) + 1000;
+  const base = generateBehaviorProfile(species, { presetId: options?.presetId, seed });
+  const rng = createSeededRng(seed);
+
+  const shuffle = <T,>(items: T[]): T[] => {
+    const out = [...items];
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  };
+
+  const tweakAction = (action: BehaviorActionDef): BehaviorActionDef => {
+    const speedFactor = rangeWithRng(rng, 0.72, 1.28);
+    const intervalFactor = rangeWithRng(rng, 0.75, 1.32);
+    const minI = Math.max(300, Math.round(action.minIntervalMs * intervalFactor));
+    const maxI = Math.max(minI + 250, Math.round(action.maxIntervalMs * intervalFactor));
+    const minRep = action.isTick ? 1 : Math.max(1, action.repeatRange[0]);
+    const maxRep = action.isTick ? 1 : clamp(minRep + Math.floor(rng() * 3), minRep, 4);
+    const intensity = clamp(Number((action.intensity * rangeWithRng(rng, 0.78, 1.16)).toFixed(2)), 0.35, 1.0);
+    return {
+      ...action,
+      durationMs: Math.max(180, Math.round(action.durationMs * speedFactor)),
+      minIntervalMs: minI,
+      maxIntervalMs: maxI,
+      repeatRange: [minRep, maxRep],
+      intensity,
+    };
+  };
+
+  return {
+    ...base,
+    id: `${base.id}-r${seed}`,
+    name: `${base.name} (Mix #${String(seed).slice(-3)})`,
+    seed,
+    sequence: shuffle(base.sequence).map(tweakAction),
+    ticks: base.ticks.map(tweakAction),
+    tickWindowMs: [
+      Math.round(rangeWithRng(rng, 2600, 4200)),
+      Math.round(rangeWithRng(rng, 5800, 9600)),
+    ],
+  };
+}
+
+interface RunningInstance {
+  action: BehaviorActionDef;
+  startedAtMs: number;
+  repeatIndex: number;
+  repeatTotal: number;
+  isTick: boolean;
+}
+
+/**
+ * Autonomous additive idle animation engine with randomized loop scheduling
+ * and unpredictable personality ticks. Layers cleanly on top of RigForge's
+ * emotion interpolation without overriding active emotion states.
+ */
+export class BehaviorEngine {
+  private profile: BehaviorProfile;
+  private intensity: number; // 0 - 100
+  private paused: boolean;
+  private rng: () => number;
+  private running: RunningInstance[] = [];
+  private recentEvents: BehaviorLogEntry[] = [];
+  private eventSeq = 1;
+  private cycleIndex = 0;
+  private nextSequenceAtMs: number;
+  private nextTickAtMs: number;
+  private lastSnapshot: BehaviorSnapshot;
+
+  constructor(
+    profile: BehaviorProfile,
+    options?: {
+      intensity?: number;
+      paused?: boolean;
+      nowMs?: number;
+      rng?: () => number;
+    }
+  ) {
+    this.profile = profile;
+    this.intensity = clamp(options?.intensity ?? 80, 0, 100);
+    this.paused = options?.paused ?? false;
+    this.rng = options?.rng ?? Math.random;
+    const now = options?.nowMs ?? 0;
+    this.nextSequenceAtMs = now + 220;
+    this.nextTickAtMs = now + this.pickTickDelay();
+    this.lastSnapshot = this.buildSnapshot(now, { ...ZERO_BEHAVIOR_OFFSETS }, []);
+  }
+
+  private pickTickDelay(): number {
+    const [minMs, maxMs] = this.profile.tickWindowMs;
+    return Math.round(minMs + (maxMs - minMs) * this.rng());
+  }
+
+  private pickRepeatCount(action: BehaviorActionDef): number {
+    const [minR, maxR] = action.repeatRange;
+    if (maxR <= minR) return Math.max(1, minR);
+    return minR + Math.floor(this.rng() * (maxR - minR + 1));
+  }
+
+  private pickIntervalMs(action: BehaviorActionDef): number {
+    return Math.round(action.minIntervalMs + (action.maxIntervalMs - action.minIntervalMs) * this.rng());
+  }
+
+  private recordEvent(action: BehaviorActionDef, repeats: number, atMs: number): void {
+    const entry: BehaviorLogEntry = {
+      id: this.eventSeq++,
+      atMs,
+      actionId: action.id,
+      label: action.label,
+      channel: action.channel,
+      isTick: Boolean(action.isTick),
+      repeats,
+    };
+    this.recentEvents = [entry, ...this.recentEvents].slice(0, 10);
+  }
+
+  private startInstance(action: BehaviorActionDef, nowMs: number, forceSingle = false): void {
+    const repeats = forceSingle ? 1 : this.pickRepeatCount(action);
+    this.running = this.running.filter((r) => r.action.id !== action.id);
+    this.running.push({
+      action,
+      startedAtMs: nowMs,
+      repeatIndex: 0,
+      repeatTotal: repeats,
+      isTick: Boolean(action.isTick),
+    });
+    this.recordEvent(action, repeats, nowMs);
+  }
+
+  public getProfile(): BehaviorProfile {
+    return this.profile;
+  }
+
+  public setProfile(profile: BehaviorProfile, nowMs: number = 0): void {
+    this.profile = profile;
+    this.running = [];
+    this.recentEvents = [];
+    this.cycleIndex = 0;
+    this.nextSequenceAtMs = nowMs + 180;
+    this.nextTickAtMs = nowMs + this.pickTickDelay();
+    this.lastSnapshot = this.buildSnapshot(nowMs, { ...ZERO_BEHAVIOR_OFFSETS }, []);
+  }
+
+  public getIntensity(): number {
+    return this.intensity;
+  }
+
+  public setIntensity(percent: number): void {
+    this.intensity = clamp(Math.round(percent), 0, 100);
+  }
+
+  public isPaused(): boolean {
+    return this.paused;
+  }
+
+  public setPaused(paused: boolean): void {
+    this.paused = paused;
+  }
+
+  public togglePaused(): boolean {
+    this.paused = !this.paused;
+    return this.paused;
+  }
+
+  public triggerAction(actionId: string, nowMs: number): boolean {
+    const found =
+      this.profile.sequence.find((a) => a.id === actionId) ??
+      this.profile.ticks.find((a) => a.id === actionId);
+    if (!found) return false;
+    this.startInstance(found, nowMs, true);
+    return true;
+  }
+
+  public triggerRandomTick(nowMs: number): BehaviorActionDef | null {
+    if (this.profile.ticks.length === 0) return null;
+    const idx = Math.floor(this.rng() * this.profile.ticks.length);
+    const chosen = this.profile.ticks[idx];
+    this.startInstance(chosen, nowMs, true);
+    this.nextTickAtMs = nowMs + this.pickTickDelay();
+    return chosen;
+  }
+
+  /**
+   * Injects one or more species-specific interaction reaction actions directly into
+   * the idle loop, overriding conflicting channels temporarily and deferring the next
+   * autonomous tick so reactions read cleanly.
+   */
+  public injectInteractionOverride(
+    actions: BehaviorActionDef[],
+    nowMs: number,
+    options?: { pauseIdleMs?: number }
+  ): void {
+    if (actions.length === 0) return;
+    const wasPaused = this.paused;
+    if (wasPaused) this.paused = false;
+
+    // Stagger sequences cleanly so multi-step reactions play in crisp order
+    let offsetMs = 0;
+    for (const action of actions) {
+      this.running = this.running.filter((r) => r.action.id !== action.id);
+      this.running.push({
+        action,
+        startedAtMs: nowMs + offsetMs,
+        repeatIndex: 0,
+        repeatTotal: 1,
+        isTick: true,
+      });
+      this.recordEvent(action, 1, nowMs + offsetMs);
+      offsetMs += Math.round(action.durationMs * 0.42);
+    }
+
+    const deferMs = options?.pauseIdleMs ?? 1200;
+    this.nextSequenceAtMs = Math.max(this.nextSequenceAtMs, nowMs + deferMs);
+    this.nextTickAtMs = Math.max(this.nextTickAtMs, nowMs + deferMs + 600);
+  }
+
+  public getSnapshot(): BehaviorSnapshot {
+    return this.lastSnapshot;
+  }
+
+  public update(nowMs: number): BehaviorSnapshot {
+    if (this.paused) {
+      this.lastSnapshot = this.buildSnapshot(nowMs, { ...ZERO_BEHAVIOR_OFFSETS }, []);
+      return this.lastSnapshot;
+    }
+
+    // 1. Advance idle sequence scheduler (randomized timing + repetition)
+    if (this.profile.sequence.length > 0 && nowMs >= this.nextSequenceAtMs) {
+      const action = this.profile.sequence[this.cycleIndex % this.profile.sequence.length];
+      this.cycleIndex = (this.cycleIndex + 1) % this.profile.sequence.length;
+      const alreadyRunning = this.running.some((r) => r.action.id === action.id);
+      if (!alreadyRunning) {
+        this.startInstance(action, nowMs, false);
+      }
+      const wait = Math.max(450, Math.round(this.pickIntervalMs(action) * 0.72));
+      this.nextSequenceAtMs = nowMs + wait;
+    }
+
+    // 2. Advance unpredictable personality tick scheduler
+    if (this.profile.ticks.length > 0 && nowMs >= this.nextTickAtMs) {
+      this.triggerRandomTick(nowMs);
+    }
+
+    // 3. Evaluate all active additive micro-movements
+    const offsets: BehaviorAdditiveOffsets = { ...ZERO_BEHAVIOR_OFFSETS };
+    const activeActions: BehaviorActiveAction[] = [];
+    const scaleGlobal = this.intensity / 100;
+    const stillRunning: RunningInstance[] = [];
+
+    for (const inst of this.running) {
+      const elapsed = nowMs - inst.startedAtMs;
+      if (elapsed < 0) {
+        stillRunning.push(inst);
+        continue;
+      }
+
+      const dur = Math.max(120, inst.action.durationMs);
+      const totalRepeatIdx = Math.floor(elapsed / dur);
+      if (totalRepeatIdx >= inst.repeatTotal) {
+        continue; // Finished all repetitions
+      }
+
+      inst.repeatIndex = totalRepeatIdx;
+      const localProgress = (elapsed % dur) / dur;
+      const curveVal = evaluateBehaviorCurve(localProgress, inst.action.curve);
+      const weight = curveVal * inst.action.intensity * scaleGlobal;
+
+      for (const key of OFFSET_KEYS) {
+        const delta = inst.action.offsets[key];
+        if (typeof delta === 'number') {
+          if (key === 'blinkAdd') {
+            offsets.blinkAdd = Math.max(offsets.blinkAdd, clamp(delta * Math.abs(weight), 0, 1));
+          } else if (
+            key === 'throatSwell' ||
+            key === 'tongueFlick' ||
+            key === 'bubblePop' ||
+            key === 'sporeRelease' ||
+            key === 'coreShimmer' ||
+            key === 'sneezeJolt' ||
+            key === 'colorCycle' ||
+            key === 'tailPuff' ||
+            key === 'reactionGlow'
+          ) {
+            offsets[key] = clamp(offsets[key] + Math.max(0, delta * weight), 0, 1);
+          } else if (key === 'antennaBallSpin') {
+            // Smooth monotonic 0..delta progression during the action
+            offsets.antennaBallSpin += delta * localProgress * inst.action.intensity * scaleGlobal;
+          } else {
+            offsets[key] += delta * weight;
+          }
+        }
+      }
+
+      activeActions.push({
+        id: inst.action.id,
+        label: inst.action.label,
+        channel: inst.action.channel,
+        isTick: inst.isTick,
+        progress: localProgress,
+        value: curveVal,
+        repeatIndex: inst.repeatIndex + 1,
+        repeatTotal: inst.repeatTotal,
+      });
+      stillRunning.push(inst);
+    }
+
+    this.running = stillRunning;
+    this.lastSnapshot = this.buildSnapshot(nowMs, offsets, activeActions);
+    return this.lastSnapshot;
+  }
+
+  private buildSnapshot(
+    nowMs: number,
+    offsets: BehaviorAdditiveOffsets,
+    activeActions: BehaviorActiveAction[]
+  ): BehaviorSnapshot {
+    return {
+      profileId: this.profile.id,
+      profileName: this.profile.name,
+      speciesId: this.profile.speciesId,
+      offsets,
+      activeActions,
+      recentEvents: this.recentEvents,
+      intensity: this.intensity,
+      paused: this.paused,
+      cycleIndex: this.cycleIndex,
+      nextSequenceInMs: Math.max(0, Math.round(this.nextSequenceAtMs - nowMs)),
+      nextTickInMs: Math.max(0, Math.round(this.nextTickAtMs - nowMs)),
+    };
+  }
+}
