@@ -37,6 +37,13 @@ import {
   resolveGazeConfig,
 } from './engine/gazeEngine';
 import {
+  applyAffinityEvent,
+  computeMoodBaseline,
+  createDefaultAffinityState,
+  resolveAffinityState,
+  type AffinityEventType,
+} from './engine/affinityEngine';
+import {
   InteractionEngine,
   type InteractionLogEntry,
   type InteractionType,
@@ -78,6 +85,7 @@ import {
 } from './engine/speechSync';
 import type {
   AccessoryType,
+  AffinityState,
   ArtStyle,
   AvatarProfile,
   BehaviorProfile,
@@ -271,6 +279,16 @@ export default function App() {
     [activeProfile]
   );
 
+  const activeSpeciesObj = useMemo(() => getEffectiveSpecies(activeProfile), [activeProfile]);
+  const activeAffinity = useMemo(
+    () => resolveAffinityState(activeProfile, activeSpeciesObj),
+    [activeProfile, activeSpeciesObj]
+  );
+  const activeMoodBaseline = useMemo(
+    () => computeMoodBaseline(activeAffinity),
+    [activeAffinity]
+  );
+
   const initialSpeciesInterp = getSpeciesInterpolation(getEffectiveSpecies(activeProfile));
   const [interpDurationMs, setInterpDurationMs] = useState<number>(initialSpeciesInterp.durationMs);
   const [interpEasing, setInterpEasing] = useState<InterpolationEasing>(initialSpeciesInterp.easing);
@@ -453,6 +471,16 @@ export default function App() {
       behaviorEngineRef.current.injectInteractionOverride(res.overrideActions, now);
       setBehaviorSnapshot(behaviorEngineRef.current.update(now));
       springPhysicsRef.current.triggerInteractionImpulse(type);
+      const currProf = profileRef.current;
+      const curAff = resolveAffinityState(currProf, sp);
+      const affEvent: AffinityEventType =
+        type === 'tap' ? 'tap' : type === 'voiceCommand' ? 'voiceCommand' : type === 'surprise' ? 'surprise' : 'chatNeutral';
+      if (curAff.enabled && type !== 'idleBoredom') {
+        const nextAff = applyAffinityEvent(curAff, affEvent, sp);
+        setProfiles((prev) =>
+          prev.map((p) => (p.id === currProf.id ? { ...p, affinity: nextAff, updatedAt: nextAff.lastUpdatedAt } : p))
+        );
+      }
       setInteractionLog([...interactionEngineRef.current.getLog()]);
       setLastInteractionLabel(res.entry.reactionLabel);
       if (options?.triggerGestureToo && res.suggestedGesture && res.suggestedGesture !== 'none') {
@@ -665,9 +693,16 @@ export default function App() {
         }
       }
 
-      // Emotion state machine auto-decay check (only while not actively speaking)
+      // Emotion state machine auto-decay check (settles to affinity baseline when enabled)
+      const currSp = getEffectiveSpecies(profileRef.current);
+      const currAff = resolveAffinityState(profileRef.current, currSp);
+      const currBaseline = computeMoodBaseline(currAff);
       if (!speakingNow) {
-        const decayRes = tickEmotionMachine(emotionMachineRef.current, nowMs);
+        const decayRes = tickEmotionMachine(
+          emotionMachineRef.current,
+          nowMs,
+          currBaseline.baselineEmotion
+        );
         if (decayRes.transitioned) {
           emotionMachineRef.current = decayRes.state;
           emotionRef.current = decayRes.state.current;
@@ -738,6 +773,13 @@ export default function App() {
             earAlert: gazeRes.earAlert,
             breathLift: gazeRes.breathLift,
             forceBlink: gazeRes.forceBlink,
+          },
+          moodBaseline: {
+            smileBias: currBaseline.smileBias,
+            browBiasY: currBaseline.browBiasY,
+            cheekBonus: currBaseline.cheekBonus,
+            pupilBonus: currBaseline.pupilBonus,
+            headTiltBias: currBaseline.headTiltBias,
           },
         },
         rigMemoryRef.current
@@ -967,6 +1009,21 @@ export default function App() {
       emotionRef.current = res.state.current;
       setEmotionMachine(res.state);
       setEmotion(res.state.current);
+      const currProf = profileRef.current;
+      const sp = getEffectiveSpecies(currProf);
+      const curAff = resolveAffinityState(currProf, sp);
+      if (curAff.enabled) {
+        const affEv: AffinityEventType =
+          res.analysis.emotion === 'happy'
+            ? 'chatPositive'
+            : res.analysis.emotion === 'angry' || res.analysis.emotion === 'sad'
+              ? 'chatNegative'
+              : 'chatNeutral';
+        const nextAff = applyAffinityEvent(curAff, affEv, sp);
+        setProfiles((prev) =>
+          prev.map((p) => (p.id === currProf.id ? { ...p, affinity: nextAff, updatedAt: nextAff.lastUpdatedAt } : p))
+        );
+      }
       if (res.triggeredGesture !== 'none') {
         triggerGesture(res.triggeredGesture);
       }
@@ -1248,6 +1305,8 @@ export default function App() {
               ambientAudioEnabled={audioEnabled}
               lastInteractionLabel={lastInteractionLabel}
               gazeSnapshot={gazeSnapshot}
+              moodBaseline={activeMoodBaseline}
+              affinityScore={activeAffinity.score}
               isTestingTransition={isTestingTransition}
               onTapAvatar={() => {
                 dispatchInteraction('tap', { note: 'Canvas poke', triggerGestureToo: true });
@@ -1518,8 +1577,44 @@ export default function App() {
               {activeTab === 'personality' && (
                 <PersonalityPanel
                   profile={activeProfile}
+                  species={activeSpeciesObj}
+                  affinity={activeAffinity}
                   emotionMachine={emotionMachine}
                   interpolationSnapshot={interpSnapshot}
+                  onChangeAffinity={(next: AffinityState) => {
+                    updateActiveProfile({
+                      ...activeProfile,
+                      updatedAt: new Date().toISOString(),
+                      affinity: next,
+                    });
+                  }}
+                  onApplyAffinityEvent={(event: AffinityEventType, note?: string) => {
+                    const next = applyAffinityEvent(activeAffinity, event, activeSpeciesObj);
+                    updateActiveProfile({
+                      ...activeProfile,
+                      updatedAt: next.lastUpdatedAt,
+                      affinity: next,
+                    });
+                    if (event === 'chatPositive' || event === 'pet') {
+                      triggerGesture(event === 'pet' ? 'nod' : 'bounce');
+                      springPhysicsRef.current.triggerJolt(0.75, 1);
+                    } else if (event === 'chatNegative') {
+                      triggerGesture('droop');
+                    }
+                    const diff = next.score - activeAffinity.score;
+                    showNotice(
+                      `${note ?? 'Bond'}: ${next.score}/100 (${diff >= 0 ? '+' : ''}${diff})`
+                    );
+                  }}
+                  onResetAffinity={() => {
+                    const resetAff = createDefaultAffinityState(activeSpeciesObj);
+                    updateActiveProfile({
+                      ...activeProfile,
+                      updatedAt: new Date().toISOString(),
+                      affinity: resetAff,
+                    });
+                    showNotice(`Bond reset to ${activeSpeciesObj.name} default (${resetAff.score})`);
+                  }}
                   onChatSentiment={handleChatSentiment}
                   onSelectFsmState={handleSelectFsmState}
                   onToggleAutoDecay={handleToggleAutoDecay}

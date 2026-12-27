@@ -42,6 +42,13 @@ import {
   getSpeciesGazePreset,
 } from './gazeEngine';
 import {
+  applyAffinityEvent,
+  computeMoodBaseline,
+  createDefaultAffinityState,
+  getAffinityTierMeta,
+  resolveAffinityState,
+} from './affinityEngine';
+import {
   analyzeChatSentiment,
   createEmotionMachine,
   getEmotionRigAdjustment,
@@ -1152,6 +1159,83 @@ test('buildStandaloneHtmlBundle embeds GAZE_CONFIG and saccade smoothing with ze
   assert.ok(html.includes('gazeState'));
   assert.ok(html.includes('"saccadeRate":78'));
   assert.ok(!/https?:\/\//i.test(html), 'Exported gaze HTML bundle must contain zero external URLs');
+});
+
+test('affinityEngine differentiates species defaults, maps all 5 tiers, applies events, clamps cleanly, and guides FSM decay baseline', () => {
+  const frog = BUILTIN_SPECIES.find((s) => s.id === 'frog')!;
+  const raccoon = BUILTIN_SPECIES.find((s) => s.id === 'raccoon')!;
+  const fDef = createDefaultAffinityState(frog);
+  const rDef = createDefaultAffinityState(raccoon);
+  assert.notEqual(fDef.score, rDef.score, 'Species should have distinct starting affinity scores');
+
+  // Verify all 5 tiers map accurately
+  assert.equal(getAffinityTierMeta(10).id, 'guarded');
+  assert.equal(getAffinityTierMeta(35).id, 'shy');
+  assert.equal(getAffinityTierMeta(55).id, 'neutral');
+  assert.equal(getAffinityTierMeta(75).id, 'warm');
+  assert.equal(getAffinityTierMeta(92).id, 'bonded');
+
+  // Events update score, moodValence, and interactionCount
+  let state = fDef;
+  state = applyAffinityEvent(state, 'chatPositive', frog);
+  state = applyAffinityEvent(state, 'pet', frog);
+  assert.ok(state.score > fDef.score);
+  assert.ok(state.moodValence > fDef.moodValence);
+  assert.equal(state.interactionCount, 2);
+
+  // Bonded state yields happy baselineEmotion and warm rig bias
+  const bonded = resolveAffinityState(
+    { ...BUILTIN_PROFILES[0], affinity: { ...state, score: 92, moodValence: 0.7 } },
+    frog
+  );
+  const bondedBias = computeMoodBaseline(bonded);
+  assert.equal(bondedBias.tier, 'bonded');
+  assert.equal(bondedBias.baselineEmotion, 'happy');
+  assert.ok(bondedBias.smileBias > 0.2);
+  assert.ok(bondedBias.cheekBonus > 0.2);
+
+  // FSM auto-decay respects affinity baselineEmotion
+  const machine = createEmotionMachine('surprised', 0, true);
+  const decayed = tickEmotionMachine(machine, 10_000, bondedBias.baselineEmotion);
+  assert.equal(decayed.transitioned, true);
+  assert.equal(decayed.state.current, 'happy');
+
+  // Paused affinity zeroes all biases and settles to neutral
+  const pausedBias = computeMoodBaseline({ ...bonded, enabled: false });
+  assert.equal(pausedBias.smileBias, 0);
+  assert.equal(pausedBias.cheekBonus, 0);
+  assert.equal(pausedBias.baselineEmotion, 'neutral');
+
+  // Clamping safety
+  const clamped = resolveAffinityState(
+    { ...BUILTIN_PROFILES[0], affinity: { ...fDef, score: 250, moodValence: -5, interactionCount: -3 } },
+    frog
+  );
+  assert.equal(clamped.score, 100);
+  assert.equal(clamped.moodValence, -1);
+  assert.equal(clamped.interactionCount, 0);
+});
+
+test('buildStandaloneHtmlBundle embeds AFFINITY_STATE and MOOD_BASELINE with zero external URLs', () => {
+  const frog = createProfileFromSpecies(
+    BUILTIN_PROFILES[0],
+    BUILTIN_SPECIES.find((s) => s.id === 'frog')!
+  );
+  frog.affinity = {
+    enabled: true,
+    score: 88,
+    moodValence: 0.65,
+    moodArousal: 0.55,
+    interactionCount: 12,
+    lastUpdatedAt: new Date(0).toISOString(),
+    autoBaselineDecay: true,
+  };
+  const html = buildStandaloneHtmlBundle(frog, { includeEditor: true });
+  assert.ok(html.includes('AFFINITY_STATE'));
+  assert.ok(html.includes('MOOD_BASELINE'));
+  assert.ok(html.includes('"score":88'));
+  assert.ok(html.includes('"baselineEmotion":"happy"'));
+  assert.ok(!/https?:\/\//i.test(html), 'Exported affinity HTML bundle must contain zero external URLs');
 });
 
 

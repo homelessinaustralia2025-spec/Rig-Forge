@@ -2,7 +2,10 @@ import { useState } from 'react';
 import { Play, Plus, Trash2 } from 'lucide-react';
 import { evaluatePersonalityTrigger } from '../engine/speechSync';
 import { EmotionStateMachineView } from './EmotionStateMachineView';
+import { MoodAffinityPanel } from './MoodAffinityPanel';
+import type { AffinityEventType } from '../engine/affinityEngine';
 import type {
+  AffinityState,
   AvatarProfile,
   CoreEmotionState,
   EmotionId,
@@ -11,14 +14,20 @@ import type {
   GestureId,
   PersonalityTraits,
   ReactionRule,
+  SpeciesDefinition,
   TransitionCurve,
   TriggerType,
 } from '../engine/types';
 
 interface PersonalityPanelProps {
   profile: AvatarProfile;
+  species: SpeciesDefinition;
+  affinity: AffinityState;
   emotionMachine: EmotionMachineState;
   interpolationSnapshot?: EmotionInterpolationSnapshot;
+  onChangeAffinity: (next: AffinityState) => void;
+  onApplyAffinityEvent: (event: AffinityEventType, note?: string) => void;
+  onResetAffinity: () => void;
   onChatSentiment: (message: string) => void;
   onSelectFsmState: (state: CoreEmotionState) => void;
   onToggleAutoDecay: (enabled: boolean) => void;
@@ -37,8 +46,13 @@ const TRAIT_FIELDS: Array<{ key: keyof PersonalityTraits; label: string; hint: s
 
 export function PersonalityPanel({
   profile,
+  species,
+  affinity,
   emotionMachine,
   interpolationSnapshot,
+  onChangeAffinity,
+  onApplyAffinityEvent,
+  onResetAffinity,
   onChatSentiment,
   onSelectFsmState,
   onToggleAutoDecay,
@@ -106,6 +120,15 @@ export function PersonalityPanel({
 
   return (
     <div className="flex flex-col gap-5 animate-panel-in">
+      <MoodAffinityPanel
+        profileName={profile.name}
+        species={species}
+        affinity={affinity}
+        onChangeAffinity={onChangeAffinity}
+        onApplyAffinityEvent={onApplyAffinityEvent}
+        onResetAffinity={onResetAffinity}
+      />
+
       <EmotionStateMachineView
         machine={emotionMachine}
         interpolationSnapshot={interpolationSnapshot}

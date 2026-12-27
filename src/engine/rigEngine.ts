@@ -253,6 +253,13 @@ export interface RigSimulationInputs {
     breathLift: number;
     forceBlink: boolean;
   };
+  moodBaseline?: {
+    smileBias: number;
+    browBiasY: number;
+    cheekBonus: number;
+    pupilBonus: number;
+    headTiltBias: number;
+  };
 }
 
 export interface RigSimulationMemory {
@@ -457,8 +464,14 @@ export function stepRigFrame(
     breathDepth: movement.breathDepth,
   });
 
+  const mb = inputs.moodBaseline;
   const headRot =
-    memory.currentPose.headTilt + swayRot + gDelta.headRot + headLeadX * 5.2 * motionScale + beh.headRot * motionScale;
+    memory.currentPose.headTilt +
+    (mb?.headTiltBias ?? 0) +
+    swayRot +
+    gDelta.headRot +
+    headLeadX * 5.2 * motionScale +
+    beh.headRot * motionScale;
 
   const species = getEffectiveSpecies(profile);
   const isHumanoid = species.bodyPlan === 'humanoid';
@@ -697,9 +710,15 @@ export function stepRigFrame(
     },
     pose: {
       ...memory.currentPose,
-      browY: memory.currentPose.browY + gDelta.browOffset,
+      browY: memory.currentPose.browY + gDelta.browOffset + (mb?.browBiasY ?? 0),
       eyeOpen: clamp(memory.currentPose.eyeOpen + gDelta.eyeOpenDelta, 0.3, 1.3),
-      pupilScale: clamp(memory.currentPose.pupilScale + (gOv?.pupilBonus ?? 0), 0.55, 1.65),
+      smile: clamp(memory.currentPose.smile + (mb?.smileBias ?? 0), -1, 1),
+      cheekTint: clamp(memory.currentPose.cheekTint + (mb?.cheekBonus ?? 0), 0, 1),
+      pupilScale: clamp(
+        memory.currentPose.pupilScale + (gOv?.pupilBonus ?? 0) + (mb?.pupilBonus ?? 0),
+        0.55,
+        1.65
+      ),
     },
     blinkAmount,
     gazeX,

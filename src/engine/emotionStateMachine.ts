@@ -576,11 +576,12 @@ export function transitionEmotionByChat(
  */
 export function tickEmotionMachine(
   machine: EmotionMachineState,
-  nowMs: number
+  nowMs: number,
+  baselineEmotion: CoreEmotionState = 'neutral'
 ): TransitionResult {
   if (
     !machine.autoDecay ||
-    machine.current === 'neutral' ||
+    machine.current === baselineEmotion ||
     machine.decayAfterMs === null
   ) {
     return {
@@ -601,10 +602,10 @@ export function tickEmotionMachine(
     };
   }
 
-  return transitionEmotionDirect(machine, 'neutral', nowMs, {
+  return transitionEmotionDirect(machine, baselineEmotion, nowMs, {
     source: 'decay',
-    inputPreview: `Auto-decay after ${(machine.decayAfterMs / 1000).toFixed(1)}s`,
-    intensity: 0.5,
+    inputPreview: `Settled to ${baselineEmotion} baseline after ${(machine.decayAfterMs / 1000).toFixed(1)}s`,
+    intensity: baselineEmotion === 'neutral' ? 0.5 : 0.62,
     gestureOverride: 'none',
   });
 }

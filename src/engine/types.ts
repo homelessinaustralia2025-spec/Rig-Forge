@@ -273,6 +273,7 @@ export interface AvatarProfile {
   springPhysics?: SpringPhysicsConfig;
   props?: EquippedPropsState;
   gaze?: GazeReactiveConfig;
+  affinity?: AffinityState;
 }
 
 export interface EmotionPose {
@@ -716,4 +717,29 @@ export interface GazeSnapshot {
   audioPeak: boolean;
   saccadeCount: number;
   blinkTriggered: boolean;
+}
+
+export type AffinityTier = 'guarded' | 'shy' | 'neutral' | 'warm' | 'bonded';
+
+export interface AffinityState {
+  enabled: boolean;
+  score: number;            // 0 - 100
+  moodValence: number;      // -1 to +1
+  moodArousal: number;      // 0 to 1
+  interactionCount: number;
+  lastUpdatedAt: string;
+  autoBaselineDecay: boolean;
+}
+
+export interface MoodBaselineOffsets {
+  smileBias: number;
+  browBiasY: number;
+  cheekBonus: number;
+  pupilBonus: number;
+  headTiltBias: number;
+  baselineEmotion: CoreEmotionState;
+  tier: AffinityTier;
+  tierLabel: string;
+  tierColor: string;
+  description: string;
 }

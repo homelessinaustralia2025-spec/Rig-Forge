@@ -20,6 +20,7 @@ import { buildHabitatLightingProfile, resolveLightingConfig } from './habitatLig
 import { getSpeciesSpringProfile, resolveSpringPhysicsConfig } from './springPhysics';
 import { getAllSlotAnchors, resolveEquippedProps } from './propsEngine';
 import { getSpeciesGazePreset, resolveGazeConfig } from './gazeEngine';
+import { computeMoodBaseline, resolveAffinityState } from './affinityEngine';
 import { getEffectiveSpecies } from './species';
 
 export interface ExportBundleOptions {
@@ -55,12 +56,15 @@ export function buildStandaloneHtmlBundle(
   const propAnchors = getAllSlotAnchors(effSpecies, profile.visual.proportions);
   const gazeCfg = resolveGazeConfig(profile);
   const gazePreset = getSpeciesGazePreset(effSpecies);
+  const affinityState = resolveAffinityState(profile, effSpecies);
+  const moodBaseline = computeMoodBaseline(affinityState);
   const bakedProfile = {
     ...profile,
     environment: activeEnvironment,
     springPhysics: springCfg,
     props: equippedProps,
     gaze: gazeCfg,
+    affinity: affinityState,
   };
   const safeProfileJson = JSON.stringify(bakedProfile).replace(/</g, '\\u003c');
   const safeEmotionsJson = JSON.stringify(EMOTION_POSES).replace(/</g, '\\u003c');
@@ -74,6 +78,8 @@ export function buildStandaloneHtmlBundle(
   const safeEnvPaletteJson = JSON.stringify(envPalette).replace(/</g, '\\u003c');
   const safeGazeCfgJson = JSON.stringify(gazeCfg).replace(/</g, '\\u003c');
   const safeGazePresetJson = JSON.stringify(gazePreset).replace(/</g, '\\u003c');
+  const safeAffinityJson = JSON.stringify(affinityState).replace(/</g, '\\u003c');
+  const safeMoodBaselineJson = JSON.stringify(moodBaseline).replace(/</g, '\\u003c');
   const safeEnvParticlesJson = JSON.stringify(envParticles).replace(/</g, '\\u003c');
   const safeEnvAudioJson = JSON.stringify(envAudioRecipe).replace(/</g, '\\u003c');
   const safeEnvLightingJson = JSON.stringify(envLighting).replace(/</g, '\\u003c');
@@ -327,6 +333,8 @@ export function buildStandaloneHtmlBundle(
   var PROP_ANCHORS = ${safePropAnchorsJson};
   var GAZE_CONFIG = ${safeGazeCfgJson};
   var GAZE_PRESET = ${safeGazePresetJson};
+  var AFFINITY_STATE = ${safeAffinityJson};
+  var MOOD_BASELINE = ${safeMoodBaselineJson};
   var gazeState = { x: 0, y: 0, tx: 0, ty: 0, hx: 0, hy: 0, nextMs: 1200, lastMoveMs: -9999, lastPx: 0, lastPy: 0, blinkUntil: 0, lastMs: 0 };
   var spState = { tail: 0, tailV: 0, ear: 0, earV: 0, sq: 0, sqV: 0, lastRot: 0, lastMs: 0 };
   function joltSprings(mag) {
@@ -731,7 +739,7 @@ export function buildStandaloneHtmlBundle(
     gazeState.hx += (gazeState.x * gFollow - gazeState.hx) * gHeadA;
     gazeState.hy += (gazeState.y * gFollow - gazeState.hy) * gHeadA;
     if (GAZE_CONFIG.blinkOnSaccade && now < gazeState.blinkUntil) blink = Math.max(blink, 0.92);
-    var headRot = pose.headTilt + gRot + gazeState.hx * 5.2 + Math.sin(phase * 0.5) * 1.8 + rxOff.headRot;
+    var headRot = pose.headTilt + (MOOD_BASELINE ? MOOD_BASELINE.headTiltBias : 0) + gRot + gazeState.hx * 5.2 + Math.sin(phase * 0.5) * 1.8 + rxOff.headRot;
     var spTail = 0, spEar = 0, spSq = 0;
     if (SPRING_CFG && SPRING_CFG.enabled && SPRING_CFG.strength > 0) {
       var spDt = spState.lastMs ? clamp((now - spState.lastMs) / 1000, 0.001, 0.05) : 0.016;
@@ -848,7 +856,7 @@ export function buildStandaloneHtmlBundle(
             : cCad === 'deliberate' && cTone === 'harmonic'
               ? '<polygon points="0,' + (cMouthY - cMH * 0.58) + ' ' + (cMW * 0.72) + ',' + cMouthY + ' 0,' + (cMouthY + cMH * 0.58) + ' ' + (-cMW * 0.72) + ',' + cMouthY + '" fill="' + p.hair + '" stroke="' + p.accent + '" stroke-width="1.6"/>'
               : '<ellipse cx="0" cy="' + cMouthY + '" rx="' + (cMW * (cCad === 'rhythmic' ? 0.82 : 0.7)) + '" ry="' + (cMH * (cCad === 'elongated' ? 0.72 : 0.55)) + '" fill="#4f1f28"/>')
-        : '<path d="M ' + (-cMW) + ' ' + cMouthY + ' Q 0 ' + (cMouthY + pose.smile * 14) + ' ' + cMW + ' ' + cMouthY + '" fill="none" stroke="' + (sp.mouthStyle === 'glowSlit' ? p.accent : '#2a1a20') + '" stroke-width="3.2" stroke-linecap="round"/>';
+        : '<path d="M ' + (-cMW) + ' ' + cMouthY + ' Q 0 ' + (cMouthY + clamp(pose.smile + (MOOD_BASELINE ? MOOD_BASELINE.smileBias : 0), -1, 1) * 14) + ' ' + cMW + ' ' + cMouthY + '" fill="none" stroke="' + (sp.mouthStyle === 'glowSlit' ? p.accent : '#2a1a20') + '" stroke-width="3.2" stroke-linecap="round"/>';
       var cEarsSvg = '';
       if (sp.earType === 'round') {
         cEarsSvg = '<circle cx="' + (-hw * 0.66) + '" cy="' + (-hh * 0.78) + '" r="' + (19 * sRig.earScale) + '" fill="' + p.skin + '" stroke="' + strokeCol + '" stroke-width="' + strokeW + '"/>' +
@@ -925,7 +933,7 @@ export function buildStandaloneHtmlBundle(
     var fPath = facePath(profile.visual.style, profile.visual.faceStructure, prop.jawWidth);
     var mW = 19 * prop.mouthWidth * (speaking ? vShape.width : 1);
     var mH = open * 16;
-    var smileCurve = pose.smile * 11;
+    var smileCurve = clamp(pose.smile + (MOOD_BASELINE ? MOOD_BASELINE.smileBias : 0), -1, 1) * 11;
     var mouthSvg = mH > 2.2
       ? '<ellipse cx="0" cy="' + (26 + mH * 0.1) + '" rx="' + (mW * 0.72) + '" ry="' + (mH * 0.62) + '" fill="#5c232b" stroke="' + strokeCol + '" stroke-width="1.2"/>' +
         '<ellipse cx="0" cy="' + (26 + mH * 0.42) + '" rx="' + (mW * 0.45) + '" ry="' + (mH * 0.26) + '" fill="#d4727d"/>'
