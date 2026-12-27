@@ -634,7 +634,8 @@ test('voiceProfiles defines all 6 species and 3 character overrides within valid
   assert.equal(vex.cadence, 'clipped');
   assert.equal(vex.tone, 'harmonic');
   assert.equal(bandit.tone, 'raspy');
-  assert.ok(Object.keys(CHARACTER_VOICE_OVERRIDES).length === 3);
+  assert.ok(Object.keys(CHARACTER_VOICE_OVERRIDES).length >= 4);
+  assert.ok(CHARACTER_VOICE_OVERRIDES['caeley-cat']);
 
   // Manual override merges & clamps safely
   const clamped = resolveVoiceProfile('frog', 'pip-frog', { pitch: 5, speed: 0.1, breathiness: 2 });
@@ -1424,3 +1425,98 @@ test('buildStandaloneHtmlBundle embeds DIRECTOR_SCENE with zero external URLs', 
   assert.ok(!/https?:\/\//i.test(html), 'Exported director HTML bundle must contain zero external URLs');
 });
 
+test('all 10 built-in species (including cat, platypus, bird, ibis) integrate across Passes 1-7', () => {
+  assert.equal(BUILTIN_SPECIES.length, 10);
+  const newIds = ['cat', 'platypus', 'bird', 'ibis'];
+  for (const id of newIds) {
+    assert.ok(
+      BUILTIN_SPECIES.some((s) => s.id === id),
+      `Missing species definition for ${id}`
+    );
+  }
+
+  for (const species of BUILTIN_SPECIES) {
+    assert.ok(getSpeciesTorsoPath(species).startsWith('M '), `${species.id} torso path`);
+    assert.ok(getSpeciesHeadPath(species).startsWith('M '), `${species.id} head path`);
+
+    const anchors = getAllSlotAnchors(species);
+    assert.equal(Object.keys(anchors).length, 6, `${species.id} must have all 6 prop slot anchors`);
+    for (const slot of PROP_SLOTS) {
+      assert.ok(Number.isFinite(anchors[slot.id].x), `${species.id}.${slot.id}.x finite`);
+      assert.ok(Number.isFinite(anchors[slot.id].y), `${species.id}.${slot.id}.y finite`);
+      assert.ok(anchors[slot.id].scale > 0.5, `${species.id}.${slot.id}.scale positive`);
+    }
+
+    const beh = generateBehaviorProfile(species, { seed: 42 });
+    assert.ok(beh.sequence.length >= 2, `${species.id} behavior sequence`);
+
+    const gaze = getSpeciesGazePreset(species);
+    assert.ok(gaze.label.length > 0, `${species.id} gaze preset`);
+
+    const spring = getSpeciesSpringProfile(species);
+    assert.ok(spring.channels.tail.stiffness > 0, `${species.id} spring profile`);
+
+    const voice = resolveVoiceProfile(species.id);
+    assert.ok(voice.pitch >= 0 && voice.pitch <= 2, `${species.id} voice pitch`);
+    assert.ok(voice.speed >= 0.5 && voice.speed <= 2, `${species.id} voice speed`);
+
+    const affinity = createDefaultAffinityState(species);
+    assert.ok(affinity.score >= 0 && affinity.score <= 100, `${species.id} affinity baseline`);
+
+    assert.ok(
+      SPECIES_REACTION_DICTIONARY[species.id]?.length >= 4,
+      `${species.id} interaction reactions`
+    );
+    assert.ok(SPECIES_DEFAULT_DNA[species.id], `${species.id} default habitat DNA`);
+  }
+
+  // Parrot head-tilt sequence verification
+  const birdBeh = generateBehaviorProfile(BUILTIN_SPECIES.find((s) => s.id === 'bird')!, { seed: 7 });
+  assert.ok(
+    birdBeh.sequence.some((a) => /head tilt/i.test(a.label)),
+    'Bird (Parrot) must include head-tilt animation sequence'
+  );
+
+  // Caeley voice override & standalone offline HTML export for all 4 new presets
+  const caeleyVoice = resolveVoiceProfile('cat', 'caeley-cat');
+  assert.equal(caeleyVoice.id, 'voice-caeley-cat');
+  for (const presetId of ['caeley-cat', 'billie-platypus', 'kiwi-bird', 'binford-ibis']) {
+    const preset = BUILTIN_PROFILES.find((p) => p.id === presetId);
+    assert.ok(preset, `Missing built-in preset ${presetId}`);
+    const html = buildStandaloneHtmlBundle(preset!, { includeEditor: false });
+    assert.ok(!/https?:\/\//i.test(html), `${presetId} HTML export must have zero external URLs`);
+  }
+});
+
+test('raccoon tail chitter frequency is reduced by 40% and all tails have subtle wind sway', () => {
+  const raccoon = BUILTIN_SPECIES.find((s) => s.id === 'raccoon')!;
+  const banditBeh = generateBehaviorProfile(raccoon, { presetId: 'bandit-raccoon', seed: 101 });
+  const tailAction = banditBeh.sequence.find((a) => a.id === 'rac-tail');
+  assert.ok(tailAction, 'Expected rac-tail behavior action');
+  assert.equal(tailAction!.minIntervalMs, 1000, 'Expected +67% interval (40% lower freq)');
+  assert.equal(tailAction!.maxIntervalMs, 3000, 'Expected +67% interval (40% lower freq)');
+  assert.deepEqual(tailAction!.repeatRange, [1, 2]);
+
+  // Verify wind sway drives tail rotation smoothly even with zero behavior offsets
+  const catPreset = BUILTIN_PROFILES.find((p) => p.id === 'caeley-cat')!;
+  const mem = createRigMemory('neutral');
+  const samples = [0, 1200, 2600, 4200].map((t) =>
+    stepRigFrame(
+      catPreset,
+      {
+        timeMs: t,
+        emotion: 'neutral',
+        gestureId: 'none',
+        gestureStartMs: 0,
+        pointerX: 0,
+        pointerY: 0,
+        isSpeaking: false,
+        viseme: 'rest',
+        audioOpenness: 0,
+      },
+      mem
+    ).bones.tail.rot
+  );
+  const spread = Math.max(...samples) - Math.min(...samples);
+  assert.ok(spread > 3 && spread < 28, `Expected gentle natural tail wind sway, got spread=${spread.toFixed(2)}`);
+});

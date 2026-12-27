@@ -211,7 +211,10 @@ export function SpeciesCreatureSvg({
       );
     }
     if (species.tailType === 'none' || !tailPath) return null;
-    const isStrokeOnly = species.tailType === 'whip' || species.tailType === 'ribbon';
+    const isStrokeOnly =
+      species.tailType === 'whip' ||
+      species.tailType === 'ribbon' ||
+      species.tailType === 'curled';
     return (
       <g
         transform={`translate(${bones.tail.x}, ${bones.tail.y}) rotate(${bones.tail.rot}) scale(${1 + tailPuff * 0.34}, ${1 + tailPuff * 0.42})`}
@@ -226,19 +229,51 @@ export function SpeciesCreatureSvg({
           />
         )}
         {isStrokeOnly ? (
-          <path
-            d={tailPath}
-            fill="none"
-            stroke={species.tailType === 'ribbon' ? palette.accent : palette.skinShadow}
-            strokeWidth={species.tailType === 'ribbon' ? 12 : 9}
-            strokeLinecap="round"
-            opacity="0.92"
-          />
+          <g>
+            <path
+              d={tailPath}
+              fill="none"
+              stroke={
+                species.tailType === 'ribbon'
+                  ? palette.accent
+                  : species.tailType === 'curled'
+                    ? palette.skin
+                    : palette.skinShadow
+              }
+              strokeWidth={species.tailType === 'ribbon' ? 12 : species.tailType === 'curled' ? 15 : 9}
+              strokeLinecap="round"
+              opacity="0.96"
+            />
+            {species.tailType === 'curled' && (
+              <>
+                <path
+                  d={tailPath}
+                  fill="none"
+                  stroke={strokeCol}
+                  strokeWidth={strokeW * 0.7}
+                  strokeLinecap="round"
+                  opacity="0.32"
+                />
+                <circle
+                  cx={90 * rig.tailScale}
+                  cy={-82 * rig.tailScale}
+                  r={7.5}
+                  fill={palette.hairHighlight}
+                />
+              </>
+            )}
+          </g>
         ) : (
           <g>
             <path
               d={tailPath}
-              fill={palette.skin}
+              fill={
+                species.tailType === 'paddle'
+                  ? palette.hair
+                  : species.tailType === 'bustle'
+                    ? palette.primaryCloth
+                    : palette.skin
+              }
               stroke={strokeCol}
               strokeWidth={strokeW}
               strokeLinejoin="round"
@@ -248,6 +283,26 @@ export function SpeciesCreatureSvg({
                 <path d={`M ${28 * rig.tailScale} ${-4 * rig.tailScale} L ${38 * rig.tailScale} ${20 * rig.tailScale}`} />
                 <path d={`M ${54 * rig.tailScale} ${-16 * rig.tailScale} L ${68 * rig.tailScale} ${10 * rig.tailScale}`} />
                 <path d={`M ${78 * rig.tailScale} ${-42 * rig.tailScale} L ${92 * rig.tailScale} ${-26 * rig.tailScale}`} />
+              </g>
+            )}
+            {species.tailType === 'paddle' && (
+              <g stroke={palette.skinShadow} strokeWidth="1.6" opacity="0.62">
+                <line x1={22 * rig.tailScale} y1={-4 * rig.tailScale} x2={44 * rig.tailScale} y2={24 * rig.tailScale} />
+                <line x1={44 * rig.tailScale} y1={-10 * rig.tailScale} x2={66 * rig.tailScale} y2={24 * rig.tailScale} />
+                <line x1={66 * rig.tailScale} y1={-6 * rig.tailScale} x2={82 * rig.tailScale} y2={20 * rig.tailScale} />
+              </g>
+            )}
+            {species.tailType === 'fan' && (
+              <g fill="none" stroke={palette.accent} strokeWidth="5.5" strokeLinecap="round" opacity="0.88">
+                <path d={`M ${20 * rig.tailScale} ${4 * rig.tailScale} L ${64 * rig.tailScale} ${-26 * rig.tailScale}`} />
+                <path d={`M ${22 * rig.tailScale} ${8 * rig.tailScale} L ${72 * rig.tailScale} ${4 * rig.tailScale}`} stroke={palette.hairHighlight} />
+                <path d={`M ${18 * rig.tailScale} ${12 * rig.tailScale} L ${50 * rig.tailScale} ${28 * rig.tailScale}`} />
+              </g>
+            )}
+            {species.tailType === 'bustle' && (
+              <g fill={palette.hair} opacity="0.9">
+                <circle cx={48 * rig.tailScale} cy={2 * rig.tailScale} r={8.5} />
+                <circle cx={42 * rig.tailScale} cy={16 * rig.tailScale} r={7} />
               </g>
             )}
           </g>
@@ -302,6 +357,72 @@ export function SpeciesCreatureSvg({
                   strokeWidth={strokeW * 0.85}
                   strokeLinejoin="round"
                 />
+                {/* Refined frog toe pads */}
+                <circle cx={side * 40} cy="27" r="3.4" fill={palette.hairHighlight} opacity="0.72" />
+                <circle cx={side * 24} cy="30" r="3.1" fill={palette.hairHighlight} opacity="0.72" />
+                <circle cx={side * 6} cy="30" r="3.1" fill={palette.hairHighlight} opacity="0.72" />
+              </g>
+            );
+          })}
+        </g>
+      );
+    }
+
+    if (species.limbPlan === 'wings') {
+      const isIbis = species.silhouette === 'ibis';
+      return (
+        <g>
+          {/* Perched / Wading legs beneath avian body */}
+          {([-1, 1] as const).map((side) => (
+            <g key={`leg-${side}`} transform={`translate(${side * (isIbis ? 24 : 20)}, ${isIbis ? 52 : 56})`}>
+              <line
+                x1="0"
+                y1="-6"
+                x2={side * 2}
+                y2={isIbis ? 32 : 16}
+                stroke={isIbis ? '#20232A' : palette.accent}
+                strokeWidth={isIbis ? 4.8 : 5.2}
+                strokeLinecap="round"
+              />
+              <path
+                d={`M ${side * -10} ${isIbis ? 33 : 17} L ${side * 2} ${isIbis ? 30 : 14} L ${side * 12} ${isIbis ? 34 : 18} M ${side * 2} ${isIbis ? 30 : 14} L ${side * 3} ${isIbis ? 37 : 21}`}
+                fill="none"
+                stroke={isIbis ? '#20232A' : palette.accent}
+                strokeWidth={isIbis ? 3.8 : 4.2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </g>
+          ))}
+          {([-1, 1] as const).map((side) => {
+            const bone = side < 0 ? bones.limbL : bones.limbR;
+            return (
+              <g
+                key={`wing-${side}`}
+                transform={`translate(${side * 44 * rig.torsoW}, ${-12 * rig.torsoH}) rotate(${bone.rot * 0.55}) scale(${rig.limbScale})`}
+              >
+                <path
+                  d={`M 0 0 C ${side * 36} -8 ${side * 44} 34 ${side * 26} 60 C ${side * 10} 66 ${side * 2} 42 0 18 Z`}
+                  fill={isIbis ? palette.primaryCloth : palette.skin}
+                  stroke={strokeCol}
+                  strokeWidth={strokeW}
+                  strokeLinejoin="round"
+                />
+                {isIbis ? (
+                  <path
+                    d={`M ${side * 28} 44 Q ${side * 26} 62 ${side * 14} 58 Q ${side * 8} 46 ${side * 28} 44 Z`}
+                    fill={palette.hair}
+                  />
+                ) : (
+                  <path
+                    d={`M ${side * 12} 14 C ${side * 28} 18 ${side * 30} 42 ${side * 20} 52`}
+                    fill="none"
+                    stroke={palette.hairHighlight}
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    opacity="0.72"
+                  />
+                )}
               </g>
             );
           })}
@@ -332,7 +453,8 @@ export function SpeciesCreatureSvg({
       );
     }
 
-    // Paws or Arms
+    // Paws (with webbed variant for Platypus) or Arms
+    const isPlatypus = species.silhouette === 'platypus';
     return (
       <g>
         {([-1, 1] as const).map((side) => {
@@ -343,18 +465,30 @@ export function SpeciesCreatureSvg({
               key={side}
               transform={`translate(${bone.x}, ${bone.y}) rotate(${bone.rot}) scale(${rig.limbScale})`}
             >
-              <path
-                d={
-                  isPaws
-                    ? `M ${-side * 8} -8 Q ${side * 22} 8 ${side * 18} 44 Q ${side * 6} 56 ${-side * 12} 42 Z`
-                    : `M ${-side * 6} -12 Q ${side * 24} 6 ${side * 26} 68 Q ${side * 10} 76 ${-side * 10} 66 Z`
-                }
-                fill={isPaws ? palette.hair : palette.primaryCloth}
-                stroke={strokeCol}
-                strokeWidth={strokeW}
-              />
-              {isPaws && (
-                <ellipse cx={side * 5} cy="40" rx="10" ry="7" fill={palette.skinShadow} />
+              {isPlatypus ? (
+                <path
+                  d={`M ${-side * 10} 26 Q ${side * 24} 20 ${side * 32} 44 Q ${side * 20} 50 ${side * 12} 44 Q ${side * 4} 50 ${-side * 6} 44 Q ${-side * 16} 48 ${-side * 16} 36 Z`}
+                  fill={palette.hair}
+                  stroke={strokeCol}
+                  strokeWidth={strokeW * 0.9}
+                  strokeLinejoin="round"
+                />
+              ) : (
+                <>
+                  <path
+                    d={
+                      isPaws
+                        ? `M ${-side * 8} -8 Q ${side * 22} 8 ${side * 18} 44 Q ${side * 6} 56 ${-side * 12} 42 Z`
+                        : `M ${-side * 6} -12 Q ${side * 24} 6 ${side * 26} 68 Q ${side * 10} 76 ${-side * 10} 66 Z`
+                    }
+                    fill={isPaws ? (species.silhouette === 'cat' ? palette.skin : palette.hair) : palette.primaryCloth}
+                    stroke={strokeCol}
+                    strokeWidth={strokeW}
+                  />
+                  {isPaws && (
+                    <ellipse cx={side * 5} cy="40" rx="10" ry="7" fill={species.silhouette === 'cat' ? palette.accent : palette.skinShadow} opacity={species.silhouette === 'cat' ? 0.55 : 1} />
+                  )}
+                </>
               )}
             </g>
           );
@@ -914,6 +1048,14 @@ export function SpeciesCreatureSvg({
                       </g>
                     )}
 
+                    {/* Iconic coral parrot cheek patches */}
+                    {species.silhouette === 'bird' && (
+                      <g fill={palette.accent} opacity="0.86">
+                        <circle cx={-34 * rig.headW} cy={rig.eyeY + 22} r="10.5" />
+                        <circle cx={34 * rig.headW} cy={rig.eyeY + 22} r="10.5" />
+                      </g>
+                    )}
+
                     {/* Cheek blush */}
                     {pose.cheekTint > 0.14 && (
                       <g opacity={pose.cheekTint * 0.48}>
@@ -951,6 +1093,42 @@ export function SpeciesCreatureSvg({
                       <ellipse cx="-2" cy="-6" rx="3" ry="1.8" fill="#FFFFFF" opacity="0.55" />
                     </>
                   )}
+                  {species.snoutType === 'catMuzzle' && (
+                    <g>
+                      {/* Soft cheeks & whiskers */}
+                      <ellipse cx="-10" cy="4" rx="13" ry="10" fill={palette.hairHighlight} opacity="0.88" />
+                      <ellipse cx="10" cy="4" rx="13" ry="10" fill={palette.hairHighlight} opacity="0.88" />
+                      <g stroke={palette.hair} strokeWidth="1.9" strokeLinecap="round" opacity="0.62">
+                        <line x1="-22" y1="2" x2="-52" y2="-4" />
+                        <line x1="-24" y1="7" x2="-54" y2="8" />
+                        <line x1="-21" y1="12" x2="-48" y2="18" />
+                        <line x1="22" y1="2" x2="52" y2="-4" />
+                        <line x1="24" y1="7" x2="54" y2="8" />
+                        <line x1="21" y1="12" x2="48" y2="18" />
+                      </g>
+                      {/* Pink triangular nose */}
+                      <path
+                        d="M -7 -5 Q 0 -9 7 -5 Q 4 2 0 4 Q -4 2 -7 -5 Z"
+                        fill={palette.accent}
+                        stroke={strokeCol}
+                        strokeWidth={strokeW * 0.55}
+                      />
+                    </g>
+                  )}
+                  {species.snoutType === 'bill' && (
+                    <g>
+                      <path
+                        d="M -30 -4 C -32 -14 32 -14 30 -4 C 36 16 24 26 0 26 C -24 26 -36 16 -30 -4 Z"
+                        fill={palette.hair}
+                        stroke={strokeCol}
+                        strokeWidth={strokeW * 0.9}
+                        strokeLinejoin="round"
+                      />
+                      <ellipse cx="-10" cy="-2" rx="10" ry="3.2" fill="#FFFFFF" opacity="0.16" />
+                      <circle cx="-9" cy="4" r="2.2" fill="#171B22" />
+                      <circle cx="9" cy="4" r="2.2" fill="#171B22" />
+                    </g>
+                  )}
                   {species.snoutType === 'beak' && (
                     <polygon
                       points="-14,-2 14,-2 0,18"
@@ -959,6 +1137,43 @@ export function SpeciesCreatureSvg({
                       strokeWidth={strokeW * 0.7}
                       strokeLinejoin="round"
                     />
+                  )}
+                  {species.snoutType === 'parrotBeak' && (
+                    <g>
+                      <path
+                        d="M -13 0 C -13 -12 13 -12 13 0 C 13 12 4 24 -2 24 C -2 18 2 14 -6 10 C -11 8 -13 4 -13 0 Z"
+                        fill={palette.hairHighlight}
+                        stroke={strokeCol}
+                        strokeWidth={strokeW * 0.85}
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M -8 10 Q 0 18 7 10 Q 1 13 -8 10 Z"
+                        fill={palette.hair}
+                      />
+                      <circle cx="-5" cy="-4" r="1.8" fill={palette.hair} opacity="0.65" />
+                      <circle cx="5" cy="-4" r="1.8" fill={palette.hair} opacity="0.65" />
+                    </g>
+                  )}
+                  {species.snoutType === 'ibisBeak' && (
+                    <g>
+                      {/* Iconic long downward-curved black bin-chicken beak */}
+                      <path
+                        d="M -11 -4 C 12 -6 46 0 74 28 C 66 28 38 14 -11 10 Z"
+                        fill="#181B22"
+                        stroke="#0D0F14"
+                        strokeWidth={strokeW * 0.7}
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M 4 -2 C 26 -1 48 6 66 22"
+                        fill="none"
+                        stroke="#4A5262"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        opacity="0.65"
+                      />
+                    </g>
                   )}
                   {species.snoutType === 'wideFrog' && (
                     <g>
@@ -974,6 +1189,9 @@ export function SpeciesCreatureSvg({
                         <circle cx="-11" cy="-6" r="2.8" />
                         <circle cx="11" cy="-6" r="2.8" />
                       </g>
+                      {/* Subtle frog cheek highlights for refined Pip look */}
+                      <ellipse cx="-38" cy="4" rx="10" ry="5.5" fill={palette.hairHighlight} opacity="0.32" />
+                      <ellipse cx="38" cy="4" rx="10" ry="5.5" fill={palette.hairHighlight} opacity="0.32" />
                     </g>
                   )}
                   {species.snoutType === 'mask' && (
@@ -990,7 +1208,11 @@ export function SpeciesCreatureSvg({
               )}
 
               {/* LAYER 4: Mouth (+ Frog autonomous darting tongue flick) */}
-              {layers.mouth.visible && (
+              {layers.mouth.visible &&
+                (mouthOpen > 0.08 ||
+                  (species.snoutType !== 'bill' &&
+                    species.snoutType !== 'parrotBeak' &&
+                    species.snoutType !== 'ibisBeak')) && (
                 <g
                   opacity={layers.mouth.opacity}
                   transform={`translate(${bones.mouth.x}, ${bones.mouth.y})`}

@@ -495,20 +495,20 @@ export function stepRigFrame(
                     : 0,
         tailFreq:
           inputs.emotion === 'happy'
-            ? 4.6
+            ? 2.7
             : inputs.emotion === 'angry'
-              ? 6.2
+              ? 3.6
               : inputs.emotion === 'sad'
-                ? 0.65
-                : 1.8,
+                ? 0.55
+                : 1.35,
         tailAmp:
           inputs.emotion === 'happy'
-            ? 14
+            ? 11.5
             : inputs.emotion === 'angry'
-              ? 10
+              ? 8.5
               : inputs.emotion === 'sad'
-                ? 3
-                : 7,
+                ? 2.8
+                : 5.5,
         tailDroop: inputs.emotion === 'sad' ? 18 : inputs.emotion === 'angry' ? -14 : 0,
         bodySquashBoost: 0,
         throatPulse: inputs.isSpeaking ? 0.6 : 0.15,
@@ -675,7 +675,11 @@ export function stepRigFrame(
       tail: {
         x: 42 * sRig.torsoW,
         y: 26 * sRig.torsoH,
-        rot: tailDroop + Math.sin(phase * emotionTailFreq) * emotionTailAmp * motionScale + beh.tailRot * motionScale,
+        rot:
+          tailDroop +
+          (Math.sin(phase * 0.52) * 3.8 + Math.sin(phase * 0.23 + 1.4) * 2.2) * motionScale +
+          Math.sin(phase * emotionTailFreq) * emotionTailAmp * motionScale +
+          beh.tailRot * motionScale,
         scaleX: sRig.tailScale,
         scaleY: sRig.tailScale,
       },

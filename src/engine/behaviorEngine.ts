@@ -444,14 +444,14 @@ function buildRaccoonProfile(seed: number, presetId?: string): BehaviorProfile {
         id: 'rac-tail',
         label: isBandit ? 'Bushy Tail Wag' : 'Tail Sway',
         channel: 'tail',
-        description: 'Smooth ringed-tail sweep behind the torso.',
-        durationMs: 1800,
-        minIntervalMs: 600,
-        maxIntervalMs: 1800,
-        repeatRange: [2, 3],
-        intensity: isBandit ? 0.9 : 0.78,
+        description: 'Gentle ringed-tail breeze sweep behind the torso.',
+        durationMs: 2400,
+        minIntervalMs: 1000,
+        maxIntervalMs: 3000,
+        repeatRange: [1, 2],
+        intensity: isBandit ? 0.72 : 0.65,
         curve: 'sine',
-        offsets: { tailRot: isBandit ? 20 : 14, torsoRot: 1.8 },
+        offsets: { tailRot: isBandit ? 15 : 11, torsoRot: 1.2 },
       },
       {
         id: 'rac-ears',
@@ -1065,6 +1065,10 @@ export function generateBehaviorProfile(
   if (presetId === 'pip-frog') return buildPipPresetProfile(seed);
   if (presetId === 'vex-triangle') return buildPrismAlienProfile(seed, 'vex-triangle');
   if (presetId === 'bandit-raccoon') return buildRaccoonProfile(seed, 'bandit-raccoon');
+  if (presetId === 'caeley-cat') return buildCatProfile(seed, 'caeley-cat');
+  if (presetId === 'billie-platypus') return buildPlatypusProfile(seed, 'billie-platypus');
+  if (presetId === 'kiwi-bird') return buildBirdProfile(seed, 'kiwi-bird');
+  if (presetId === 'binford-ibis') return buildIbisProfile(seed, 'binford-ibis');
 
   switch (species.id) {
     case 'humanoid':
@@ -1073,6 +1077,14 @@ export function generateBehaviorProfile(
       return buildPondFrogProfile(seed);
     case 'raccoon':
       return buildRaccoonProfile(seed);
+    case 'cat':
+      return buildCatProfile(seed);
+    case 'platypus':
+      return buildPlatypusProfile(seed);
+    case 'bird':
+      return buildBirdProfile(seed);
+    case 'ibis':
+      return buildIbisProfile(seed);
     case 'triangleAlien':
       return buildPrismAlienProfile(seed);
     case 'abstractOrb':
@@ -1082,6 +1094,352 @@ export function generateBehaviorProfile(
     default:
       return buildCustomSpeciesProfile(species, seed);
   }
+}
+
+function buildCatProfile(seed: number, presetId?: string): BehaviorProfile {
+  const isCaeley = presetId === 'caeley-cat';
+  return {
+    id: isCaeley ? 'beh-caeley-cat' : 'beh-cat',
+    name: isCaeley ? 'Caeley Cozy Idle' : 'Feline Idle',
+    speciesId: 'cat',
+    presetId,
+    summary: 'Slow curled tail sweep, affectionate slow blinks, ear flicks, and purr breathing.',
+    seed,
+    tickWindowMs: [3800, 8600],
+    sequence: [
+      {
+        id: 'cat-tail',
+        label: 'Curled Tail Drift',
+        channel: 'tail',
+        description: 'Unbothered slow S-curve tail sweep.',
+        durationMs: 2800,
+        minIntervalMs: 1200,
+        maxIntervalMs: 3200,
+        repeatRange: [1, 2],
+        intensity: 0.78,
+        curve: 'sine',
+        offsets: { tailRot: 14, torsoRot: 0.8 },
+      },
+      {
+        id: 'cat-slow-blink',
+        label: 'Affectionate Slow Blink',
+        channel: 'blink',
+        description: 'Calm trusting feline slow blink.',
+        durationMs: 680,
+        minIntervalMs: 2600,
+        maxIntervalMs: 5600,
+        repeatRange: [1, 1],
+        intensity: 0.92,
+        curve: 'pulse',
+        offsets: { blinkAdd: 0.92, headY: 1.5 },
+      },
+      {
+        id: 'cat-ears',
+        label: 'Ear Radar Flick',
+        channel: 'ears',
+        description: 'Sharp independent swivel of pointed cat ears.',
+        durationMs: 640,
+        minIntervalMs: 1600,
+        maxIntervalMs: 3800,
+        repeatRange: [1, 2],
+        intensity: 0.86,
+        curve: 'flick',
+        offsets: { earLRot: -12, earRRot: 16, headRot: 2 },
+      },
+      {
+        id: 'cat-purr',
+        label: 'Purr Breath',
+        channel: 'breath',
+        description: 'Soft rhythmic chest rise and relaxed shoulder settle.',
+        durationMs: 1900,
+        minIntervalMs: 1400,
+        maxIntervalMs: 3200,
+        repeatRange: [1, 2],
+        intensity: 0.72,
+        curve: 'sine',
+        offsets: { torsoScaleX: 0.025, torsoScaleY: 0.018, torsoY: -1.5 },
+      },
+    ],
+    ticks: [
+      {
+        id: 'cat-tick-ear',
+        label: 'Single Ear Twitch',
+        channel: 'ears',
+        description: 'Quick twitch of the right ear.',
+        durationMs: 340,
+        minIntervalMs: 3800,
+        maxIntervalMs: 8200,
+        repeatRange: [1, 1],
+        intensity: 0.96,
+        curve: 'snap',
+        isTick: true,
+        offsets: { earRRot: 24, snoutY: -1.8 },
+      },
+      {
+        id: 'cat-tick-tilt',
+        label: 'Head Tilt & Blink',
+        channel: 'tick',
+        description: 'Gentle curious feline head lean.',
+        durationMs: 920,
+        minIntervalMs: 4600,
+        maxIntervalMs: 9600,
+        repeatRange: [1, 1],
+        intensity: 0.88,
+        curve: 'pulse',
+        isTick: true,
+        offsets: { headRot: isCaeley ? 11 : -10, headY: -2, snoutX: 1.4 },
+      },
+    ],
+  };
+}
+
+function buildPlatypusProfile(seed: number, presetId?: string): BehaviorProfile {
+  return {
+    id: presetId ? `beh-${presetId}` : 'beh-platypus',
+    name: 'Billabong Drift Idle',
+    speciesId: 'platypus',
+    presetId,
+    summary: 'Calm paddle tail drift, gentle duck-bill bob, and webbed foot wiggles.',
+    seed,
+    tickWindowMs: [3600, 8200],
+    sequence: [
+      {
+        id: 'plat-tail',
+        label: 'Paddle Tail Drift',
+        channel: 'tail',
+        description: 'Steady flat paddle tail balance sway.',
+        durationMs: 2600,
+        minIntervalMs: 1100,
+        maxIntervalMs: 2900,
+        repeatRange: [1, 2],
+        intensity: 0.74,
+        curve: 'sine',
+        offsets: { tailRot: 11, torsoRot: 1.2 },
+      },
+      {
+        id: 'plat-bill',
+        label: 'Bill Dip & Sniff',
+        channel: 'snout',
+        description: 'Curious dip and sweep of the flat duck bill.',
+        durationMs: 1100,
+        minIntervalMs: 1500,
+        maxIntervalMs: 3600,
+        repeatRange: [1, 2],
+        intensity: 0.85,
+        curve: 'doublePulse',
+        offsets: { snoutY: 3.5, snoutX: 2.2, headRot: 3.5 },
+      },
+      {
+        id: 'plat-feet',
+        label: 'Webbed Foot Wiggle',
+        channel: 'limbs',
+        description: 'Playful alternating balance shift.',
+        durationMs: 1200,
+        minIntervalMs: 1800,
+        maxIntervalMs: 4000,
+        repeatRange: [1, 2],
+        intensity: 0.76,
+        curve: 'sine',
+        offsets: { limbLRot: 10, limbRRot: -10, torsoY: -2 },
+      },
+    ],
+    ticks: [
+      {
+        id: 'plat-tick-bob',
+        label: 'Buoyant Hop Bob',
+        channel: 'tick',
+        description: 'Quick playful semi-aquatic shake.',
+        durationMs: 620,
+        minIntervalMs: 4200,
+        maxIntervalMs: 9000,
+        repeatRange: [1, 1],
+        intensity: 0.9,
+        curve: 'flick',
+        isTick: true,
+        offsets: { headRot: -9, torsoScaleX: 0.04, torsoScaleY: -0.04, tailRot: 14 },
+      },
+      {
+        id: 'plat-tick-shake',
+        label: 'Bill Shake',
+        channel: 'tick',
+        description: 'Brisk dry-off flick across bill and tail.',
+        durationMs: 480,
+        minIntervalMs: 5200,
+        maxIntervalMs: 10200,
+        repeatRange: [1, 1],
+        intensity: 0.86,
+        curve: 'snap',
+        isTick: true,
+        offsets: { snoutX: 4, headRot: 8, tailRot: -12 },
+      },
+    ],
+  };
+}
+
+function buildBirdProfile(seed: number, presetId?: string): BehaviorProfile {
+  return {
+    id: presetId ? `beh-${presetId}` : 'beh-bird',
+    name: 'Parrot Perch Idle',
+    speciesId: 'bird',
+    presetId,
+    summary: 'Signature parrot head tilts, crest bobs, wing ruffles, and fan-tail balance.',
+    seed,
+    tickWindowMs: [2800, 6800],
+    sequence: [
+      {
+        id: 'bird-head-tilt',
+        label: 'Parrot Head Tilt',
+        channel: 'head',
+        description: 'Classic inquisitive bird head-tilt held briefly to inspect the room.',
+        durationMs: 1650,
+        minIntervalMs: 1100,
+        maxIntervalMs: 2600,
+        repeatRange: [1, 2],
+        intensity: 0.95,
+        curve: 'pulse',
+        offsets: { headRot: 22, headX: 4, headY: -2, earLRot: -10, earRRot: 10 },
+      },
+      {
+        id: 'bird-tail',
+        label: 'Fan Tail Balance',
+        channel: 'tail',
+        description: 'Smooth perch balance sway of layered tail feathers.',
+        durationMs: 2100,
+        minIntervalMs: 1000,
+        maxIntervalMs: 2600,
+        repeatRange: [1, 2],
+        intensity: 0.72,
+        curve: 'sine',
+        offsets: { tailRot: 12, torsoRot: 1.5 },
+      },
+      {
+        id: 'bird-wings',
+        label: 'Wing Ruffle',
+        channel: 'limbs',
+        description: 'Crisp fluff and tuck of parrot wings.',
+        durationMs: 740,
+        minIntervalMs: 1800,
+        maxIntervalMs: 4200,
+        repeatRange: [1, 2],
+        intensity: 0.88,
+        curve: 'doublePulse',
+        offsets: { limbLRot: 18, limbRRot: -18, torsoScaleX: 0.04, torsoY: -3 },
+      },
+    ],
+    ticks: [
+      {
+        id: 'bird-tick-tilt-flip',
+        label: 'Opposite Head Tilt',
+        channel: 'tick',
+        description: 'Snappy parrot head tilt to the opposite angle.',
+        durationMs: 880,
+        minIntervalMs: 2900,
+        maxIntervalMs: 6200,
+        repeatRange: [1, 1],
+        intensity: 1.0,
+        curve: 'snap',
+        isTick: true,
+        offsets: { headRot: -26, headX: -5, headY: -3, earLRot: -14 },
+      },
+      {
+        id: 'bird-tick-chirp',
+        label: 'Chirp Bob',
+        channel: 'tick',
+        description: 'Playful vertical bob and crest perk.',
+        durationMs: 500,
+        minIntervalMs: 4200,
+        maxIntervalMs: 8600,
+        repeatRange: [1, 1],
+        intensity: 0.9,
+        curve: 'flick',
+        isTick: true,
+        offsets: { hoverLift: -7, headY: -4, snoutY: -2, earLRot: -18 },
+      },
+    ],
+  };
+}
+
+function buildIbisProfile(seed: number, presetId?: string): BehaviorProfile {
+  return {
+    id: presetId ? `beh-${presetId}` : 'beh-ibis',
+    name: 'Bin Chicken Idle',
+    speciesId: 'ibis',
+    presetId,
+    summary: 'Jaunty bin-inspect head dips, cheeky side-eye tilts, beak probes, and bustle shakes.',
+    seed,
+    tickWindowMs: [3000, 7200],
+    sequence: [
+      {
+        id: 'ibis-probe',
+        label: 'Beak Probe Dip',
+        channel: 'snout',
+        description: 'Signature downward-curved beak dip hunting for hot chips.',
+        durationMs: 1200,
+        minIntervalMs: 1400,
+        maxIntervalMs: 3200,
+        repeatRange: [1, 2],
+        intensity: 0.9,
+        curve: 'doublePulse',
+        offsets: { headY: 9, headRot: 8, snoutY: 4, torsoRot: 2.2 },
+      },
+      {
+        id: 'ibis-bustle',
+        label: 'Bustle Feather Shake',
+        channel: 'tail',
+        description: 'Fluffy dark-tipped tail bustle shake.',
+        durationMs: 1700,
+        minIntervalMs: 1200,
+        maxIntervalMs: 3000,
+        repeatRange: [1, 2],
+        intensity: 0.78,
+        curve: 'sine',
+        offsets: { tailRot: 14, torsoScaleX: 0.025 },
+      },
+      {
+        id: 'ibis-wings',
+        label: 'Wing Shift',
+        channel: 'limbs',
+        description: 'Alert tuck and puff along white-and-black wings.',
+        durationMs: 920,
+        minIntervalMs: 1800,
+        maxIntervalMs: 4200,
+        repeatRange: [1, 2],
+        intensity: 0.78,
+        curve: 'flick',
+        offsets: { limbLRot: 14, limbRRot: -14, torsoY: -2 },
+      },
+    ],
+    ticks: [
+      {
+        id: 'ibis-tick-sideeye',
+        label: 'Cheeky Side-Eye Tilt',
+        channel: 'tick',
+        description: 'Suspicious sharp head angle scanning for dropped snacks.',
+        durationMs: 820,
+        minIntervalMs: 3200,
+        maxIntervalMs: 6800,
+        repeatRange: [1, 1],
+        intensity: 0.95,
+        curve: 'snap',
+        isTick: true,
+        offsets: { headRot: -19, headX: -4, headY: -2.5 },
+      },
+      {
+        id: 'ibis-tick-strut',
+        label: 'Bin Strut Bob',
+        channel: 'tick',
+        description: 'Confident little stride bounce.',
+        durationMs: 560,
+        minIntervalMs: 4800,
+        maxIntervalMs: 9400,
+        repeatRange: [1, 1],
+        intensity: 0.88,
+        curve: 'flick',
+        isTick: true,
+        offsets: { hoverLift: -6, torsoRot: -3.2, tailRot: -14 },
+      },
+    ],
+  };
 }
 
 /**

@@ -46,40 +46,40 @@ export const PROP_SLOTS: PropSlotMeta[] = [
 
 export const PROP_CATALOG: PropItemSpec[] = [
   // HEAD
-  { id: 'sprout', slot: 'head', label: 'Leaf Sprout', tagline: 'Tiny botanical twin-leaf shoot with gentle wobble.', recommendedSpecies: ['frog', 'blobSprite'] },
-  { id: 'crown', slot: 'head', label: 'Star Crown', tagline: 'Compact gilded crown perched between ears or apex.', recommendedSpecies: ['humanoid', 'frog', 'raccoon'] },
-  { id: 'beanie', slot: 'head', label: 'Knit Beanie', tagline: 'Warm folded knit cap with a soft pom top.', recommendedSpecies: ['humanoid', 'raccoon'] },
-  { id: 'wizardHat', slot: 'head', label: 'Arcane Hat', tagline: 'Pointed star-trimmed scholar hat with curved brim.', recommendedSpecies: ['humanoid', 'frog', 'raccoon'] },
-  { id: 'halo', slot: 'head', label: 'Aether Halo', tagline: 'Levitating luminous ring hovering above the crown.', recommendedSpecies: ['triangleAlien', 'abstractOrb'] },
+  { id: 'sprout', slot: 'head', label: 'Leaf Sprout', tagline: 'Tiny botanical twin-leaf shoot with gentle wobble.', recommendedSpecies: ['frog', 'blobSprite', 'platypus', 'bird'] },
+  { id: 'crown', slot: 'head', label: 'Star Crown', tagline: 'Compact gilded crown perched between ears or apex.', recommendedSpecies: ['humanoid', 'frog', 'raccoon', 'cat'] },
+  { id: 'beanie', slot: 'head', label: 'Knit Beanie', tagline: 'Warm folded knit cap with a soft pom top.', recommendedSpecies: ['humanoid', 'raccoon', 'cat'] },
+  { id: 'wizardHat', slot: 'head', label: 'Arcane Hat', tagline: 'Pointed star-trimmed scholar hat with curved brim.', recommendedSpecies: ['humanoid', 'frog', 'raccoon', 'cat', 'platypus'] },
+  { id: 'halo', slot: 'head', label: 'Aether Halo', tagline: 'Levitating luminous ring hovering above the crown.', recommendedSpecies: ['triangleAlien', 'abstractOrb', 'ibis'] },
 
   // FACE
-  { id: 'roundSpecs', slot: 'face', label: 'Round Specs', tagline: 'Classic wire-rimmed frames adapted to eye spacing.', recommendedSpecies: ['humanoid', 'frog', 'raccoon', 'blobSprite'] },
-  { id: 'cyberVisor', slot: 'face', label: 'Cyber Visor', tagline: 'Translucent wrap-around HUD visor band.', recommendedSpecies: ['triangleAlien', 'humanoid', 'raccoon'] },
-  { id: 'monocle', slot: 'face', label: 'Brass Monocle', tagline: 'Single lens with fine hanging chain.', recommendedSpecies: ['humanoid', 'frog', 'raccoon'] },
-  { id: 'bandaid', slot: 'face', label: 'Cheek Patch', tagline: 'Playful cross-taped plaster on the cheek.', recommendedSpecies: ['humanoid', 'raccoon', 'frog', 'blobSprite'] },
+  { id: 'roundSpecs', slot: 'face', label: 'Round Specs', tagline: 'Classic wire-rimmed frames adapted to eye spacing.', recommendedSpecies: ['humanoid', 'frog', 'raccoon', 'blobSprite', 'cat', 'platypus', 'bird'] },
+  { id: 'cyberVisor', slot: 'face', label: 'Cyber Visor', tagline: 'Translucent wrap-around HUD visor band.', recommendedSpecies: ['triangleAlien', 'humanoid', 'raccoon', 'ibis'] },
+  { id: 'monocle', slot: 'face', label: 'Brass Monocle', tagline: 'Single lens with fine hanging chain.', recommendedSpecies: ['humanoid', 'frog', 'raccoon', 'ibis', 'platypus'] },
+  { id: 'bandaid', slot: 'face', label: 'Cheek Patch', tagline: 'Playful cross-taped plaster on the cheek.', recommendedSpecies: ['humanoid', 'raccoon', 'frog', 'blobSprite', 'cat'] },
 
   // NECK
-  { id: 'bandana', slot: 'neck', label: 'Trail Bandana', tagline: 'Knotted triangular scarf ideal for explorers.', recommendedSpecies: ['raccoon', 'frog', 'humanoid'] },
-  { id: 'bowtie', slot: 'neck', label: 'Crisp Bowtie', tagline: 'Structured bow with center knot accent.', recommendedSpecies: ['humanoid', 'frog', 'raccoon'] },
-  { id: 'bellCollar', slot: 'neck', label: 'Bell Collar', tagline: 'Fitted band carrying a round brass charm bell.', recommendedSpecies: ['raccoon', 'frog', 'blobSprite'] },
-  { id: 'pendant', slot: 'neck', label: 'Glow Pendant', tagline: 'Fine cord with a glowing geometric shard.', recommendedSpecies: ['triangleAlien', 'abstractOrb', 'humanoid'] },
+  { id: 'bandana', slot: 'neck', label: 'Trail Bandana', tagline: 'Knotted triangular scarf ideal for explorers.', recommendedSpecies: ['raccoon', 'frog', 'humanoid', 'platypus', 'cat'] },
+  { id: 'bowtie', slot: 'neck', label: 'Crisp Bowtie', tagline: 'Structured bow with center knot accent.', recommendedSpecies: ['humanoid', 'frog', 'raccoon', 'platypus', 'bird', 'ibis'] },
+  { id: 'bellCollar', slot: 'neck', label: 'Bell Collar', tagline: 'Fitted band carrying a round brass charm bell.', recommendedSpecies: ['raccoon', 'frog', 'blobSprite', 'cat'] },
+  { id: 'pendant', slot: 'neck', label: 'Glow Pendant', tagline: 'Fine cord with a glowing geometric shard.', recommendedSpecies: ['triangleAlien', 'abstractOrb', 'humanoid', 'cat'] },
 
   // BACK
-  { id: 'cape', slot: 'back', label: 'Hero Cape', tagline: 'Sweeping cloth mantle that billows behind the torso.', recommendedSpecies: ['humanoid', 'raccoon'] },
-  { id: 'leafCloak', slot: 'back', label: 'Moss Cloak', tagline: 'Organic scalloped leaf mantle for forest kin.', recommendedSpecies: ['frog', 'blobSprite'] },
-  { id: 'jetpack', slot: 'back', label: 'Mini Jetpack', tagline: 'Twin-thruster pack with warm exhaust glow.', recommendedSpecies: ['raccoon', 'humanoid', 'triangleAlien'] },
-  { id: 'wings', slot: 'back', label: 'Sprite Wings', tagline: 'Translucent twin wings with subtle vein sheen.', recommendedSpecies: ['abstractOrb', 'triangleAlien', 'frog'] },
+  { id: 'cape', slot: 'back', label: 'Hero Cape', tagline: 'Sweeping cloth mantle that billows behind the torso.', recommendedSpecies: ['humanoid', 'raccoon', 'cat', 'ibis'] },
+  { id: 'leafCloak', slot: 'back', label: 'Moss Cloak', tagline: 'Organic scalloped leaf mantle for forest kin.', recommendedSpecies: ['frog', 'blobSprite', 'platypus'] },
+  { id: 'jetpack', slot: 'back', label: 'Mini Jetpack', tagline: 'Twin-thruster pack with warm exhaust glow.', recommendedSpecies: ['raccoon', 'humanoid', 'triangleAlien', 'platypus'] },
+  { id: 'wings', slot: 'back', label: 'Sprite Wings', tagline: 'Translucent twin wings with subtle vein sheen.', recommendedSpecies: ['abstractOrb', 'triangleAlien', 'frog', 'cat'] },
 
   // HAND
-  { id: 'lantern', slot: 'hand', label: 'Paper Lantern', tagline: 'Warm swinging lantern with golden glow.', recommendedSpecies: ['frog', 'raccoon', 'humanoid'] },
-  { id: 'mug', slot: 'hand', label: 'Cocoa Mug', tagline: 'Steaming ceramic mug with cute handle.', recommendedSpecies: ['raccoon', 'humanoid'] },
-  { id: 'wand', slot: 'hand', label: 'Star Wand', tagline: 'Slender baton topped with a radiant four-point star.', recommendedSpecies: ['humanoid', 'blobSprite', 'frog'] },
-  { id: 'crystal', slot: 'hand', label: 'Prism Crystal', tagline: 'Faceted levitating crystal attuned to palette accent.', recommendedSpecies: ['triangleAlien', 'abstractOrb'] },
+  { id: 'lantern', slot: 'hand', label: 'Paper Lantern', tagline: 'Warm swinging lantern with golden glow.', recommendedSpecies: ['frog', 'raccoon', 'humanoid', 'cat'] },
+  { id: 'mug', slot: 'hand', label: 'Cocoa Mug', tagline: 'Steaming ceramic mug with cute handle.', recommendedSpecies: ['raccoon', 'humanoid', 'cat', 'platypus'] },
+  { id: 'wand', slot: 'hand', label: 'Star Wand', tagline: 'Slender baton topped with a radiant four-point star.', recommendedSpecies: ['humanoid', 'blobSprite', 'frog', 'bird'] },
+  { id: 'crystal', slot: 'hand', label: 'Prism Crystal', tagline: 'Faceted levitating crystal attuned to palette accent.', recommendedSpecies: ['triangleAlien', 'abstractOrb', 'ibis'] },
 
   // AURA
-  { id: 'fireflies', slot: 'aura', label: 'Orbit Fireflies', tagline: 'Cluster of warm glowing motes circling softly.', recommendedSpecies: ['frog', 'blobSprite', 'raccoon'] },
-  { id: 'runeRing', slot: 'aura', label: 'Arcane Ring', tagline: 'Tilted dashed orbital band with glyph ticks.', recommendedSpecies: ['triangleAlien', 'abstractOrb'] },
-  { id: 'notes', slot: 'aura', label: 'Drift Notes', tagline: 'Floating music notes bobbing gently around the head.', recommendedSpecies: ['humanoid', 'raccoon', 'frog'] },
+  { id: 'fireflies', slot: 'aura', label: 'Orbit Fireflies', tagline: 'Cluster of warm glowing motes circling softly.', recommendedSpecies: ['frog', 'blobSprite', 'raccoon', 'platypus'] },
+  { id: 'runeRing', slot: 'aura', label: 'Arcane Ring', tagline: 'Tilted dashed orbital band with glyph ticks.', recommendedSpecies: ['triangleAlien', 'abstractOrb', 'cat'] },
+  { id: 'notes', slot: 'aura', label: 'Drift Notes', tagline: 'Floating music notes bobbing gently around the head.', recommendedSpecies: ['humanoid', 'raccoon', 'frog', 'bird', 'cat'] },
 ];
 
 export const PROP_TINT_SWATCHES: Array<{ id: string; label: string; color: string }> = [
@@ -233,6 +233,74 @@ export function getSlotAnchor(
         return { slot, x: 88 * rig.torsoW, y: -14 * rig.torsoH, scale: 0.86, rotation: 0, compatibility: 'floating', note: 'Bound to outer orbital track.' };
       case 'aura':
         return { slot, x: 0, y: -26 * rig.torsoH, scale: 1.15, rotation: 0, compatibility: 'native', note: 'Syncs with Aether Orb drift.' };
+    }
+  }
+
+  if (species.id === 'cat' || species.silhouette === 'cat') {
+    switch (slot) {
+      case 'head':
+        return { slot, x: 0, y: -58 * rig.headH, scale: 0.88, rotation: -3, compatibility: 'adapted', note: 'Perched neatly between pointed cat ears.' };
+      case 'face':
+        return { slot, x: 0, y: rig.eyeY, scale: 1.04 * Math.max(0.9, eyeSpacing), rotation: 0, compatibility: 'native', note: 'Frames feline eyes cleanly above whiskers.' };
+      case 'neck':
+        return { slot, x: 0, y: -38 * rig.torsoH, scale: 0.94, rotation: 0, compatibility: 'native', note: 'Snug collar for bells or bandanas.' };
+      case 'back':
+        return { slot, x: 0, y: -8 * rig.torsoH, scale: 1.02, rotation: 0, compatibility: 'native', note: 'Draped cleanly behind curled tail.' };
+      case 'hand':
+        return { slot, x: 64 * rig.torsoW, y: 18 * rig.torsoH, scale: 0.88, rotation: 3, compatibility: 'native', note: 'Held beside front cat paw.' };
+      case 'aura':
+        return { slot, x: 0, y: -46 * rig.torsoH, scale: 1.04, rotation: 0, compatibility: 'native', note: 'Circles pointed ears and curled tail.' };
+    }
+  }
+
+  if (species.id === 'platypus' || species.silhouette === 'platypus') {
+    switch (slot) {
+      case 'head':
+        return { slot, x: 0, y: -52 * rig.headH, scale: 0.98, rotation: 0, compatibility: 'native', note: 'Cleanly seated on smooth rounded crown.' };
+      case 'face':
+        return { slot, x: 0, y: rig.eyeY, scale: 1.16 * Math.max(0.92, eyeSpacing), rotation: 0, compatibility: 'adapted', note: 'Widened above broad duck bill.' };
+      case 'neck':
+        return { slot, x: 0, y: -30 * rig.torsoH, scale: 1.1, rotation: 0, compatibility: 'adapted', note: 'Fitted around plump billabong torso.' };
+      case 'back':
+        return { slot, x: 0, y: -4 * rig.torsoH, scale: 1.12, rotation: 0, compatibility: 'native', note: 'Clears wide cross-hatched paddle tail.' };
+      case 'hand':
+        return { slot, x: 78 * rig.torsoW, y: 12 * rig.torsoH, scale: 0.92, rotation: -4, compatibility: 'adapted', note: 'Resting beside webbed paw.' };
+      case 'aura':
+        return { slot, x: 0, y: -38 * rig.torsoH, scale: 1.08, rotation: 0, compatibility: 'native', note: 'Orbits semi-aquatic silhouette.' };
+    }
+  }
+
+  if (species.id === 'bird' || species.silhouette === 'bird') {
+    switch (slot) {
+      case 'head':
+        return { slot, x: 0, y: -62 * rig.headH, scale: 0.84, rotation: 4, compatibility: 'adapted', note: 'Jauntily tilted alongside parrot crest.' };
+      case 'face':
+        return { slot, x: 0, y: rig.eyeY, scale: 0.98 * Math.max(0.9, eyeSpacing), rotation: 0, compatibility: 'adapted', note: 'Aligned above hooked parrot beak.' };
+      case 'neck':
+        return { slot, x: 0, y: -34 * rig.torsoH, scale: 0.92, rotation: 0, compatibility: 'native', note: 'Rests smoothly over parrot chest.' };
+      case 'back':
+        return { slot, x: 0, y: -6 * rig.torsoH, scale: 0.98, rotation: 0, compatibility: 'adapted', note: 'Layered cleanly over fan tail feathers.' };
+      case 'hand':
+        return { slot, x: 72 * rig.torsoW, y: 10 * rig.torsoH, scale: 0.86, rotation: 6, compatibility: 'adapted', note: 'Held at wingtip perch anchor.' };
+      case 'aura':
+        return { slot, x: 0, y: -46 * rig.torsoH, scale: 1.04, rotation: 0, compatibility: 'native', note: 'Circles parrot crest and wings.' };
+    }
+  }
+
+  if (species.id === 'ibis' || species.silhouette === 'ibis') {
+    switch (slot) {
+      case 'head':
+        return { slot, x: 0, y: -56 * rig.headH, scale: 0.82, rotation: -5, compatibility: 'adapted', note: 'Perched on sleek bald ibis crown.' };
+      case 'face':
+        return { slot, x: 0, y: rig.eyeY, scale: 0.88 * Math.max(0.9, eyeSpacing), rotation: 0, compatibility: 'adapted', note: 'Clears long downward-curved bin-chicken beak.' };
+      case 'neck':
+        return { slot, x: 0, y: -36 * rig.torsoH, scale: 0.96, rotation: 0, compatibility: 'native', note: 'Contrasts cleanly against white plumage.' };
+      case 'back':
+        return { slot, x: 0, y: -6 * rig.torsoH, scale: 1.06, rotation: 0, compatibility: 'native', note: 'Rides above black-tipped bustle tail.' };
+      case 'hand':
+        return { slot, x: 78 * rig.torsoW, y: 14 * rig.torsoH, scale: 0.9, rotation: -3, compatibility: 'adapted', note: 'Carried beside right ibis wing.' };
+      case 'aura':
+        return { slot, x: 0, y: -42 * rig.torsoH, scale: 1.06, rotation: 0, compatibility: 'native', note: 'Halos Australia’s finest bin chicken.' };
     }
   }
 

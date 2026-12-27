@@ -244,6 +244,10 @@ export function buildEnvironmentFromCodes(
 export const SPECIES_DEFAULT_DNA: Record<string, string> = {
   frog: 'FW_WA_BFL_WTC_PLP_GLW_M_DMUD_S_LQR',
   raccoon: 'DF_CO_BFL_SWB_S60_SFL_D_GMSO_S_LPR',
+  cat: 'DF_WA_AMB_RST_D24_DST_L_GMSO_S_SWA',
+  platypus: 'FW_MI_DLC_WTC_PLP_GLW_M_DMUD_S_LQR',
+  bird: 'DF_WA_DLC_RST_D24_GLW_M_GMSO_S_SWA',
+  ibis: 'OW_MI_OVC_RST_D24_DST_L_MGRT_F_SCA',
   triangleAlien: 'CV_UN_HNR_STN_FLK_ARC_M_LCHR_V_STG',
   abstractOrb: 'SV_CZ_STG_HRM_S60_GLW_L_VOID_V_AMP',
   blobSprite: 'FW_CO_BFL_DRP_S60_SFL_D_GMSO_C_LPR',
@@ -255,6 +259,14 @@ const PRESET_DESCRIPTIONS: Record<string, string> = {
     'Warm bioluminescent lily-pad marsh framed by drooping cattails and glowing reed silhouettes. Fireflies bob over glossy shallow ripples whenever Pip splashes or spots movement.',
   'bandit-raccoon':
     'Cool mossy deep-forest hollow tucked beneath ancient arching branches and carved stones. Drifting pale spores weave through turquoise fungi light while soft undergrowth springs back underfoot.',
+  'caeley-cat':
+    'Warm amber-lit window perch overlooking quiet evening woods. Soft dust motes float gently through golden beams while Caeley curls comfortably on mossy stone.',
+  'billie-platypus':
+    'Calm dappled billabong edged with smooth river reeds and glowing ripples. Gentle water laps across shallow mud shelves while fireflies drift overhead.',
+  'kiwi-bird':
+    'Sun-dappled emerald canopy alive with drifting golden light shafts and quiet evening insects. A cozy high perch built for head tilts and cheerful chirps.',
+  'binford-ibis':
+    'Breezy urban park edge at overcast twilight with weathered metal park fixtures and distant city hum. Dust motes scatter quickly whenever Binford spots a dropped chip.',
   'vex-triangle':
     'Edge-less cybernetic void stretching across mirrored liquid chrome and crisp perspective gridlines. Flickering red neon rims snap with micro-static arcs whenever Vex-3 detects a new signal.',
 };

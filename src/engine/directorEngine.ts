@@ -262,7 +262,7 @@ export function getSceneDefaultForSpecies(speciesId: string): DirectorScene {
   if (speciesId === 'triangleAlien' || speciesId === 'abstractOrb') {
     return cloneDirectorScene(BUILTIN_DIRECTOR_SCENES[1]);
   }
-  if (speciesId === 'raccoon') {
+  if (speciesId === 'raccoon' || speciesId === 'cat' || speciesId === 'ibis') {
     return cloneDirectorScene(BUILTIN_DIRECTOR_SCENES[2]);
   }
   return cloneDirectorScene(BUILTIN_DIRECTOR_SCENES[0]);

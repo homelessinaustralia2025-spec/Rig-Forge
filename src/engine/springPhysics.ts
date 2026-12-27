@@ -153,6 +153,61 @@ export function getSpeciesSpringProfile(species: SpeciesDefinition): SpeciesSpri
     };
   }
 
+  if (species.id === 'cat') {
+    ch.earL = { stiffness: 225, damping: 10.6, maxValue: 28, inertia: 0.54 };
+    ch.earR = { stiffness: 225, damping: 10.6, maxValue: 28, inertia: 0.54 };
+    ch.tail = { stiffness: 62, damping: 5.2, maxValue: 36, inertia: 0.88 };
+    ch.headLag = { stiffness: 155, damping: 12.2, maxValue: 10, inertia: 0.14 };
+    ch.squash = { stiffness: 175, damping: 11.8, maxValue: 0.1, inertia: 0.0015 };
+    return {
+      speciesId: species.id,
+      label: 'Silky Feline Flow',
+      summary: 'Graceful curling tail lag with alert pointed-ear follow-through.',
+      channels: ch,
+    };
+  }
+
+  if (species.id === 'platypus') {
+    ch.tail = { stiffness: 96, damping: 8.6, maxValue: 24, inertia: 0.52 };
+    ch.squash = { stiffness: 140, damping: 8.2, maxValue: 0.16, inertia: 0.0024 };
+    ch.jiggle = { stiffness: 135, damping: 7.4, maxValue: 0.14, inertia: 0.002 };
+    ch.limbL = { stiffness: 120, damping: 9.2, maxValue: 20, inertia: 0.3 };
+    ch.limbR = { stiffness: 120, damping: 9.2, maxValue: 20, inertia: 0.3 };
+    return {
+      speciesId: species.id,
+      label: 'Buoyant Paddle',
+      summary: 'Firm weighted paddle tail drift and soft plump belly bounce.',
+      channels: ch,
+    };
+  }
+
+  if (species.id === 'bird') {
+    ch.earL = { stiffness: 230, damping: 7.6, maxValue: 30, inertia: 0.64 };
+    ch.tail = { stiffness: 115, damping: 7.4, maxValue: 28, inertia: 0.68 };
+    ch.headLag = { stiffness: 210, damping: 9.8, maxValue: 14, inertia: 0.22 };
+    ch.limbL = { stiffness: 170, damping: 8.8, maxValue: 26, inertia: 0.42 };
+    ch.limbR = { stiffness: 170, damping: 8.8, maxValue: 26, inertia: 0.42 };
+    return {
+      speciesId: species.id,
+      label: 'Feather Snap & Tilt',
+      summary: 'Snappy parrot crest bob, brisk wing fluff, and crisp head-tilt rebound.',
+      channels: ch,
+    };
+  }
+
+  if (species.id === 'ibis') {
+    ch.tail = { stiffness: 88, damping: 6.2, maxValue: 32, inertia: 0.78 };
+    ch.headLag = { stiffness: 190, damping: 9.2, maxValue: 14, inertia: 0.24 };
+    ch.limbL = { stiffness: 150, damping: 9.4, maxValue: 22, inertia: 0.36 };
+    ch.limbR = { stiffness: 150, damping: 9.4, maxValue: 22, inertia: 0.36 };
+    return {
+      speciesId: species.id,
+      label: 'Bin Chicken Spring',
+      summary: 'Jaunty bustling tail wobble with brisk side-eye head snap.',
+      channels: ch,
+    };
+  }
+
   if (species.id === 'humanoid') {
     ch.headLag = { stiffness: 165, damping: 14.5, maxValue: 8, inertia: 0.11 };
     ch.limbL = { stiffness: 140, damping: 13.0, maxValue: 14, inertia: 0.18 };

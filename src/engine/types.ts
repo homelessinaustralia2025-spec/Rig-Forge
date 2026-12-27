@@ -76,6 +76,7 @@ export type SpeciesBodyPlan =
   | 'humanoid'
   | 'amphibian'
   | 'quadruped'
+  | 'avian'
   | 'geometric'
   | 'floating'
   | 'amorphous';
@@ -84,6 +85,10 @@ export type SpeciesSilhouette =
   | 'humanoid'
   | 'frog'
   | 'raccoon'
+  | 'cat'
+  | 'platypus'
+  | 'bird'
+  | 'ibis'
   | 'triangle'
   | 'diamond'
   | 'orb'
@@ -102,14 +107,35 @@ export type SpeciesEarType =
   | 'horns'
   | 'crest';
 
-export type SpeciesTailType = 'none' | 'ringed' | 'bushy' | 'whip' | 'stub' | 'ribbon';
+export type SpeciesTailType =
+  | 'none'
+  | 'ringed'
+  | 'bushy'
+  | 'curled'
+  | 'paddle'
+  | 'fan'
+  | 'bustle'
+  | 'whip'
+  | 'stub'
+  | 'ribbon';
 
-export type SpeciesSnoutType = 'none' | 'human' | 'muzzle' | 'beak' | 'wideFrog' | 'mask';
+export type SpeciesSnoutType =
+  | 'none'
+  | 'human'
+  | 'muzzle'
+  | 'catMuzzle'
+  | 'bill'
+  | 'beak'
+  | 'parrotBeak'
+  | 'ibisBeak'
+  | 'wideFrog'
+  | 'mask';
 
 export type SpeciesLimbPlan =
   | 'arms'
   | 'frogLegs'
   | 'paws'
+  | 'wings'
   | 'floatingOrbs'
   | 'tentacles'
   | 'none';

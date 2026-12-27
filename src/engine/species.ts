@@ -18,6 +18,7 @@ export const BODY_PLAN_OPTIONS: Array<{ id: SpeciesBodyPlan; label: string; hint
   { id: 'humanoid', label: 'Humanoid', hint: 'Classic upright torso & head rig' },
   { id: 'amphibian', label: 'Amphibian', hint: 'Squat elastic body & throat pulse' },
   { id: 'quadruped', label: 'Critter', hint: 'Eared head, muzzle & wagging tail' },
+  { id: 'avian', label: 'Avian', hint: 'Winged bird rig with beak & head tilts' },
   { id: 'geometric', label: 'Geometric', hint: 'Sharp polygons & hovering balance' },
   { id: 'floating', label: 'Floating', hint: 'Levitating core with orbiting limbs' },
   { id: 'amorphous', label: 'Amorphous', hint: 'Soft squash-and-stretch silhouette' },
@@ -27,6 +28,10 @@ export const SILHOUETTE_OPTIONS: Array<{ id: SpeciesSilhouette; label: string }>
   { id: 'humanoid', label: 'Humanoid' },
   { id: 'frog', label: 'Frog' },
   { id: 'raccoon', label: 'Raccoon' },
+  { id: 'cat', label: 'Cat' },
+  { id: 'platypus', label: 'Platypus' },
+  { id: 'bird', label: 'Bird (Parrot)' },
+  { id: 'ibis', label: 'Ibis' },
   { id: 'triangle', label: 'Triangle' },
   { id: 'diamond', label: 'Diamond' },
   { id: 'orb', label: 'Orb' },
@@ -57,6 +62,10 @@ export const TAIL_TYPE_OPTIONS: Array<{ id: SpeciesTailType; label: string }> = 
   { id: 'none', label: 'None' },
   { id: 'ringed', label: 'Ringed' },
   { id: 'bushy', label: 'Bushy' },
+  { id: 'curled', label: 'Curled' },
+  { id: 'paddle', label: 'Paddle' },
+  { id: 'fan', label: 'Fan Feathers' },
+  { id: 'bustle', label: 'Bustle' },
   { id: 'whip', label: 'Whip' },
   { id: 'stub', label: 'Stub' },
   { id: 'ribbon', label: 'Ribbon' },
@@ -66,8 +75,12 @@ export const SNOUT_TYPE_OPTIONS: Array<{ id: SpeciesSnoutType; label: string }> 
   { id: 'none', label: 'None' },
   { id: 'human', label: 'Human' },
   { id: 'muzzle', label: 'Muzzle' },
+  { id: 'catMuzzle', label: 'Cat Whiskers' },
+  { id: 'bill', label: 'Duck Bill' },
   { id: 'wideFrog', label: 'Wide Frog' },
   { id: 'beak', label: 'Beak' },
+  { id: 'parrotBeak', label: 'Hooked Beak' },
+  { id: 'ibisBeak', label: 'Curved Beak' },
   { id: 'mask', label: 'Mask Pad' },
 ];
 
@@ -75,6 +88,7 @@ export const LIMB_PLAN_OPTIONS: Array<{ id: SpeciesLimbPlan; label: string }> = 
   { id: 'arms', label: 'Arms' },
   { id: 'frogLegs', label: 'Frog Legs' },
   { id: 'paws', label: 'Paws' },
+  { id: 'wings', label: 'Wings' },
   { id: 'floatingOrbs', label: 'Orbit Orbs' },
   { id: 'tentacles', label: 'Tentacles' },
   { id: 'none', label: 'Limbless' },
@@ -432,6 +446,246 @@ export const BUILTIN_SPECIES: SpeciesDefinition[] = [
       headScale: 1.0,
     },
   },
+  {
+    id: 'cat',
+    name: 'Cat (Caeley)',
+    tagline: 'Cozy feline companion with pointed ears, whiskers, emerald eyes, and a gracefully curled tail.',
+    bodyPlan: 'quadruped',
+    silhouette: 'cat',
+    eyeLayout: 'pair',
+    earType: 'pointed',
+    tailType: 'curled',
+    snoutType: 'catMuzzle',
+    limbPlan: 'paws',
+    mouthStyle: 'snout',
+    faceMask: false,
+    bellyPatch: true,
+    spots: false,
+    stripes: true,
+    builtIn: true,
+    rig: {
+      rootY: 306,
+      torsoW: 0.94,
+      torsoH: 1.02,
+      headY: -78,
+      headW: 1.1,
+      headH: 0.96,
+      neckVisible: false,
+      eyeY: -8,
+      eyeSpacing: 1.06,
+      mouthY: 22,
+      earScale: 1.14,
+      tailScale: 1.12,
+      snoutLength: 1.0,
+      hoverAmp: 0,
+      hoverSpeed: 0.9,
+      limbSpread: 0.96,
+      limbScale: 0.94,
+      squashAmt: 0.022,
+    },
+    emotionInterpolation: {
+      durationMs: 360,
+      easing: 'easeInOutCubic',
+      morphScale: 1.08,
+    },
+    defaultPalette: {
+      skin: '#F2E4D5',
+      skinShadow: '#C7A086',
+      hair: '#4D3934',
+      hairHighlight: '#FFF8F0',
+      eyes: '#48B88E',
+      primaryCloth: '#6B5A70',
+      secondaryCloth: '#4A3D52',
+      accent: '#E5857B',
+      background: '#1C1821',
+    },
+    defaultProportions: {
+      eyeSize: 1.1,
+      eyeSpacing: 1.04,
+      mouthWidth: 0.88,
+      headScale: 1.04,
+    },
+  },
+  {
+    id: 'platypus',
+    name: 'Platypus',
+    tagline: 'Plump semi-aquatic icon with a smooth duck bill, cross-hatched paddle tail, and webbed feet.',
+    bodyPlan: 'amphibian',
+    silhouette: 'platypus',
+    eyeLayout: 'wide',
+    earType: 'none',
+    tailType: 'paddle',
+    snoutType: 'bill',
+    limbPlan: 'paws',
+    mouthStyle: 'snout',
+    faceMask: false,
+    bellyPatch: true,
+    spots: false,
+    stripes: false,
+    builtIn: true,
+    rig: {
+      rootY: 304,
+      torsoW: 1.14,
+      torsoH: 0.94,
+      headY: -62,
+      headW: 1.12,
+      headH: 0.88,
+      neckVisible: false,
+      eyeY: -16,
+      eyeSpacing: 1.18,
+      mouthY: 20,
+      earScale: 0.8,
+      tailScale: 1.08,
+      snoutLength: 1.14,
+      hoverAmp: 0,
+      hoverSpeed: 0.95,
+      limbSpread: 1.14,
+      limbScale: 1.02,
+      squashAmt: 0.04,
+    },
+    emotionInterpolation: {
+      durationMs: 380,
+      easing: 'bounce',
+      morphScale: 1.12,
+    },
+    defaultPalette: {
+      skin: '#7A5A46',
+      skinShadow: '#4F382B',
+      hair: '#3A434E',
+      hairHighlight: '#C9A88F',
+      eyes: '#E0A83A',
+      primaryCloth: '#5D4538',
+      secondaryCloth: '#3B2B22',
+      accent: '#6EC2C9',
+      background: '#111E22',
+    },
+    defaultProportions: {
+      eyeSize: 0.96,
+      eyeSpacing: 1.14,
+      mouthWidth: 1.0,
+      headScale: 1.02,
+    },
+  },
+  {
+    id: 'bird',
+    name: 'Parrot',
+    tagline: 'Bright tropical parrot with bouncy crest feathers, hooked beak, fan tail, and head-tilt curiosity.',
+    bodyPlan: 'avian',
+    silhouette: 'bird',
+    eyeLayout: 'pair',
+    earType: 'crest',
+    tailType: 'fan',
+    snoutType: 'parrotBeak',
+    limbPlan: 'wings',
+    mouthStyle: 'snout',
+    faceMask: false,
+    bellyPatch: true,
+    spots: false,
+    stripes: false,
+    builtIn: true,
+    rig: {
+      rootY: 300,
+      torsoW: 0.96,
+      torsoH: 1.02,
+      headY: -74,
+      headW: 1.04,
+      headH: 0.98,
+      neckVisible: false,
+      eyeY: -10,
+      eyeSpacing: 1.08,
+      mouthY: 20,
+      earScale: 1.18,
+      tailScale: 1.1,
+      snoutLength: 1.08,
+      hoverAmp: 0,
+      hoverSpeed: 1.15,
+      limbSpread: 1.02,
+      limbScale: 1.0,
+      squashAmt: 0.032,
+    },
+    emotionInterpolation: {
+      durationMs: 250,
+      easing: 'bounce',
+      morphScale: 1.18,
+    },
+    defaultPalette: {
+      skin: '#54B86E',
+      skinShadow: '#2E7D4A',
+      hair: '#223029',
+      hairHighlight: '#F2D04E',
+      eyes: '#F2B84B',
+      primaryCloth: '#3F9C59',
+      secondaryCloth: '#26683B',
+      accent: '#F07B56',
+      background: '#12201A',
+    },
+    defaultProportions: {
+      eyeSize: 1.04,
+      eyeSpacing: 1.06,
+      mouthWidth: 0.82,
+      headScale: 1.04,
+    },
+  },
+  {
+    id: 'ibis',
+    name: 'Ibis (Bin Chicken)',
+    tagline: 'Australia’s finest urban legend with charcoal head, long curved beak, and ruffled bustle feathers.',
+    bodyPlan: 'avian',
+    silhouette: 'ibis',
+    eyeLayout: 'pair',
+    earType: 'none',
+    tailType: 'bustle',
+    snoutType: 'ibisBeak',
+    limbPlan: 'wings',
+    mouthStyle: 'snout',
+    faceMask: false,
+    bellyPatch: false,
+    spots: false,
+    stripes: false,
+    builtIn: true,
+    rig: {
+      rootY: 294,
+      torsoW: 1.04,
+      torsoH: 0.96,
+      headY: -78,
+      headW: 0.88,
+      headH: 0.88,
+      neckVisible: false,
+      eyeY: -10,
+      eyeSpacing: 1.06,
+      mouthY: 22,
+      earScale: 0.9,
+      tailScale: 1.05,
+      snoutLength: 1.16,
+      hoverAmp: 0,
+      hoverSpeed: 1.0,
+      limbSpread: 1.06,
+      limbScale: 0.98,
+      squashAmt: 0.025,
+    },
+    emotionInterpolation: {
+      durationMs: 280,
+      easing: 'elastic',
+      morphScale: 1.12,
+    },
+    defaultPalette: {
+      skin: '#24272F',
+      skinShadow: '#15181E',
+      hair: '#1D2027',
+      hairHighlight: '#FFFFFF',
+      eyes: '#C98A42',
+      primaryCloth: '#ECEAE4',
+      secondaryCloth: '#B9B5AC',
+      accent: '#D88A8E',
+      background: '#161B20',
+    },
+    defaultProportions: {
+      eyeSize: 0.96,
+      eyeSpacing: 1.04,
+      mouthWidth: 0.82,
+      headScale: 1.0,
+    },
+  },
 ];
 
 export const CREATURE_PALETTES: Array<{ name: string; palette: AvatarPalette }> = [
@@ -624,6 +878,10 @@ export function randomizeSpecies(seed?: number): SpeciesDefinition {
   const nonHumanSilhouettes: SpeciesSilhouette[] = [
     'frog',
     'raccoon',
+    'cat',
+    'platypus',
+    'bird',
+    'ibis',
     'triangle',
     'diamond',
     'orb',
@@ -635,6 +893,10 @@ export function randomizeSpecies(seed?: number): SpeciesDefinition {
     humanoid: 'humanoid',
     frog: 'amphibian',
     raccoon: 'quadruped',
+    cat: 'quadruped',
+    platypus: 'amphibian',
+    bird: 'avian',
+    ibis: 'avian',
     triangle: 'geometric',
     diamond: 'geometric',
     orb: 'floating',
@@ -649,13 +911,23 @@ export function randomizeSpecies(seed?: number): SpeciesDefinition {
   const tailType = pick(TAIL_TYPE_OPTIONS).id;
   const limbPlan = isFloat
     ? pick<SpeciesLimbPlan>(['floatingOrbs', 'tentacles', 'none'])
-    : pick<SpeciesLimbPlan>(['frogLegs', 'paws', 'arms', 'tentacles']);
+    : bodyPlan === 'avian'
+      ? 'wings'
+      : pick<SpeciesLimbPlan>(['frogLegs', 'paws', 'arms', 'tentacles']);
   const snoutType: SpeciesSnoutType =
     silhouette === 'frog'
       ? 'wideFrog'
-      : silhouette === 'raccoon'
-        ? pick(['muzzle', 'mask'])
-        : pick(['none', 'beak', 'muzzle']);
+      : silhouette === 'cat'
+        ? 'catMuzzle'
+        : silhouette === 'platypus'
+          ? 'bill'
+          : silhouette === 'bird'
+            ? 'parrotBeak'
+            : silhouette === 'ibis'
+              ? 'ibisBeak'
+              : silhouette === 'raccoon'
+                ? pick(['muzzle', 'mask'])
+                : pick(['none', 'beak', 'muzzle']);
   const mouthStyle: SpeciesMouthStyle = isFloat
     ? pick(['glowSlit', 'geometric', 'wideAmphibian'])
     : pick(['wideAmphibian', 'snout', 'human']);
@@ -781,6 +1053,14 @@ export function getSpeciesTorsoPath(species: SpeciesDefinition): string {
       return `M ${-w} ${h * 0.65} C ${-w * 1.14} ${h * 0.08} ${-w * 0.9} ${-h * 0.72} 0 ${-h * 0.76} C ${w * 0.9} ${-h * 0.72} ${w * 1.14} ${h * 0.08} ${w} ${h * 0.65} Q 0 ${h * 0.9} ${-w} ${h * 0.65} Z`;
     case 'raccoon':
       return `M ${-w * 0.9} ${h * 0.85} C ${-w * 1.05} ${h * 0.1} ${-w * 0.82} ${-h * 0.72} 0 ${-h * 0.76} C ${w * 0.82} ${-h * 0.72} ${w * 1.05} ${h * 0.1} ${w * 0.9} ${h * 0.85} Q 0 ${h * 1.05} ${-w * 0.9} ${h * 0.85} Z`;
+    case 'cat':
+      return `M ${-w * 0.82} ${h * 0.86} C ${-w * 0.92} ${h * 0.16} ${-w * 0.72} ${-h * 0.72} 0 ${-h * 0.78} C ${w * 0.72} ${-h * 0.72} ${w * 0.92} ${h * 0.16} ${w * 0.82} ${h * 0.86} Q 0 ${h * 1.04} ${-w * 0.82} ${h * 0.86} Z`;
+    case 'platypus':
+      return `M ${-w * 1.02} ${h * 0.66} C ${-w * 1.18} ${h * 0.05} ${-w * 0.88} ${-h * 0.72} 0 ${-h * 0.72} C ${w * 0.88} ${-h * 0.72} ${w * 1.18} ${h * 0.05} ${w * 1.02} ${h * 0.66} Q 0 ${h * 0.92} ${-w * 1.02} ${h * 0.66} Z`;
+    case 'bird':
+      return `M ${-w * 0.74} ${h * 0.72} C ${-w * 0.96} ${h * 0.06} ${-w * 0.78} ${-h * 0.78} 0 ${-h * 0.82} C ${w * 0.78} ${-h * 0.78} ${w * 0.96} ${h * 0.06} ${w * 0.74} ${h * 0.72} Q 0 ${h * 1.02} ${-w * 0.74} ${h * 0.72} Z`;
+    case 'ibis':
+      return `M ${-w * 0.82} ${h * 0.66} C ${-w * 1.12} ${h * 0.08} ${-w * 0.86} ${-h * 0.68} 0 ${-h * 0.82} C ${w * 0.86} ${-h * 0.68} ${w * 1.12} ${h * 0.08} ${w * 0.82} ${h * 0.66} Q 0 ${h * 0.92} ${-w * 0.82} ${h * 0.66} Z`;
     case 'triangle':
       return `M 0 ${-h * 1.02} L ${w * 1.12} ${h * 0.62} L ${-w * 1.12} ${h * 0.62} Z`;
     case 'diamond':
@@ -808,6 +1088,14 @@ export function getSpeciesHeadPath(species: SpeciesDefinition, jawMod = 1.0): st
       return `M ${-hw} 4 C ${-hw * 1.06} ${-hh * 0.82} ${-hw * 0.52} ${-hh * 1.02} 0 ${-hh * 0.9} C ${hw * 0.52} ${-hh * 1.02} ${hw * 1.06} ${-hh * 0.82} ${hw} 4 C ${hw * 1.05} ${hh * 0.78} ${hw * 0.48} ${hh * 0.98} 0 ${hh * 0.98} C ${-hw * 0.48} ${hh * 0.98} ${-hw * 1.05} ${hh * 0.78} ${-hw} 4 Z`;
     case 'raccoon':
       return `M ${-hw * 0.96} -12 C ${-hw * 0.92} ${-hh * 1.05} ${hw * 0.92} ${-hh * 1.05} ${hw * 0.96} -12 C ${hw * 1.16} ${hh * 0.25} ${hw * 0.72} ${hh * 0.84} 0 ${hh * 0.96} C ${-hw * 0.72} ${hh * 0.84} ${-hw * 1.16} ${hh * 0.25} ${-hw * 0.96} -12 Z`;
+    case 'cat':
+      return `M ${-hw * 0.92} -14 C ${-hw * 0.88} ${-hh * 1.04} ${hw * 0.88} ${-hh * 1.04} ${hw * 0.92} -14 C ${hw * 1.12} ${hh * 0.28} ${hw * 0.7} ${hh * 0.88} 0 ${hh * 0.96} C ${-hw * 0.7} ${hh * 0.88} ${-hw * 1.12} ${hh * 0.28} ${-hw * 0.92} -14 Z`;
+    case 'platypus':
+      return `M ${-hw * 0.96} 4 C ${-hw * 0.96} ${-hh * 0.96} ${hw * 0.96} ${-hh * 0.96} ${hw * 0.96} 4 C ${hw * 1.06} ${hh * 0.72} ${hw * 0.62} ${hh * 0.96} 0 ${hh * 0.96} C ${-hw * 0.62} ${hh * 0.96} ${-hw * 1.06} ${hh * 0.72} ${-hw * 0.96} 4 Z`;
+    case 'bird':
+      return `M ${-hw * 0.92} 0 C ${-hw * 0.92} ${-hh * 1.06} ${hw * 0.92} ${-hh * 1.06} ${hw * 0.92} 0 C ${hw * 0.96} ${hh * 0.76} ${hw * 0.56} ${hh * 0.98} 0 ${hh * 0.98} C ${-hw * 0.56} ${hh * 0.98} ${-hw * 0.96} ${hh * 0.76} ${-hw * 0.92} 0 Z`;
+    case 'ibis':
+      return `M ${-hw * 0.82} 2 C ${-hw * 0.84} ${-hh * 0.98} ${hw * 0.84} ${-hh * 0.98} ${hw * 0.82} 2 C ${hw * 0.86} ${hh * 0.76} ${hw * 0.52} ${hh * 1.02} 0 ${hh * 1.02} C ${-hw * 0.52} ${hh * 1.02} ${-hw * 0.86} ${hh * 0.76} ${-hw * 0.82} 2 Z`;
     case 'triangle':
       return `M 0 ${-hh * 1.38} L ${hw * 1.14} ${hh * 0.96} L ${-hw * 1.14} ${hh * 0.96} Z`;
     case 'diamond':
@@ -830,6 +1118,14 @@ export function getSpeciesTailPath(species: SpeciesDefinition): string {
     case 'ringed':
     case 'bushy':
       return `M 0 0 C ${38 * s} ${-10 * s} ${78 * s} ${-36 * s} ${96 * s} ${-86 * s} C ${110 * s} ${-62 * s} ${102 * s} ${-10 * s} ${66 * s} ${18 * s} C ${40 * s} ${32 * s} ${16 * s} ${28 * s} 0 16 Z`;
+    case 'curled':
+      return `M 0 4 C ${36 * s} ${-6 * s} ${74 * s} ${-36 * s} ${66 * s} ${-76 * s} C ${62 * s} ${-96 * s} ${84 * s} ${-102 * s} ${90 * s} ${-82 * s}`;
+    case 'paddle':
+      return `M 0 -4 C ${38 * s} ${-16 * s} ${88 * s} ${-12 * s} ${96 * s} ${8 * s} C ${100 * s} ${28 * s} ${52 * s} ${34 * s} 0 18 Z`;
+    case 'fan':
+      return `M 0 0 L ${68 * s} ${-34 * s} Q ${80 * s} ${-22 * s} ${72 * s} ${-8 * s} L ${84 * s} ${6 * s} Q ${78 * s} ${22 * s} ${62 * s} ${20 * s} L ${54 * s} ${36 * s} Q ${36 * s} ${34 * s} 0 14 Z`;
+    case 'bustle':
+      return `M 0 -6 C ${28 * s} ${-22 * s} ${52 * s} ${-14 * s} ${58 * s} ${4 * s} Q ${48 * s} ${12 * s} ${54 * s} ${20 * s} Q ${32 * s} ${30 * s} 0 18 Z`;
     case 'whip':
       return `M 0 0 Q ${54 * s} ${-10 * s} ${72 * s} ${-62 * s} Q ${86 * s} ${-92 * s} ${104 * s} ${-74 * s}`;
     case 'ribbon':
@@ -845,6 +1141,9 @@ export function getSpeciesTailPath(species: SpeciesDefinition): string {
 export function getSpeciesEarAnchor(species: SpeciesDefinition, side: -1 | 1): { x: number; y: number } {
   const hw = 58 * species.rig.headW;
   const hh = 52 * species.rig.headH;
+  if (species.silhouette === 'cat') {
+    return { x: side * hw * 0.56, y: -hh * 0.68 };
+  }
   if (species.silhouette === 'triangle') {
     return { x: side * hw * 0.42, y: -hh * 0.78 };
   }
