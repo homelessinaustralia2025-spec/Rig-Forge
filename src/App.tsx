@@ -6,6 +6,7 @@ import { EnvironmentPanel } from './components/EnvironmentPanel';
 import { ExportPanel } from './components/ExportPanel';
 import { InteractionPanel } from './components/InteractionPanel';
 import { PersonalityPanel } from './components/PersonalityPanel';
+import { PropsPanel } from './components/PropsPanel';
 import { SpeciesPanel } from './components/SpeciesPanel';
 import { SpeechPanel } from './components/SpeechPanel';
 import { StudioPanel } from './components/StudioPanel';
@@ -27,6 +28,10 @@ import {
   resolveSpringPhysicsConfig,
   SpringPhysicsEngine,
 } from './engine/springPhysics';
+import {
+  DEFAULT_EQUIPPED_PROPS,
+  resolveEquippedProps,
+} from './engine/propsEngine';
 import {
   InteractionEngine,
   type InteractionLogEntry,
@@ -91,6 +96,7 @@ import type {
 type WorkbenchTab =
   | 'studio'
   | 'species'
+  | 'props'
   | 'behavior'
   | 'voice'
   | 'interact'
@@ -169,6 +175,7 @@ function loadInitialProfiles(): AvatarProfile[] {
 const NAV_TABS: Array<{ id: WorkbenchTab; label: string }> = [
   { id: 'studio', label: 'Studio' },
   { id: 'species', label: 'Species' },
+  { id: 'props', label: 'Props' },
   { id: 'behavior', label: 'Behavior' },
   { id: 'voice', label: 'Voice' },
   { id: 'interact', label: 'Interact' },
@@ -1259,6 +1266,29 @@ export default function App() {
                   onDeleteCustomSpecies={handleDeleteCustomSpecies}
                   onToggleRigOverlay={() => setShowRig((v) => !v)}
                   showRig={showRig}
+                />
+              )}
+
+              {activeTab === 'props' && (
+                <PropsPanel
+                  profile={activeProfile}
+                  species={getEffectiveSpecies(activeProfile)}
+                  propsState={resolveEquippedProps(activeProfile)}
+                  onUpdateProps={(nextProps) => {
+                    updateActiveProfile({
+                      ...activeProfile,
+                      updatedAt: new Date().toISOString(),
+                      props: nextProps,
+                    });
+                  }}
+                  onClearAll={() => {
+                    updateActiveProfile({
+                      ...activeProfile,
+                      updatedAt: new Date().toISOString(),
+                      props: { ...DEFAULT_EQUIPPED_PROPS, slots: {} },
+                    });
+                    showNotice(`Cleared all props on ${activeProfile.name}`);
+                  }}
                 />
               )}
 

@@ -6,6 +6,7 @@ import {
   getSpeciesTorsoPath,
 } from '../engine/species';
 import { getCadenceMouthMorph, resolveVoiceProfile, type VoiceProfile } from '../engine/voiceProfiles';
+import { PropsSvgLayer } from './PropsSvgLayer';
 import type { AvatarProfile, RigFrameState, SpeciesDefinition } from '../engine/types';
 
 interface SpeciesCreatureSvgProps {
@@ -737,6 +738,10 @@ export function SpeciesCreatureSvg({
               />
             )}
 
+            {/* Aura & Back props layered behind body */}
+            <PropsSvgLayer slot="aura" profile={profile} species={species} frame={frame} />
+            <PropsSvgLayer slot="back" profile={profile} species={species} frame={frame} />
+
             {/* LAYER 1: Body (Tail + Limbs + Torso) */}
             {layers.body.visible && (
               <g opacity={layers.body.opacity}>
@@ -846,6 +851,12 @@ export function SpeciesCreatureSvg({
                 )}
               </g>
             )}
+
+            {/* Neck / Collar prop */}
+            <PropsSvgLayer slot="neck" profile={profile} species={species} frame={frame} />
+
+            {/* Held / Orbit hand prop */}
+            <PropsSvgLayer slot="hand" profile={profile} species={species} frame={frame} />
 
             {/* Head Bone Group */}
             <g
@@ -1026,6 +1037,10 @@ export function SpeciesCreatureSvg({
                   <rect x={49 * rig.headW} y={rig.eyeY - 12} width="15" height="32" rx="7" fill={palette.accent} stroke="#1B1F27" strokeWidth="2" />
                 </g>
               )}
+
+              {/* Species-aware Face & Head props */}
+              <PropsSvgLayer slot="face" profile={profile} species={species} frame={frame} />
+              <PropsSvgLayer slot="head" profile={profile} species={species} frame={frame} />
             </g>
           </g>
         </g>

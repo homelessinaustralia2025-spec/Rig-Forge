@@ -271,6 +271,7 @@ export interface AvatarProfile {
   voice: VoiceProfileHooks;
   environment?: EnvironmentLayer;
   springPhysics?: SpringPhysicsConfig;
+  props?: EquippedPropsState;
 }
 
 export interface EmotionPose {
@@ -681,4 +682,11 @@ export interface EnvironmentLayer {
   lighting_fx?: HabitatLightingConfig;
 }
 
+export type PropSlotId = 'head' | 'face' | 'neck' | 'back' | 'hand' | 'aura';
 
+export interface EquippedPropsState {
+  slots: Partial<Record<PropSlotId, string>>;
+  tintColor: string;
+  scale: number;
+  springLag: boolean;
+}

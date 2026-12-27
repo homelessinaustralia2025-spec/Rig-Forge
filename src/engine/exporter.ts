@@ -18,6 +18,7 @@ import {
 import { buildSoundscapeRecipe } from './ambientAudioEngine';
 import { buildHabitatLightingProfile, resolveLightingConfig } from './habitatLighting';
 import { getSpeciesSpringProfile, resolveSpringPhysicsConfig } from './springPhysics';
+import { getAllSlotAnchors, resolveEquippedProps } from './propsEngine';
 import { getEffectiveSpecies } from './species';
 
 export interface ExportBundleOptions {
@@ -46,9 +47,12 @@ export function buildStandaloneHtmlBundle(
   const envAudioRecipe = buildSoundscapeRecipe(activeEnvironment);
   const envLighting = buildHabitatLightingProfile(activeEnvironment);
   const envLightingFx = resolveLightingConfig(activeEnvironment);
-  const springProfile = getSpeciesSpringProfile(getEffectiveSpecies(profile));
+  const effSpecies = getEffectiveSpecies(profile);
+  const springProfile = getSpeciesSpringProfile(effSpecies);
   const springCfg = resolveSpringPhysicsConfig(profile);
-  const bakedProfile = { ...profile, environment: activeEnvironment, springPhysics: springCfg };
+  const equippedProps = resolveEquippedProps(profile);
+  const propAnchors = getAllSlotAnchors(effSpecies, profile.visual.proportions);
+  const bakedProfile = { ...profile, environment: activeEnvironment, springPhysics: springCfg, props: equippedProps };
   const safeProfileJson = JSON.stringify(bakedProfile).replace(/</g, '\\u003c');
   const safeEmotionsJson = JSON.stringify(EMOTION_POSES).replace(/</g, '\\u003c');
   const safeVisemesJson = JSON.stringify(VISEME_SHAPES).replace(/</g, '\\u003c');
@@ -65,6 +69,8 @@ export function buildStandaloneHtmlBundle(
   const safeEnvLightingFxJson = JSON.stringify(envLightingFx).replace(/</g, '\\u003c');
   const safeSpringProfileJson = JSON.stringify(springProfile).replace(/</g, '\\u003c');
   const safeSpringCfgJson = JSON.stringify(springCfg).replace(/</g, '\\u003c');
+  const safePropsJson = JSON.stringify(equippedProps).replace(/</g, '\\u003c');
+  const safePropAnchorsJson = JSON.stringify(propAnchors).replace(/</g, '\\u003c');
   const titleText = `${profile.name} — Local Avatar Bundle`.replace(/[<>&"]/g, '');
 
   return `<!doctype html>
@@ -306,12 +312,62 @@ export function buildStandaloneHtmlBundle(
   var ENV_LIGHTING_FX = ${safeEnvLightingFxJson};
   var SPRING_PROFILE = ${safeSpringProfileJson};
   var SPRING_CFG = ${safeSpringCfgJson};
+  var EQUIPPED_PROPS = ${safePropsJson};
+  var PROP_ANCHORS = ${safePropAnchorsJson};
   var spState = { tail: 0, tailV: 0, ear: 0, earV: 0, sq: 0, sqV: 0, lastRot: 0, lastMs: 0 };
   function joltSprings(mag) {
     var m = mag || 1;
     spState.tailV += -240 * m;
     spState.earV += 210 * m;
     spState.sqV += 1.35 * m;
+  }
+  function renderPropSvg(slot, nowMs, p, lagRot, lagY) {
+    var pr = (profile && profile.props) || EQUIPPED_PROPS;
+    if (!pr || !pr.slots || !pr.slots[slot]) return '';
+    var id = pr.slots[slot];
+    var a = PROP_ANCHORS[slot] || { x: 0, y: 0, scale: 1, rotation: 0 };
+    var col = (pr.tintColor && pr.tintColor.length > 0) ? pr.tintColor : p.accent;
+    var sc = (a.scale || 1) * (pr.scale || 1);
+    var t = nowMs / 1000;
+    var rot = (a.rotation || 0) + ((pr.springLag !== false) ? (lagRot || 0) : 0);
+    var py = a.y + ((pr.springLag !== false) ? (lagY || 0) : 0);
+    var body = '';
+    if (slot === 'head') {
+      if (id === 'sprout') body = '<path d="M 0 6 Q -2 -12 0 -22" fill="none" stroke="#4d8f52" stroke-width="3.6" stroke-linecap="round"/><path d="M 0 -18 C -16 -24 -22 -12 -14 -4 C -8 0 -2 -6 0 -14 Z" fill="#6ec46a"/><path d="M 0 -16 C 14 -28 24 -16 16 -6 C 10 -1 3 -6 0 -14 Z" fill="#8cd97a"/>';
+      else if (id === 'crown') body = '<path d="M -26 6 L -22 -18 L -9 -4 L 0 -24 L 9 -4 L 22 -18 L 26 6 Z" fill="#efc14e" stroke="#1a1d26" stroke-width="2"/><rect x="-25" y="1" width="50" height="7" rx="2.5" fill="#d49a2a"/><circle cx="0" cy="4" r="2.5" fill="#fff"/>';
+      else if (id === 'beanie') body = '<path d="M -40 8 C -42 -28 42 -28 40 8 Z" fill="' + col + '" stroke="#1a1d26" stroke-width="2"/><rect x="-43" y="2" width="86" height="14" rx="7" fill="' + col + '" stroke="#1a1d26" stroke-width="2"/><circle cx="0" cy="-24" r="8.5" fill="#f2f4f8"/>';
+      else if (id === 'wizardHat') body = '<ellipse cx="0" cy="4" rx="48" ry="10.5" fill="#2a2f4a"/><path d="M -28 4 Q -14 -26 6 -56 Q 16 -46 28 4 Z" fill="#343b5c"/><path d="M -24 -2 Q 0 6 24 -2" fill="none" stroke="' + col + '" stroke-width="5.5"/>';
+      else if (id === 'halo') body = '<g transform="translate(0,' + (-16 + Math.sin(t * 2.2) * 3).toFixed(1) + ')"><ellipse rx="32" ry="8.5" fill="none" stroke="' + col + '" stroke-width="6" opacity="0.3"/><ellipse rx="32" ry="8.5" fill="none" stroke="#fff4ce" stroke-width="3"/></g>';
+    } else if (slot === 'face') {
+      if (id === 'roundSpecs') body = '<g fill="rgba(215,238,255,0.14)" stroke="' + col + '" stroke-width="2.8"><circle cx="-22" cy="0" r="14.5"/><circle cx="22" cy="0" r="14.5"/><path d="M -7.5 -1 Q 0 -6 7.5 -1" fill="none"/></g>';
+      else if (id === 'cyberVisor') body = '<path d="M -46 -11 Q 0 -18 46 -11 L 42 8 Q 0 18 -42 8 Z" fill="' + col + '" fill-opacity="0.34" stroke="' + col + '" stroke-width="2.6"/>';
+      else if (id === 'monocle') body = '<circle cx="22" cy="0" r="15" fill="rgba(240,248,255,0.14)" stroke="#e3b34c" stroke-width="3"/><path d="M 37 2 Q 44 18 39 36" fill="none" stroke="#e3b34c" stroke-width="1.6" stroke-dasharray="3 2"/>';
+      else if (id === 'bandaid') body = '<g transform="translate(30,14) rotate(-18)"><rect x="-11" y="-5" width="22" height="10" rx="3.5" fill="#f2dec1" stroke="#b7926a" stroke-width="1.4"/></g>';
+    } else if (slot === 'neck') {
+      if (id === 'bandana') body = '<path d="M -38 -4 Q 0 12 38 -4 L 0 32 Z" fill="' + col + '" stroke="#1a1d26" stroke-width="1.8"/>';
+      else if (id === 'bowtie') body = '<polygon points="-24,-6 -2,4 -24,14" fill="' + col + '"/><polygon points="24,-6 2,4 24,14" fill="' + col + '"/><rect x="-6" y="-2" width="12" height="12" rx="3.5" fill="' + p.hair + '"/>';
+      else if (id === 'bellCollar') body = '<path d="M -36 -4 Q 0 14 36 -4" fill="none" stroke="' + col + '" stroke-width="9" stroke-linecap="round"/><circle cx="0" cy="10" r="8.5" fill="#f0c14b"/>';
+      else if (id === 'pendant') body = '<path d="M -28 -8 Q 0 22 28 -8" fill="none" stroke="#d8dce6" stroke-width="2"/><polygon points="0,4 8,16 0,28 -8,16" fill="' + col + '"/>';
+    } else if (slot === 'back') {
+      if (id === 'cape') body = '<path d="M -46 -42 C -68 -8 -78 48 -68 96 Q 0 108 68 96 C 78 48 68 -8 46 -42 Z" fill="' + col + '" stroke="#1a1d26" stroke-width="1.8"/>';
+      else if (id === 'leafCloak') body = '<path d="M -44 -34 C -74 -4 -84 44 -58 76 C -34 62 -16 86 0 92 C 16 86 34 62 58 76 C 84 44 74 -4 44 -34 Z" fill="#4b8f52" stroke="#1a1d26" stroke-width="1.8"/>';
+      else if (id === 'jetpack') body = '<rect x="-74" y="-34" width="24" height="58" rx="9" fill="#5d677a"/><rect x="50" y="-34" width="24" height="58" rx="9" fill="#5d677a"/><ellipse cx="-62" cy="30" rx="8" ry="10" fill="#ffae4d" opacity="0.82"/><ellipse cx="62" cy="30" rx="8" ry="10" fill="#ffae4d" opacity="0.82"/>';
+      else if (id === 'wings') body = '<path d="M -20 -12 C -96 -64 -116 -2 -62 18 C -98 28 -86 68 -36 38 Z" fill="' + col + '" fill-opacity="0.48" stroke="#fff" stroke-width="2"/><path d="M 20 -12 C 96 -64 116 -2 62 18 C 98 28 86 68 36 38 Z" fill="' + col + '" fill-opacity="0.48" stroke="#fff" stroke-width="2"/>';
+    } else if (slot === 'hand') {
+      if (id === 'lantern') body = '<line x1="0" y1="-22" x2="0" y2="-8" stroke="#2d2f3a" stroke-width="2.4"/><circle cx="0" cy="8" r="26" fill="#ffd17a" opacity="0.2"/><rect x="-13" y="-8" width="26" height="32" rx="10" fill="#ffe3a3" stroke="#c97e2a" stroke-width="2.2"/><ellipse cx="0" cy="8" rx="6" ry="9" fill="#fff7d6"/>';
+      else if (id === 'mug') body = '<path d="M 10 -4 C 22 -4 22 14 10 14" fill="none" stroke="' + col + '" stroke-width="4" stroke-linecap="round"/><rect x="-12" y="-10" width="24" height="30" rx="5" fill="' + col + '" stroke="#1a1d26" stroke-width="1.8"/>';
+      else if (id === 'wand') body = '<g transform="rotate(14)"><line x1="-2" y1="30" x2="0" y2="-18" stroke="#6e4e37" stroke-width="4.6" stroke-linecap="round"/><polygon points="0,-34 4,-24 14,-21 4,-17 0,-7 -4,-17 -14,-21 -4,-24" fill="' + col + '"/></g>';
+      else if (id === 'crystal') body = '<g transform="translate(0,' + (Math.sin(t * 2.5) * 4).toFixed(1) + ')"><circle cx="0" cy="0" r="22" fill="' + col + '" opacity="0.22"/><polygon points="0,-24 14,-4 0,24 -14,-4" fill="' + col + '"/></g>';
+    } else if (slot === 'aura') {
+      if (id === 'fireflies') {
+        for (var fi = 0; fi < 4; fi++) {
+          var ang = fi * 1.57 + t * 0.72;
+          body += '<circle cx="' + (Math.cos(ang) * 92).toFixed(1) + '" cy="' + (Math.sin(ang) * 32 - 8).toFixed(1) + '" r="3.4" fill="#fff7c7"/>';
+        }
+      } else if (id === 'runeRing') body = '<g transform="rotate(' + ((t * 16) % 360).toFixed(1) + ')" opacity="0.72"><ellipse rx="108" ry="26" fill="none" stroke="' + col + '" stroke-width="2.2" stroke-dasharray="10 6"/></g>';
+      else if (id === 'notes') body = '<g fill="' + col + '"><circle cx="-84" cy="' + (-14 + Math.sin(t * 2.1) * 8).toFixed(1) + '" r="4.5"/><circle cx="76" cy="' + (-28 + Math.cos(t * 1.9) * 8).toFixed(1) + '" r="4.5"/></g>';
+    }
+    return body ? '<g data-prop-slot="' + slot + '" data-prop-id="' + id + '" transform="translate(' + a.x + ',' + py.toFixed(1) + ') rotate(' + rot.toFixed(1) + ') scale(' + sc.toFixed(2) + ')">' + body + '</g>' : '';
   }
   var ambientCtx = null, ambientGain = null, ambientFilter = null, ambientOn = false;
   var activeReactions = [];
@@ -795,10 +851,14 @@ export function buildStandaloneHtmlBundle(
         '<g transform="translate(200,' + sRig.rootY + ')">' +
           cPulseSvg +
           '<g transform="translate(' + (sway * 0.35 + rxOff.headX) + ',' + (torsoY + hover + rxOff.hoverLift) + ') rotate(' + rxOff.torsoRot + ') scale(' + (1 - (sq + spSq) * 0.65 + rxOff.torsoScaleX) + ',' + (1 + sq + spSq + rxOff.torsoScaleY) + ')">' +
+            renderPropSvg('aura', now, p, 0, 0) +
+            renderPropSvg('back', now, p, spTail * 0.25, 0) +
             cOrbitSvg +
             cTailSvg +
             '<path d="' + cTorso + '" fill="' + p.primaryCloth + '" stroke="' + strokeCol + '" stroke-width="' + strokeW + '"/>' +
             (sp.bellyPatch ? '<ellipse cx="0" cy="' + (th * 0.22) + '" rx="' + (tw * 0.56) + '" ry="' + (th * 0.56) + '" fill="' + p.accent + '" opacity="0.72"/>' : '') +
+            renderPropSvg('neck', now, p, 0, 0) +
+            renderPropSvg('hand', now, p, spTail * 0.55, 0) +
             cBubbleSvg + cSporeSvg +
             '<g transform="translate(' + (sway * 0.5) + ',' + (sRig.headY + gHeadY + rxOff.headY) + ') rotate(' + (headRot + spEar * 0.14) + ') scale(' + prop.headScale + ')">' +
               cEarsSvg +
@@ -806,6 +866,8 @@ export function buildStandaloneHtmlBundle(
               cMaskSvg +
               (sp.snoutType === 'muzzle' ? '<ellipse cx="0" cy="' + (cMouthY - 6) + '" rx="26" ry="18" fill="' + p.hairHighlight + '"/><ellipse cx="0" cy="' + (cMouthY - 14 + (Math.sin(phase * 3.8) * 1.6)) + '" rx="10" ry="6.5" fill="' + p.hair + '"/>' : '') +
               cThroatSvg + cEyesSvg + cMouthSvg + cTongueSvg +
+              renderPropSvg('face', now, p, 0, 0) +
+              renderPropSvg('head', now, p, spEar * 0.35, -spSq * 16) +
             '</g>' +
           '</g>' +
         '</g>';
@@ -876,6 +938,8 @@ export function buildStandaloneHtmlBundle(
     svg.innerHTML = fxDefs +
       '<g transform="translate(200,318)">' +
         '<g transform="translate(' + (sway * 0.35) + ',' + torsoY + ')">' +
+          renderPropSvg('aura', now, p, 0, 0) +
+          renderPropSvg('back', now, p, spTail * 0.25, 0) +
           '<g transform="translate(' + (-shW) + ',' + (-44 + gSh) + ') rotate(' + gArmL + ')">' +
             '<rect x="-18" y="-10" width="32" height="106" rx="16" fill="' + p.secondaryCloth + '" stroke="' + strokeCol + '" stroke-width="' + strokeW + '"/>' +
           '</g>' +
@@ -884,6 +948,8 @@ export function buildStandaloneHtmlBundle(
           '</g>' +
           '<path d="M ' + (-shW - 10) + ' -28 C ' + (-shW) + ' -64 ' + shW + ' -64 ' + (shW + 10) + ' -28 L ' + (shW + 20) + ' 88 L ' + (-shW - 20) + ' 88 Z" fill="' + p.primaryCloth + '" stroke="' + strokeCol + '" stroke-width="' + strokeW + '"/>' +
           (profile.visual.accessory === 'scarf' ? '<path d="M -42 -58 Q 0 -30 42 -58 L 36 -30 Q 0 -10 -36 -30 Z" fill="' + p.accent + '"/>' : '') +
+          renderPropSvg('neck', now, p, 0, 0) +
+          renderPropSvg('hand', now, p, spTail * 0.55, 0) +
           '<g transform="translate(0,-74)">' +
             '<rect x="-17" y="-22" width="34" height="44" rx="10" fill="' + p.skinShadow + '"/>' +
             '<g transform="translate(' + (sway * 0.5) + ',' + headY + ') rotate(' + headRot + ') scale(' + prop.headScale + ')">' +
@@ -896,6 +962,8 @@ export function buildStandaloneHtmlBundle(
               '<path d="M -52 -18 C -46 -68 46 -68 52 -18 C 34 -42 12 -32 0 -46 C -14 -30 -36 -40 -52 -18 Z" fill="' + p.hair + '"/>' +
               '<path d="M -26 -46 Q 0 -58 26 -46" fill="none" stroke="' + p.hairHighlight + '" stroke-width="5" stroke-linecap="round" opacity="0.55"/>' +
               accSvg +
+              renderPropSvg('face', now, p, 0, 0) +
+              renderPropSvg('head', now, p, spEar * 0.35, -spSq * 16) +
             '</g>' +
           '</g>' +
         '</g>' +

@@ -11,6 +11,7 @@ import {
 import { PALETTE_PRESETS } from '../engine/presets';
 import { clamp } from '../engine/rigEngine';
 import { getEffectiveSpecies, getSpeciesInterpolation } from '../engine/species';
+import { countEquippedProps, resolveEquippedProps } from '../engine/propsEngine';
 import type {
   AccessoryType,
   ArtStyle,
@@ -242,6 +243,8 @@ export function AvatarStage({
         data-voice-cadence={voiceProfile?.cadence ?? 'deliberate'}
         data-voice-tone={voiceProfile?.tone ?? 'neutral'}
         data-last-interaction={lastInteractionLabel ?? ''}
+        data-props-count={countEquippedProps(resolveEquippedProps(profile))}
+        data-props-equipped={Object.values(resolveEquippedProps(profile).slots).filter(Boolean).join(',')}
         data-habitat-enabled={showHabitatBackdrop && environment ? 'true' : 'false'}
         data-habitat-dna={environment?.habitat_dna ?? ''}
         data-ambient-audio={ambientAudioEnabled ? 'on' : 'off'}

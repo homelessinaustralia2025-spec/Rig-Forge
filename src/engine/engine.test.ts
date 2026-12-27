@@ -28,6 +28,14 @@ import {
   SpringPhysicsEngine,
 } from './springPhysics';
 import {
+  countEquippedProps,
+  getAllSlotAnchors,
+  getPropById,
+  PROP_SLOTS,
+  randomizeEquippedProps,
+  resolveEquippedProps,
+} from './propsEngine';
+import {
   analyzeChatSentiment,
   createEmotionMachine,
   getEmotionRigAdjustment,
@@ -969,6 +977,74 @@ test('buildStandaloneHtmlBundle embeds spring physics profile and zero external 
   assert.ok(html.includes('joltSprings'));
   assert.ok(!/https?:\/\//i.test(html), 'Exported spring physics HTML bundle must contain zero external URLs');
 });
+
+test('propsEngine computes valid species-aware anchors, compatibility, randomization, and clamping', () => {
+  for (const sp of BUILTIN_SPECIES) {
+    const anchors = getAllSlotAnchors(sp);
+    for (const slotMeta of PROP_SLOTS) {
+      const a = anchors[slotMeta.id];
+      assert.ok(Number.isFinite(a.x), `${sp.id}.${slotMeta.id} x must be finite`);
+      assert.ok(Number.isFinite(a.y), `${sp.id}.${slotMeta.id} y must be finite`);
+      assert.ok(a.scale > 0.5 && a.scale < 2, `${sp.id}.${slotMeta.id} scale must be bounded`);
+      assert.ok(['native', 'adapted', 'floating'].includes(a.compatibility));
+      assert.ok(a.note.length > 0);
+    }
+    const rnd = randomizeEquippedProps(sp, 4242);
+    assert.ok(countEquippedProps(rnd) >= 2, `${sp.id} randomize should equip at least 2 props`);
+    for (const [slot, itemId] of Object.entries(rnd.slots)) {
+      const spec = getPropById(itemId);
+      assert.ok(spec, `Unknown prop ${itemId}`);
+      assert.equal(spec?.slot, slot, `Prop ${itemId} must match slot ${slot}`);
+    }
+  }
+
+  // Distinct compatibility profiles across humanoid, frog, triangleAlien, blobSprite
+  const human = BUILTIN_SPECIES.find((s) => s.id === 'humanoid')!;
+  const frog = BUILTIN_SPECIES.find((s) => s.id === 'frog')!;
+  const prism = BUILTIN_SPECIES.find((s) => s.id === 'triangleAlien')!;
+  const slime = BUILTIN_SPECIES.find((s) => s.id === 'blobSprite')!;
+  assert.equal(getAllSlotAnchors(human).head.compatibility, 'native');
+  assert.equal(getAllSlotAnchors(frog).face.compatibility, 'adapted');
+  assert.equal(getAllSlotAnchors(prism).head.compatibility, 'floating');
+  assert.equal(getAllSlotAnchors(slime).hand.compatibility, 'floating');
+
+  // resolveEquippedProps strips invalid items and clamps scale
+  const cleaned = resolveEquippedProps({
+    ...BUILTIN_PROFILES[0],
+    props: {
+      slots: { head: 'sprout', face: 'not_a_real_item', hand: 'crown' },
+      tintColor: '#6EC4A7',
+      scale: 9.9,
+      springLag: false,
+    },
+  });
+  assert.equal(cleaned.slots.head, 'sprout');
+  assert.equal(cleaned.slots.face, undefined);
+  assert.equal(cleaned.slots.hand, undefined); // wrong slot rejected
+  assert.equal(cleaned.scale, 1.35);
+  assert.equal(cleaned.springLag, false);
+});
+
+test('buildStandaloneHtmlBundle embeds equipped props and anchors with zero external URLs', () => {
+  const frog = createProfileFromSpecies(
+    BUILTIN_PROFILES[0],
+    BUILTIN_SPECIES.find((s) => s.id === 'frog')!
+  );
+  frog.props = {
+    slots: { head: 'sprout', face: 'roundSpecs', hand: 'lantern', aura: 'fireflies' },
+    tintColor: '#6EC4A7',
+    scale: 1.05,
+    springLag: true,
+  };
+  const html = buildStandaloneHtmlBundle(frog, { includeEditor: true });
+  assert.ok(html.includes('EQUIPPED_PROPS'));
+  assert.ok(html.includes('PROP_ANCHORS'));
+  assert.ok(html.includes('renderPropSvg'));
+  assert.ok(html.includes('"sprout"'));
+  assert.ok(html.includes('"lantern"'));
+  assert.ok(!/https?:\/\//i.test(html), 'Exported props HTML bundle must contain zero external URLs');
+});
+
 
 
 

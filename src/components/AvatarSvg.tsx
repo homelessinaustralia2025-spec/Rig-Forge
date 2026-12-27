@@ -1,5 +1,6 @@
 import { getEffectiveSpecies } from '../engine/species';
 import { SpeciesCreatureSvg } from './SpeciesCreatureSvg';
+import { PropsSvgLayer } from './PropsSvgLayer';
 import type { VoiceProfile } from '../engine/voiceProfiles';
 import type { AvatarProfile, FaceStructure, HairStyle, RigFrameState } from '../engine/types';
 
@@ -537,12 +538,28 @@ export function AvatarSvg({
       <circle cx="200" cy="186" r="196" fill="url(#rf-stage-glow)" />
 
       {style === 'pixel' ? (
-        <PixelAvatar profile={profile} frame={frame} />
+        <g>
+          <g transform={`translate(${bones.root.x}, ${bones.root.y})`}>
+            <PropsSvgLayer slot="aura" profile={profile} species={activeSpecies} frame={frame} />
+            <PropsSvgLayer slot="back" profile={profile} species={activeSpecies} frame={frame} />
+          </g>
+          <PixelAvatar profile={profile} frame={frame} />
+          <g transform={`translate(${bones.root.x}, ${bones.root.y})`}>
+            <PropsSvgLayer slot="neck" profile={profile} species={activeSpecies} frame={frame} overrideY={-108} />
+            <PropsSvgLayer slot="hand" profile={profile} species={activeSpecies} frame={frame} overrideX={82} overrideY={-18} />
+            <PropsSvgLayer slot="face" profile={profile} species={activeSpecies} frame={frame} overrideY={-160} />
+            <PropsSvgLayer slot="head" profile={profile} species={activeSpecies} frame={frame} overrideY={-222} />
+          </g>
+        </g>
       ) : (
         <g transform={`translate(${bones.root.x}, ${bones.root.y})`}>
           <g
             transform={`translate(${bones.torso.x}, ${bones.torso.y}) rotate(${bones.torso.rot}) scale(${bones.torso.scaleX}, ${bones.torso.scaleY})`}
           >
+            {/* Aura & Back props behind humanoid body */}
+            <PropsSvgLayer slot="aura" profile={profile} species={activeSpecies} frame={frame} />
+            <PropsSvgLayer slot="back" profile={profile} species={activeSpecies} frame={frame} />
+
             {/* LAYER 1: Body (Arms + Sleeves) */}
             {layers.body.visible && (
               <g opacity={layers.body.opacity}>
@@ -605,6 +622,10 @@ export function AvatarSvg({
                 )}
               </g>
             )}
+
+            {/* Neck & Held props */}
+            <PropsSvgLayer slot="neck" profile={profile} species={activeSpecies} frame={frame} />
+            <PropsSvgLayer slot="hand" profile={profile} species={activeSpecies} frame={frame} />
 
             {/* Neck pivot */}
             <g transform={`translate(${bones.neck.x}, ${bones.neck.y})`}>
@@ -839,6 +860,10 @@ export function AvatarSvg({
                     <rect x="51" y="-14" width="16" height="36" rx="7" fill={palette.accent} stroke="#1B1F27" strokeWidth="2" />
                   </g>
                 )}
+
+                {/* Humanoid Face & Head Props */}
+                <PropsSvgLayer slot="face" profile={profile} species={activeSpecies} frame={frame} />
+                <PropsSvgLayer slot="head" profile={profile} species={activeSpecies} frame={frame} />
               </g>
             </g>
           </g>
