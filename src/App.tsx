@@ -1648,7 +1648,36 @@ export default function App() {
                 <ExportPanel
                   key={activeProfile.id}
                   profile={activeProfile}
+                  voiceOverride={voiceOverrides[activeProfile.id]}
+                  svgRef={svgRef}
+                  currentEmotion={emotion}
+                  onSetPoseForCapture={(targetEmotion: EmotionId) => {
+                    const now = performance.now();
+                    interpolatorRef.current.snapTo(targetEmotion, now);
+                    setInterpSnapshot(interpolatorRef.current.getSnapshot());
+                    emotionRef.current = targetEmotion;
+                    setEmotion(targetEmotion);
+                  }}
                   onUpdateProfile={updateActiveProfile}
+                  onApplyDecodedDna={(decodedProfile, decodedVoiceOverride, shortCode) => {
+                    updateActiveProfile(decodedProfile);
+                    if (decodedVoiceOverride) {
+                      setVoiceOverrides((prev) => ({
+                        ...prev,
+                        [decodedProfile.id]: decodedVoiceOverride,
+                      }));
+                    }
+                    const nextEm = decodedProfile.personality.defaultEmotion;
+                    const now = performance.now();
+                    interpolatorRef.current.snapTo(nextEm, now);
+                    setInterpSnapshot(interpolatorRef.current.getSnapshot());
+                    emotionRef.current = nextEm;
+                    setEmotion(nextEm);
+                    triggerGesture('bounce');
+                    showNotice(
+                      shortCode ? `Decoded DNA ${shortCode}` : `Restored ${decodedProfile.name}`
+                    );
+                  }}
                   onDownloadHtml={handleDownloadHtml}
                   onDownloadSvg={handleDownloadSvg}
                 />

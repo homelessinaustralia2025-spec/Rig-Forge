@@ -21,6 +21,7 @@ import { getSpeciesSpringProfile, resolveSpringPhysicsConfig } from './springPhy
 import { getAllSlotAnchors, resolveEquippedProps } from './propsEngine';
 import { getSpeciesGazePreset, resolveGazeConfig } from './gazeEngine';
 import { computeMoodBaseline, resolveAffinityState } from './affinityEngine';
+import { encodeCreatureDna } from './creatureDna';
 import { getEffectiveSpecies } from './species';
 
 export interface ExportBundleOptions {
@@ -88,6 +89,9 @@ export function buildStandaloneHtmlBundle(
   const safeSpringCfgJson = JSON.stringify(springCfg).replace(/</g, '\\u003c');
   const safePropsJson = JSON.stringify(equippedProps).replace(/</g, '\\u003c');
   const safePropAnchorsJson = JSON.stringify(propAnchors).replace(/</g, '\\u003c');
+  const creatureDna = encodeCreatureDna(bakedProfile);
+  const safeDnaCodeJson = JSON.stringify(creatureDna.shortCode).replace(/</g, '\\u003c');
+  const safeDnaCodeAttr = creatureDna.shortCode.replace(/[<>&"]/g, '');
   const titleText = `${profile.name} — Local Avatar Bundle`.replace(/[<>&"]/g, '');
 
   return `<!doctype html>
@@ -95,6 +99,7 @@ export function buildStandaloneHtmlBundle(
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="rigforge-dna" content="${safeDnaCodeAttr}" />
 <title>${titleText}</title>
 <style>
   :root {
@@ -335,6 +340,7 @@ export function buildStandaloneHtmlBundle(
   var GAZE_PRESET = ${safeGazePresetJson};
   var AFFINITY_STATE = ${safeAffinityJson};
   var MOOD_BASELINE = ${safeMoodBaselineJson};
+  var CREATURE_DNA_CODE = ${safeDnaCodeJson};
   var gazeState = { x: 0, y: 0, tx: 0, ty: 0, hx: 0, hy: 0, nextMs: 1200, lastMoveMs: -9999, lastPx: 0, lastPy: 0, blinkUntil: 0, lastMs: 0 };
   var spState = { tail: 0, tailV: 0, ear: 0, earV: 0, sq: 0, sqV: 0, lastRot: 0, lastMs: 0 };
   function joltSprings(mag) {

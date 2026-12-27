@@ -49,6 +49,12 @@ import {
   resolveAffinityState,
 } from './affinityEngine';
 import {
+  buildTransparentOverlayBundle,
+  computeSpriteSheetLayout,
+  decodeCreatureDna,
+  encodeCreatureDna,
+} from './creatureDna';
+import {
   analyzeChatSentiment,
   createEmotionMachine,
   getEmotionRigAdjustment,
@@ -1238,8 +1244,106 @@ test('buildStandaloneHtmlBundle embeds AFFINITY_STATE and MOOD_BASELINE with zer
   assert.ok(!/https?:\/\//i.test(html), 'Exported affinity HTML bundle must contain zero external URLs');
 });
 
+test('creatureDna round-trips full character state, rejects corrupted checksums, and computes sprite sheet layouts', () => {
+  const frog = createProfileFromSpecies(
+    BUILTIN_PROFILES[0],
+    BUILTIN_SPECIES.find((s) => s.id === 'frog')!
+  );
+  frog.name = 'Moss Pip';
+  frog.visual.style = 'anime';
+  frog.props = {
+    slots: { head: 'sprout', face: 'roundSpecs', hand: 'lantern' },
+    tintColor: '#6EC4A7',
+    scale: 1.08,
+    springLag: true,
+  };
+  frog.environment = getDefaultEnvironmentForSpecies('frog', 'pip-frog');
+  frog.gaze = { ...DEFAULT_GAZE_CONFIG, trackingStrength: 82, saccadeRate: 64 };
+  frog.affinity = {
+    enabled: true,
+    score: 84,
+    moodValence: 0.55,
+    moodArousal: 0.48,
+    interactionCount: 9,
+    lastUpdatedAt: new Date(0).toISOString(),
+    autoBaselineDecay: true,
+  };
 
+  const encoded = encodeCreatureDna(frog, { pitch: 1.24, cadence: 'rhythmic' });
+  assert.ok(encoded.shortCode.startsWith('RF1-FRG-AN-P3-'), `Unexpected short code: ${encoded.shortCode}`);
+  assert.ok(encoded.token.startsWith(`rf1:${encoded.checksum}:`));
+  assert.equal(encoded.summary.length, 8);
 
+  const decoded = decodeCreatureDna(encoded.token);
+  assert.equal(decoded.ok, true);
+  if (decoded.ok) {
+    assert.equal(decoded.profile.name, 'Moss Pip');
+    assert.equal(decoded.profile.visual.species?.id, 'frog');
+    assert.equal(decoded.profile.props?.slots.head, 'sprout');
+    assert.equal(decoded.profile.props?.slots.hand, 'lantern');
+    assert.equal(decoded.profile.gaze?.trackingStrength, 82);
+    assert.equal(decoded.profile.affinity?.score, 84);
+    assert.equal(decoded.voiceOverride?.pitch, 1.24);
+    assert.equal(decoded.shortCode, encoded.shortCode);
+  }
 
+  // Tampered token must fail checksum verification cleanly
+  const tampered = encoded.token.slice(0, -1) + (encoded.token.endsWith('A') ? 'B' : 'A');
+  const bad = decodeCreatureDna(tampered);
+  assert.equal(bad.ok, false);
+  if (!bad.ok) {
+    assert.ok(/Checksum mismatch/i.test(bad.error));
+  }
 
+  // Short code alone gives clear helpful error
+  const shortErr = decodeCreatureDna(encoded.shortCode);
+  assert.equal(shortErr.ok, false);
 
+  // Sprite sheet layout math across 4, 6, 8 frames
+  const l4 = computeSpriteSheetLayout(4, 256);
+  assert.equal(l4.columns, 4);
+  assert.equal(l4.rows, 1);
+  assert.equal(l4.width, 1024);
+  assert.equal(l4.height, 256);
+
+  const l6 = computeSpriteSheetLayout(6, 256);
+  assert.equal(l6.columns, 3);
+  assert.equal(l6.rows, 2);
+  assert.equal(l6.width, 768);
+  assert.equal(l6.height, 512);
+  assert.equal(l6.cells[5].x, 512);
+  assert.equal(l6.cells[5].y, 256);
+
+  const l8 = computeSpriteSheetLayout(8, 384);
+  assert.equal(l8.columns, 4);
+  assert.equal(l8.rows, 2);
+  assert.equal(l8.width, 1536);
+  assert.equal(l8.height, 768);
+});
+
+test('buildTransparentOverlayBundle and buildStandaloneHtmlBundle embed CREATURE_DNA_CODE with zero external URLs', () => {
+  const raccoon = createProfileFromSpecies(
+    BUILTIN_PROFILES[0],
+    BUILTIN_SPECIES.find((s) => s.id === 'raccoon')!
+  );
+  raccoon.name = 'Bandit';
+  const mockSvg = '<svg viewBox="0 0 400 400"><circle cx="200" cy="200" r="80" fill="#6E737D"/></svg>';
+  const overlay = buildTransparentOverlayBundle(raccoon, mockSvg, {
+    transparent: true,
+    includeHabitatBackdrop: true,
+    mirrorHorizontal: true,
+    showNameBadge: true,
+    scale: 1.1,
+  });
+  assert.ok(overlay.includes('background: transparent !important'));
+  assert.ok(overlay.includes('CREATURE_DNA_CODE'));
+  assert.ok(overlay.includes('rigforge-dna'));
+  assert.ok(overlay.includes('--rf-flip: -1;'));
+  assert.ok(overlay.includes('Bandit'));
+  assert.ok(!/https?:\/\//i.test(overlay), 'Overlay HTML must contain zero external URLs');
+
+  const bundle = buildStandaloneHtmlBundle(raccoon, { includeEditor: true });
+  assert.ok(bundle.includes('CREATURE_DNA_CODE'));
+  assert.ok(bundle.includes('meta name="rigforge-dna"'));
+  assert.ok(!/https?:\/\//i.test(bundle), 'Standalone bundle must contain zero external URLs');
+});
