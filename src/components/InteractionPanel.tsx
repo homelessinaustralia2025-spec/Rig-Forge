@@ -5,7 +5,8 @@ import {
   type InteractionLogEntry,
   type InteractionType,
 } from '../engine/interactionEngine';
-import type { SpeciesDefinition } from '../engine/types';
+import { GazeReactivePanel } from './GazeReactivePanel';
+import type { GazeReactiveConfig, GazeSnapshot, SpeciesDefinition } from '../engine/types';
 
 interface InteractionPanelProps {
   profileName: string;
@@ -13,6 +14,14 @@ interface InteractionPanelProps {
   intensity: number;
   log: InteractionLogEntry[];
   lastReactionLabel: string;
+  gazeConfig: GazeReactiveConfig;
+  gazeSnapshot: GazeSnapshot;
+  micActive: boolean;
+  micError: string;
+  onChangeGazeConfig: (next: GazeReactiveConfig) => void;
+  onToggleMic: () => void;
+  onTestAudioPulse: () => void;
+  onTriggerSaccade: () => void;
   onIntensityChange: (value: number) => void;
   onTriggerInteraction: (type: InteractionType, note?: string) => void;
   onTriggerReaction: (reactionId: string) => void;
@@ -33,6 +42,14 @@ export function InteractionPanel({
   intensity,
   log,
   lastReactionLabel,
+  gazeConfig,
+  gazeSnapshot,
+  micActive,
+  micError,
+  onChangeGazeConfig,
+  onToggleMic,
+  onTestAudioPulse,
+  onTriggerSaccade,
   onIntensityChange,
   onTriggerInteraction,
   onTriggerReaction,
@@ -46,10 +63,10 @@ export function InteractionPanel({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-base font-semibold tracking-tight text-[var(--text-primary)]">
-            Interaction Layer
+            Gaze &amp; Interaction Layer
           </h2>
           <p className="text-xs text-[var(--text-secondary)] mt-0.5 leading-relaxed">
-            Trigger user inputs to inject species-specific override reactions into the idle loop. You can also click directly on the avatar stage to poke it.
+            Combine continuous cursor saccades and reactive audio with discrete species-specific poke and event overrides.
           </p>
           <p className="text-[11px] font-mono text-[var(--text-muted)] mt-1">
             {profileName} · {species.name}
@@ -57,6 +74,19 @@ export function InteractionPanel({
           </p>
         </div>
       </div>
+
+      {/* Continuous Gaze & Reactive Audio Controls */}
+      <GazeReactivePanel
+        species={species}
+        config={gazeConfig}
+        snapshot={gazeSnapshot}
+        micActive={micActive}
+        micError={micError}
+        onChangeConfig={onChangeGazeConfig}
+        onToggleMic={onToggleMic}
+        onTestPulse={onTestAudioPulse}
+        onTriggerSaccade={onTriggerSaccade}
+      />
 
       {/* Interaction Intensity */}
       <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/65 p-3.5 flex flex-col gap-1.5">

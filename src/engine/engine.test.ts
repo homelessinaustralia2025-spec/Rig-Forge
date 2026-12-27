@@ -36,6 +36,12 @@ import {
   resolveEquippedProps,
 } from './propsEngine';
 import {
+  clampGazeConfig,
+  DEFAULT_GAZE_CONFIG,
+  GazeReactiveEngine,
+  getSpeciesGazePreset,
+} from './gazeEngine';
+import {
   analyzeChatSentiment,
   createEmotionMachine,
   getEmotionRigAdjustment,
@@ -1043,6 +1049,109 @@ test('buildStandaloneHtmlBundle embeds equipped props and anchors with zero exte
   assert.ok(html.includes('"sprout"'));
   assert.ok(html.includes('"lantern"'));
   assert.ok(!/https?:\/\//i.test(html), 'Exported props HTML bundle must contain zero external URLs');
+});
+
+test('gazeEngine differentiates species presets, tracks cursor with eye-leads-head lag, fires saccades, detects audio peaks, and stays finite', () => {
+  const labels = new Set<string>();
+  for (const sp of BUILTIN_SPECIES) {
+    const preset = getSpeciesGazePreset(sp);
+    labels.add(preset.label);
+    assert.ok(preset.eyeSpeed > preset.headSpeed, `${sp.id} eyes should lead head`);
+  }
+  assert.equal(labels.size, BUILTIN_SPECIES.length);
+
+  const frog = BUILTIN_SPECIES.find((s) => s.id === 'frog')!;
+  const eng = new GazeReactiveEngine(frog, 1337);
+  eng.step({
+    timeMs: 0,
+    pointerX: 0,
+    pointerY: 0,
+    pointerActive: false,
+    audioAmplitude: 0,
+    config: DEFAULT_GAZE_CONFIG,
+  });
+
+  // Cursor lock: after one quick step, eye leads ahead of head
+  const track1 = eng.step({
+    timeMs: 45,
+    pointerX: 0.9,
+    pointerY: -0.4,
+    pointerActive: true,
+    audioAmplitude: 0,
+    config: DEFAULT_GAZE_CONFIG,
+  });
+  assert.equal(track1.snapshot.mode, 'cursor');
+  assert.ok(Math.abs(track1.gazeX) > Math.abs(track1.headLeadX), 'Eyes must snap ahead of head follow lag');
+
+  // Auto saccade mode fires when pointer is inactive
+  let saccadeSeen = false;
+  for (let t = 90; t <= 4200; t += 60) {
+    const step = eng.step({
+      timeMs: t,
+      pointerX: 0,
+      pointerY: 0,
+      pointerActive: false,
+      audioAmplitude: 0,
+      config: DEFAULT_GAZE_CONFIG,
+    });
+    assert.ok(Number.isFinite(step.gazeX) && Number.isFinite(step.headLeadY));
+    if (step.snapshot.saccadeCount > 0) saccadeSeen = true;
+  }
+  assert.ok(saccadeSeen, 'Idle gaze engine should schedule autonomous saccades');
+
+  // Audio pulse triggers dilation, ear alert, and debounced peak startle
+  eng.injectTestPulse(0.95, 5000);
+  const pulse = eng.step({
+    timeMs: 5030,
+    pointerX: 0,
+    pointerY: 0,
+    pointerActive: false,
+    audioAmplitude: 0,
+    config: DEFAULT_GAZE_CONFIG,
+  });
+  assert.ok(pulse.pupilBonus > 0.05, 'Loud audio pulse should dilate pupils');
+  assert.ok(pulse.earAlert < -1, 'Loud audio pulse should perk ears');
+  assert.equal(pulse.audioPeakTriggered, true, 'Sharp audio transient should trigger clap startle');
+
+  // Immediate repeat within cooldown must not re-fire startle
+  const pulseCooldown = eng.step({
+    timeMs: 5100,
+    pointerX: 0,
+    pointerY: 0,
+    pointerActive: false,
+    audioAmplitude: 0.95,
+    config: DEFAULT_GAZE_CONFIG,
+  });
+  assert.equal(pulseCooldown.audioPeakTriggered, false);
+
+  // Disabled config returns to neutral center cleanly
+  const clamped = clampGazeConfig({ trackingStrength: 200, micSensitivity: 2 });
+  assert.equal(clamped.trackingStrength, 100);
+  assert.equal(clamped.micSensitivity, 10);
+  const off = eng.step({
+    timeMs: 5200,
+    pointerX: 1,
+    pointerY: 1,
+    pointerActive: true,
+    audioAmplitude: 1,
+    config: { ...DEFAULT_GAZE_CONFIG, enabled: false },
+  });
+  assert.equal(off.snapshot.mode, 'off');
+  assert.equal(off.pupilBonus, 0);
+});
+
+test('buildStandaloneHtmlBundle embeds GAZE_CONFIG and saccade smoothing with zero external URLs', () => {
+  const frog = createProfileFromSpecies(
+    BUILTIN_PROFILES[0],
+    BUILTIN_SPECIES.find((s) => s.id === 'frog')!
+  );
+  frog.gaze = { ...DEFAULT_GAZE_CONFIG, saccadeRate: 78, headFollow: 55 };
+  const html = buildStandaloneHtmlBundle(frog, { includeEditor: true });
+  assert.ok(html.includes('GAZE_CONFIG'));
+  assert.ok(html.includes('GAZE_PRESET'));
+  assert.ok(html.includes('gazeState'));
+  assert.ok(html.includes('"saccadeRate":78'));
+  assert.ok(!/https?:\/\//i.test(html), 'Exported gaze HTML bundle must contain zero external URLs');
 });
 
 

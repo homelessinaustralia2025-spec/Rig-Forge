@@ -243,6 +243,16 @@ export interface RigSimulationInputs {
   audioOpenness: number; // 0 - 1
   reducedMotion?: boolean;
   behavior?: BehaviorAdditiveOffsets;
+  gazeOverride?: {
+    x: number;
+    y: number;
+    headLeadX: number;
+    headLeadY: number;
+    pupilBonus: number;
+    earAlert: number;
+    breathLift: number;
+    forceBlink: boolean;
+  };
 }
 
 export interface RigSimulationMemory {
@@ -368,6 +378,9 @@ export function stepRigFrame(
       blinkAmount = clamp(blinkAmount, 0, 1);
     }
     blinkAmount = clamp(Math.max(blinkAmount, beh.blinkAdd), 0, 1);
+    if (inputs.gazeOverride?.forceBlink) {
+      blinkAmount = clamp(Math.max(blinkAmount, 0.92), 0, 1);
+    }
   }
 
   // 3. Idle breathing & sway node
@@ -409,10 +422,20 @@ export function stepRigFrame(
     }
   }
 
-  // 5. Gaze target (pointer tracking + drift + gesture offset)
-  const hasPointerGaze = Math.abs(inputs.pointerX) > 0.04 || Math.abs(inputs.pointerY) > 0.04;
-  const gazeX = clamp(inputs.pointerX * 0.85 + driftGazeX + gDelta.gazeX, -1, 1);
-  const gazeY = clamp(inputs.pointerY * 0.65 + driftGazeY + gDelta.gazeY, -1, 1);
+  // 5. Gaze target (GazeReactiveEngine saccades/tracking when provided, else direct pointer + drift)
+  const gOv = inputs.gazeOverride;
+  const hasPointerGaze =
+    Math.abs(inputs.pointerX) > 0.04 ||
+    Math.abs(inputs.pointerY) > 0.04 ||
+    (gOv ? Math.hypot(gOv.x, gOv.y) > 0.14 : false);
+  const gazeX = gOv
+    ? clamp(gOv.x + gDelta.gazeX, -1, 1)
+    : clamp(inputs.pointerX * 0.85 + driftGazeX + gDelta.gazeX, -1, 1);
+  const gazeY = gOv
+    ? clamp(gOv.y + gDelta.gazeY, -1, 1)
+    : clamp(inputs.pointerY * 0.65 + driftGazeY + gDelta.gazeY, -1, 1);
+  const headLeadX = gOv ? gOv.headLeadX : gazeX * 0.85;
+  const headLeadY = gOv ? gOv.headLeadY : gazeY * 0.65;
 
   // 6. Lip-sync viseme & openness computation
   const vShape = VISEME_SHAPES[inputs.viseme];
@@ -435,7 +458,7 @@ export function stepRigFrame(
   });
 
   const headRot =
-    memory.currentPose.headTilt + swayRot + gDelta.headRot + gazeX * 4.5 * motionScale + beh.headRot * motionScale;
+    memory.currentPose.headTilt + swayRot + gDelta.headRot + headLeadX * 5.2 * motionScale + beh.headRot * motionScale;
 
   const species = getEffectiveSpecies(profile);
   const isHumanoid = species.bodyPlan === 'humanoid';
@@ -498,7 +521,7 @@ export function stepRigFrame(
     beh.orbPulse * 0.55 * motionScale +
     beh.oozeWave * 0.035 * motionScale;
 
-  const emotionEarPerk = activeMorphs.earPerk;
+  const emotionEarPerk = activeMorphs.earPerk + (gOv?.earAlert ?? 0);
   const emotionTailFreq = activeMorphs.tailFreq;
   const emotionTailAmp = activeMorphs.tailAmp;
   const tailDroop = activeMorphs.tailDroop;
@@ -508,7 +531,13 @@ export function stepRigFrame(
   const rootY = isHumanoid ? 318 : sRig.rootY;
   const shoulderOffsetX = 64 * shoulderW;
   const shoulderBaseY = -36 + memory.currentPose.shoulderLift + breath * 0.3;
-  const torsoY = breath * 0.55 + gDelta.torsoY + speakBounce * 0.4 + hoverOffset + beh.torsoY * motionScale;
+  const torsoY =
+    breath * 0.55 +
+    gDelta.torsoY +
+    speakBounce * 0.4 +
+    hoverOffset +
+    beh.torsoY * motionScale +
+    (gOv?.breathLift ?? 0);
   const neckY = isHumanoid ? -72 - (neckL - 1) * 14 : sRig.headY * 0.35;
   const headY = isHumanoid
     ? -62 - (neckL - 1) * 16 + memory.currentPose.headLift + gDelta.headY + speakBounce
@@ -529,8 +558,8 @@ export function stepRigFrame(
       },
       neck: { x: 0, y: neckY, rot: -headRot * 0.12, scaleX: 1, scaleY: isHumanoid ? neckL : 1 },
       head: {
-        x: swayX * 0.55 + gDelta.headX + gazeX * 3.2 * motionScale + beh.headX * motionScale,
-        y: headY + breath * 0.22 + beh.headY * motionScale,
+        x: swayX * 0.55 + gDelta.headX + headLeadX * 3.8 * motionScale + beh.headX * motionScale,
+        y: headY + breath * 0.22 + headLeadY * 2.2 * motionScale + beh.headY * motionScale,
         rot: headRot,
         scaleX: headS * (isHumanoid ? 1 : 1 + squashBreath * 0.3),
         scaleY: headS * (isHumanoid ? 1 : 1 - squashBreath * 0.25),
@@ -670,6 +699,7 @@ export function stepRigFrame(
       ...memory.currentPose,
       browY: memory.currentPose.browY + gDelta.browOffset,
       eyeOpen: clamp(memory.currentPose.eyeOpen + gDelta.eyeOpenDelta, 0.3, 1.3),
+      pupilScale: clamp(memory.currentPose.pupilScale + (gOv?.pupilBonus ?? 0), 0.55, 1.65),
     },
     blinkAmount,
     gazeX,

@@ -19,6 +19,7 @@ import { buildSoundscapeRecipe } from './ambientAudioEngine';
 import { buildHabitatLightingProfile, resolveLightingConfig } from './habitatLighting';
 import { getSpeciesSpringProfile, resolveSpringPhysicsConfig } from './springPhysics';
 import { getAllSlotAnchors, resolveEquippedProps } from './propsEngine';
+import { getSpeciesGazePreset, resolveGazeConfig } from './gazeEngine';
 import { getEffectiveSpecies } from './species';
 
 export interface ExportBundleOptions {
@@ -52,7 +53,15 @@ export function buildStandaloneHtmlBundle(
   const springCfg = resolveSpringPhysicsConfig(profile);
   const equippedProps = resolveEquippedProps(profile);
   const propAnchors = getAllSlotAnchors(effSpecies, profile.visual.proportions);
-  const bakedProfile = { ...profile, environment: activeEnvironment, springPhysics: springCfg, props: equippedProps };
+  const gazeCfg = resolveGazeConfig(profile);
+  const gazePreset = getSpeciesGazePreset(effSpecies);
+  const bakedProfile = {
+    ...profile,
+    environment: activeEnvironment,
+    springPhysics: springCfg,
+    props: equippedProps,
+    gaze: gazeCfg,
+  };
   const safeProfileJson = JSON.stringify(bakedProfile).replace(/</g, '\\u003c');
   const safeEmotionsJson = JSON.stringify(EMOTION_POSES).replace(/</g, '\\u003c');
   const safeVisemesJson = JSON.stringify(VISEME_SHAPES).replace(/</g, '\\u003c');
@@ -63,6 +72,8 @@ export function buildStandaloneHtmlBundle(
   const safeRoutingJson = JSON.stringify(INTERACTION_ROUTING).replace(/</g, '\\u003c');
   const safeEnvJson = JSON.stringify(activeEnvironment).replace(/</g, '\\u003c');
   const safeEnvPaletteJson = JSON.stringify(envPalette).replace(/</g, '\\u003c');
+  const safeGazeCfgJson = JSON.stringify(gazeCfg).replace(/</g, '\\u003c');
+  const safeGazePresetJson = JSON.stringify(gazePreset).replace(/</g, '\\u003c');
   const safeEnvParticlesJson = JSON.stringify(envParticles).replace(/</g, '\\u003c');
   const safeEnvAudioJson = JSON.stringify(envAudioRecipe).replace(/</g, '\\u003c');
   const safeEnvLightingJson = JSON.stringify(envLighting).replace(/</g, '\\u003c');
@@ -314,6 +325,9 @@ export function buildStandaloneHtmlBundle(
   var SPRING_CFG = ${safeSpringCfgJson};
   var EQUIPPED_PROPS = ${safePropsJson};
   var PROP_ANCHORS = ${safePropAnchorsJson};
+  var GAZE_CONFIG = ${safeGazeCfgJson};
+  var GAZE_PRESET = ${safeGazePresetJson};
+  var gazeState = { x: 0, y: 0, tx: 0, ty: 0, hx: 0, hy: 0, nextMs: 1200, lastMoveMs: -9999, lastPx: 0, lastPy: 0, blinkUntil: 0, lastMs: 0 };
   var spState = { tail: 0, tailV: 0, ear: 0, earV: 0, sq: 0, sqV: 0, lastRot: 0, lastMs: 0 };
   function joltSprings(mag) {
     var m = mag || 1;
@@ -690,7 +704,34 @@ export function buildStandaloneHtmlBundle(
     var p = profile.visual.palette;
     var prop = profile.visual.proportions;
     var vShape = VISEMES[viseme] || VISEMES.rest;
-    var headRot = pose.headTilt + gRot + pointer.x * 4.5 + Math.sin(phase * 0.5) * 1.8 + rxOff.headRot;
+    var gDt = gazeState.lastMs ? clamp((now - gazeState.lastMs) / 1000, 0.001, 0.05) : 0.016;
+    gazeState.lastMs = now;
+    if (Math.hypot(pointer.x - gazeState.lastPx, pointer.y - gazeState.lastPy) > 0.015) gazeState.lastMoveMs = now;
+    gazeState.lastPx = pointer.x; gazeState.lastPy = pointer.y;
+    if (!GAZE_CONFIG.enabled) {
+      gazeState.tx = 0; gazeState.ty = 0;
+    } else if (GAZE_CONFIG.cursorTracking && (now - gazeState.lastMoveMs < 2400)) {
+      var gStr = (GAZE_CONFIG.trackingStrength || 85) / 100;
+      gazeState.tx = clamp(pointer.x * 0.95 * gStr, -1, 1);
+      gazeState.ty = clamp(pointer.y * 0.72 * gStr, -1, 1);
+    } else if (GAZE_CONFIG.saccadesEnabled && now >= gazeState.nextMs) {
+      var nx = (Math.sin(now * 0.0137 + 1.3) * 0.65 + Math.cos(now * 0.0291) * 0.35) * GAZE_PRESET.saccadeSpanX;
+      var ny = (Math.sin(now * 0.0173 + 2.1) * 0.6 + Math.cos(now * 0.031) * 0.4) * GAZE_PRESET.saccadeSpanY;
+      if (GAZE_CONFIG.blinkOnSaccade && Math.hypot(nx - gazeState.x, ny - gazeState.y) > GAZE_PRESET.blinkJumpThreshold) {
+        gazeState.blinkUntil = now + 130;
+      }
+      gazeState.tx = clamp(nx, -1, 1); gazeState.ty = clamp(ny, -1, 1);
+      gazeState.nextMs = now + 1200 + (100 - (GAZE_CONFIG.saccadeRate || 58)) * 22;
+    }
+    var gEyeA = 1 - Math.exp(-gDt * (GAZE_PRESET.eyeSpeed || 18));
+    var gHeadA = 1 - Math.exp(-gDt * (GAZE_PRESET.headSpeed || 5));
+    gazeState.x += (gazeState.tx - gazeState.x) * gEyeA;
+    gazeState.y += (gazeState.ty - gazeState.y) * gEyeA;
+    var gFollow = (GAZE_CONFIG.headFollow || 68) / 100;
+    gazeState.hx += (gazeState.x * gFollow - gazeState.hx) * gHeadA;
+    gazeState.hy += (gazeState.y * gFollow - gazeState.hy) * gHeadA;
+    if (GAZE_CONFIG.blinkOnSaccade && now < gazeState.blinkUntil) blink = Math.max(blink, 0.92);
+    var headRot = pose.headTilt + gRot + gazeState.hx * 5.2 + Math.sin(phase * 0.5) * 1.8 + rxOff.headRot;
     var spTail = 0, spEar = 0, spSq = 0;
     if (SPRING_CFG && SPRING_CFG.enabled && SPRING_CFG.strength > 0) {
       var spDt = spState.lastMs ? clamp((now - spState.lastMs) / 1000, 0.001, 0.05) : 0.016;
@@ -791,9 +832,9 @@ export function buildStandaloneHtmlBundle(
           (sp.eyeLayout === 'turret' ? '<circle r="' + (ey.r + 7) + '" fill="' + p.skin + '" stroke="' + strokeCol + '" stroke-width="' + strokeW + '"/>' : '') +
           '<g transform="scale(1,' + Math.max(0.08, 1 - blink * 0.94) + ')">' +
           '<circle r="' + ey.r + '" fill="#f6f8fb" stroke="' + strokeCol + '" stroke-width="1.5"/>' +
-          '<circle cx="' + (pointer.x * 3.5) + '" cy="' + (pointer.y * 2) + '" r="' + (ey.r * 0.58) + '" fill="' + p.eyes + '"/>' +
-          '<circle cx="' + (pointer.x * 3.5) + '" cy="' + (pointer.y * 2) + '" r="' + (ey.r * 0.3) + '" fill="#14161d"/>' +
-          '<circle cx="' + (pointer.x * 3.5 - ey.r * 0.25) + '" cy="' + (pointer.y * 2 - ey.r * 0.25) + '" r="' + (ey.r * 0.18) + '" fill="#ffffff"/>' +
+          '<circle cx="' + (gazeState.x * 3.8) + '" cy="' + (gazeState.y * 2.2) + '" r="' + (ey.r * 0.58) + '" fill="' + p.eyes + '"/>' +
+          '<circle cx="' + (gazeState.x * 3.8) + '" cy="' + (gazeState.y * 2.2) + '" r="' + (ey.r * 0.3) + '" fill="#14161d"/>' +
+          '<circle cx="' + (gazeState.x * 3.8 - ey.r * 0.25) + '" cy="' + (gazeState.y * 2.2 - ey.r * 0.25) + '" r="' + (ey.r * 0.18) + '" fill="#ffffff"/>' +
           '</g></g>';
       }).join('');
       var cMouthY = sRig.mouthY;
@@ -876,7 +917,7 @@ export function buildStandaloneHtmlBundle(
     }
 
     if (profile.visual.style === 'pixel') {
-      svg.innerHTML = fxDefs + renderPixel(p, { torsoY: torsoY, headY: headY }, open, blink, pointer.x, pointer.y);
+      svg.innerHTML = fxDefs + renderPixel(p, { torsoY: torsoY, headY: headY }, open, blink, gazeState.x, gazeState.y);
       requestAnimationFrame(renderFrame);
       return;
     }
@@ -895,13 +936,13 @@ export function buildStandaloneHtmlBundle(
       var irisR = profile.visual.style === 'anime' ? 11.5 : 8.2;
       if (profile.visual.style === 'abstract') {
         return '<g transform="translate(' + ex + ',-8) scale(' + eSz + ',' + eyeH + ')">' +
-          '<circle r="10" fill="#171b24"/><circle cx="' + (pointer.x * 2.5) + '" cy="' + (pointer.y * 2) + '" r="4.5" fill="' + p.eyes + '"/></g>';
+          '<circle r="10" fill="#171b24"/><circle cx="' + (gazeState.x * 2.8) + '" cy="' + (gazeState.y * 2.1) + '" r="4.5" fill="' + p.eyes + '"/></g>';
       }
       return '<g transform="translate(' + ex + ',-8) scale(' + eSz + ',' + eyeH + ')">' +
         '<ellipse rx="14" ry="12" fill="#f7f8fa" stroke="' + strokeCol + '" stroke-width="' + (strokeW * 0.7) + '"/>' +
-        '<circle cx="' + (pointer.x * 3.2) + '" cy="' + (pointer.y * 2) + '" r="' + irisR + '" fill="' + p.eyes + '"/>' +
-        '<circle cx="' + (pointer.x * 3.2) + '" cy="' + (pointer.y * 2) + '" r="' + (irisR * 0.46) + '" fill="#15171d"/>' +
-        '<circle cx="' + (pointer.x * 3.2 - 3.5) + '" cy="' + (pointer.y * 2 - 4) + '" r="3" fill="#ffffff" opacity="0.92"/>' +
+        '<circle cx="' + (gazeState.x * 3.6) + '" cy="' + (gazeState.y * 2.2) + '" r="' + irisR + '" fill="' + p.eyes + '"/>' +
+        '<circle cx="' + (gazeState.x * 3.6) + '" cy="' + (gazeState.y * 2.2) + '" r="' + (irisR * 0.46) + '" fill="#15171d"/>' +
+        '<circle cx="' + (gazeState.x * 3.6 - 3.5) + '" cy="' + (gazeState.y * 2.2 - 4) + '" r="3" fill="#ffffff" opacity="0.92"/>' +
         '</g>';
     };
 

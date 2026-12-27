@@ -33,6 +33,10 @@ import {
   resolveEquippedProps,
 } from './engine/propsEngine';
 import {
+  GazeReactiveEngine,
+  resolveGazeConfig,
+} from './engine/gazeEngine';
+import {
   InteractionEngine,
   type InteractionLogEntry,
   type InteractionType,
@@ -83,6 +87,8 @@ import type {
   EmotionId,
   EmotionInterpolationSnapshot,
   EmotionMachineState,
+  GazeReactiveConfig,
+  GazeSnapshot,
   GestureId,
   InterpolationEasing,
   ReactionRule,
@@ -237,6 +243,21 @@ export default function App() {
   const springPhysicsRef = useRef<SpringPhysicsEngine>(
     new SpringPhysicsEngine(getEffectiveSpecies(loadInitialProfiles().find((p) => p.id === 'pip-frog') ?? loadInitialProfiles()[0]))
   );
+  const gazeEngineRef = useRef<GazeReactiveEngine>(
+    new GazeReactiveEngine(getEffectiveSpecies(loadInitialProfiles().find((p) => p.id === 'pip-frog') ?? loadInitialProfiles()[0]))
+  );
+  const [gazeSnapshot, setGazeSnapshot] = useState<GazeSnapshot>({
+    gazeX: 0,
+    gazeY: 0,
+    headLeadX: 0,
+    headLeadY: 0,
+    mode: 'idle',
+    pupilDilation: 0,
+    audioLevel: 0,
+    audioPeak: false,
+    saccadeCount: 0,
+    blinkTriggered: false,
+  });
 
   const activeProfile = useMemo(
     () => profiles.find((p) => p.id === activeId) ?? profiles[0],
@@ -261,6 +282,10 @@ export default function App() {
   const emotionMachineRef = useRef<EmotionMachineState>(emotionMachine);
   const gestureRef = useRef<{ id: GestureId; startMs: number }>({ id: 'none', startMs: 0 });
   const pointerRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const pointerActiveRef = useRef<boolean>(false);
+  const dispatchInteractionRef = useRef<
+    ((type: InteractionType, options?: { note?: string; specificReactionId?: string; triggerGestureToo?: boolean; showToast?: boolean }) => void) | null
+  >(null);
   const speechRef = useRef<{
     plan: SpeechPlan | null;
     startMs: number;
@@ -364,6 +389,7 @@ export default function App() {
       setBehaviorSnapshot(behaviorEngineRef.current.getSnapshot());
     }
     springPhysicsRef.current.setSpecies(sp);
+    gazeEngineRef.current.setSpecies(sp);
   }, [activeProfile]);
 
   // Persist profiles & custom species locally
@@ -439,6 +465,10 @@ export default function App() {
     },
     [showNotice, triggerGesture]
   );
+
+  useEffect(() => {
+    dispatchInteractionRef.current = dispatchInteraction;
+  }, [dispatchInteraction]);
 
   const handleInteractionIntensityChange = useCallback((value: number) => {
     interactionEngineRef.current.setIntensity(value);
@@ -622,9 +652,11 @@ export default function App() {
       }
 
       // Live local microphone analysis hook
+      let liveAudioAmp = 0;
       if (micRef.current.analyser && micRef.current.bins) {
         micRef.current.analyser.getByteFrequencyData(micRef.current.bins);
         const analysis = analyzeAudioBands(micRef.current.bins);
+        liveAudioAmp = analysis.amplitude;
         setAudioAmplitude(analysis.amplitude);
         if (!speakingNow && analysis.amplitude >= 0.05) {
           speakingNow = true;
@@ -662,6 +694,25 @@ export default function App() {
       const behSnap = behaviorEngineRef.current.update(nowMs);
       setBehaviorSnapshot(behSnap);
 
+      // Advance Gaze & Reactive Input engine (saccades, head lag, mic dilation, clap startle)
+      const gazeCfg = resolveGazeConfig(profileRef.current);
+      const gazeRes = gazeEngineRef.current.step({
+        timeMs: nowMs,
+        pointerX: pointerRef.current.x,
+        pointerY: pointerRef.current.y,
+        pointerActive: pointerActiveRef.current,
+        audioAmplitude: liveAudioAmp,
+        reducedMotion: prefersReduced,
+        config: gazeCfg,
+      });
+      setGazeSnapshot(gazeRes.snapshot);
+      if (gazeRes.audioPeakTriggered) {
+        dispatchInteractionRef.current?.('surprise', {
+          note: 'Audio peak startle',
+          triggerGestureToo: true,
+        });
+      }
+
       const rawFrame = stepRigFrame(
         profileRef.current,
         {
@@ -678,6 +729,16 @@ export default function App() {
           audioOpenness: audioOpen,
           reducedMotion: prefersReduced,
           behavior: behSnap.offsets,
+          gazeOverride: {
+            x: gazeRes.gazeX,
+            y: gazeRes.gazeY,
+            headLeadX: gazeRes.headLeadX,
+            headLeadY: gazeRes.headLeadY,
+            pupilBonus: gazeRes.pupilBonus,
+            earAlert: gazeRes.earAlert,
+            breathLift: gazeRes.breathLift,
+            forceBlink: gazeRes.forceBlink,
+          },
         },
         rigMemoryRef.current
       );
@@ -1186,6 +1247,7 @@ export default function App() {
               environmentTimeMs={environmentTimeMs}
               ambientAudioEnabled={audioEnabled}
               lastInteractionLabel={lastInteractionLabel}
+              gazeSnapshot={gazeSnapshot}
               isTestingTransition={isTestingTransition}
               onTapAvatar={() => {
                 dispatchInteraction('tap', { note: 'Canvas poke', triggerGestureToo: true });
@@ -1209,11 +1271,13 @@ export default function App() {
               onToggleHandles={() => setShowHandles((v) => !v)}
               onPointerMoveStage={(nx, ny) => {
                 pointerRef.current = { x: nx, y: ny };
+                pointerActiveRef.current = true;
                 setAudioPresenceActive(true);
                 ambientAudioRef.current.setPresenceActive(true);
               }}
               onPointerLeaveStage={() => {
                 pointerRef.current = { x: 0, y: 0 };
+                pointerActiveRef.current = false;
                 setAudioPresenceActive(false);
                 ambientAudioRef.current.setPresenceActive(false);
               }}
@@ -1370,6 +1434,25 @@ export default function App() {
                   intensity={interactionIntensity}
                   log={interactionLog}
                   lastReactionLabel={lastInteractionLabel}
+                  gazeConfig={resolveGazeConfig(activeProfile)}
+                  gazeSnapshot={gazeSnapshot}
+                  micActive={micActive}
+                  micError={micError}
+                  onChangeGazeConfig={(next: GazeReactiveConfig) => {
+                    updateActiveProfile({
+                      ...activeProfile,
+                      updatedAt: new Date().toISOString(),
+                      gaze: next,
+                    });
+                  }}
+                  onToggleMic={handleToggleMic}
+                  onTestAudioPulse={() => {
+                    gazeEngineRef.current.injectTestPulse(0.95, performance.now());
+                    showNotice('Audio pulse fired');
+                  }}
+                  onTriggerSaccade={() => {
+                    gazeEngineRef.current.triggerSaccade(performance.now(), 1.0);
+                  }}
                   onIntensityChange={handleInteractionIntensityChange}
                   onTriggerInteraction={(type, note) =>
                     dispatchInteraction(type, { note, triggerGestureToo: true, showToast: true })

@@ -272,6 +272,7 @@ export interface AvatarProfile {
   environment?: EnvironmentLayer;
   springPhysics?: SpringPhysicsConfig;
   props?: EquippedPropsState;
+  gaze?: GazeReactiveConfig;
 }
 
 export interface EmotionPose {
@@ -689,4 +690,30 @@ export interface EquippedPropsState {
   tintColor: string;
   scale: number;
   springLag: boolean;
+}
+
+export interface GazeReactiveConfig {
+  enabled: boolean;
+  cursorTracking: boolean;
+  trackingStrength: number; // 0 - 100
+  saccadesEnabled: boolean;
+  saccadeRate: number;      // 0 - 100
+  headFollow: number;       // 0 - 100
+  blinkOnSaccade: boolean;
+  micReactivity: boolean;
+  micSensitivity: number;   // 10 - 100
+  clapStartle: boolean;
+}
+
+export interface GazeSnapshot {
+  gazeX: number;
+  gazeY: number;
+  headLeadX: number;
+  headLeadY: number;
+  mode: 'cursor' | 'saccade' | 'idle' | 'off';
+  pupilDilation: number;
+  audioLevel: number;
+  audioPeak: boolean;
+  saccadeCount: number;
+  blinkTriggered: boolean;
 }

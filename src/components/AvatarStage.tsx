@@ -24,6 +24,7 @@ import type {
   RigFrameState,
   BehaviorSnapshot,
   EnvironmentLayer,
+  GazeSnapshot,
 } from '../engine/types';
 import type { VoiceProfile } from '../engine/voiceProfiles';
 
@@ -47,6 +48,7 @@ interface AvatarStageProps {
   environmentTimeMs?: number;
   ambientAudioEnabled?: boolean;
   lastInteractionLabel?: string;
+  gazeSnapshot?: GazeSnapshot;
   isTestingTransition: boolean;
   onTapAvatar?: () => void;
   onToggleHabitatBackdrop?: () => void;
@@ -137,6 +139,7 @@ export function AvatarStage({
   environmentTimeMs = 0,
   ambientAudioEnabled = false,
   lastInteractionLabel,
+  gazeSnapshot,
   isTestingTransition,
   onTapAvatar,
   onToggleHabitatBackdrop,
@@ -255,6 +258,12 @@ export function AvatarStage({
         data-physics-enabled={frame.physics?.enabled === false ? 'off' : 'on'}
         data-physics-strength={frame.physics?.strength ?? 100}
         data-physics-energy={Math.round((frame.physics?.energy ?? 0) * 100)}
+        data-gaze-mode={gazeSnapshot?.mode ?? 'idle'}
+        data-gaze-x={gazeSnapshot ? gazeSnapshot.gazeX.toFixed(2) : frame.gazeX.toFixed(2)}
+        data-gaze-y={gazeSnapshot ? gazeSnapshot.gazeY.toFixed(2) : frame.gazeY.toFixed(2)}
+        data-gaze-saccades={gazeSnapshot?.saccadeCount ?? 0}
+        data-audio-level={gazeSnapshot ? Math.round(gazeSnapshot.audioLevel * 100) : 0}
+        data-mic-reactive={micActive ? 'on' : 'off'}
         onPointerMove={(e) => {
           if (activeHandle) return;
           const rect = stageRef.current?.getBoundingClientRect();
