@@ -26,6 +26,7 @@ import type {
   EnvironmentLayer,
   GazeSnapshot,
   MoodBaselineOffsets,
+  DirectorSnapshot,
 } from '../engine/types';
 import type { VoiceProfile } from '../engine/voiceProfiles';
 
@@ -52,6 +53,7 @@ interface AvatarStageProps {
   gazeSnapshot?: GazeSnapshot;
   moodBaseline?: MoodBaselineOffsets;
   affinityScore?: number;
+  directorSnapshot?: DirectorSnapshot;
   isTestingTransition: boolean;
   onTapAvatar?: () => void;
   onToggleHabitatBackdrop?: () => void;
@@ -145,6 +147,7 @@ export function AvatarStage({
   gazeSnapshot,
   moodBaseline,
   affinityScore,
+  directorSnapshot,
   isTestingTransition,
   onTapAvatar,
   onToggleHabitatBackdrop,
@@ -272,6 +275,9 @@ export function AvatarStage({
         data-affinity-tier={moodBaseline?.tier ?? 'neutral'}
         data-affinity-score={affinityScore ?? 50}
         data-baseline-emotion={moodBaseline?.baselineEmotion ?? 'neutral'}
+        data-director-playing={directorSnapshot?.playing ? 'true' : 'false'}
+        data-director-cue={directorSnapshot?.activeCueLabel ?? ''}
+        data-director-scene={directorSnapshot?.sceneName ?? ''}
         onPointerMove={(e) => {
           if (activeHandle) return;
           const rect = stageRef.current?.getBoundingClientRect();

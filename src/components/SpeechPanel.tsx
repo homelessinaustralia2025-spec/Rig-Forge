@@ -1,8 +1,12 @@
 import { Mic, MicOff, Play, Square } from 'lucide-react';
+import { DirectorPanel } from './DirectorPanel';
 import { VISEME_SHAPES } from '../engine/rigEngine';
 import { buildSpeechPlan } from '../engine/speechSync';
 import type {
   AvatarProfile,
+  DirectorCue,
+  DirectorScene,
+  DirectorSnapshot,
   EmotionId,
   RigFrameState,
   VisemeId,
@@ -24,6 +28,12 @@ interface SpeechPanelProps {
   onToggleMic: () => void;
   onPreviewViseme: (viseme: VisemeId | null) => void;
   onUpdateProfile: (next: AvatarProfile) => void;
+  directorScene: DirectorScene;
+  directorSnapshot: DirectorSnapshot;
+  onUpdateDirectorScene: (next: DirectorScene) => void;
+  onPlayDirectorScene: (startIndex?: number) => void;
+  onStopDirectorScene: () => void;
+  onPreviewDirectorCue: (cue: DirectorCue, index: number) => void;
 }
 
 const VISEME_LIST: VisemeId[] = ['rest', 'A', 'E', 'I', 'O', 'U', 'FV', 'MBP'];
@@ -54,11 +64,26 @@ export function SpeechPanel({
   onToggleMic,
   onPreviewViseme,
   onUpdateProfile,
+  directorScene,
+  directorSnapshot,
+  onUpdateDirectorScene,
+  onPlayDirectorScene,
+  onStopDirectorScene,
+  onPreviewDirectorCue,
 }: SpeechPanelProps) {
   const plan = buildSpeechPlan(script, profile.voice.rate);
 
   return (
     <div className="flex flex-col gap-5 animate-panel-in">
+      <DirectorPanel
+        scene={directorScene}
+        snapshot={directorSnapshot}
+        onUpdateScene={onUpdateDirectorScene}
+        onPlayScene={onPlayDirectorScene}
+        onStopScene={onStopDirectorScene}
+        onPreviewCue={onPreviewDirectorCue}
+      />
+
       {/* Script Playback */}
       <div className="border-b border-[var(--border-subtle)] pb-5">
         <div className="flex items-center justify-between gap-2 mb-2">

@@ -743,3 +743,38 @@ export interface MoodBaselineOffsets {
   tierColor: string;
   description: string;
 }
+
+export interface DirectorCue {
+  id: string;
+  label: string;
+  durationMs: number; // 400 - 15000
+  emotion: EmotionId;
+  gesture: GestureId;
+  line: string;
+  joltPhysics?: boolean;
+  audioBurst?: boolean;
+}
+
+export interface DirectorScene {
+  id: string;
+  name: string;
+  description: string;
+  loop: boolean;
+  cues: DirectorCue[];
+}
+
+export interface DirectorSnapshot {
+  playing: boolean;
+  sceneId: string;
+  sceneName: string;
+  loop: boolean;
+  activeCueIndex: number;
+  activeCueId: string;
+  activeCueLabel: string;
+  cueProgress: number; // 0 - 1
+  elapsedMs: number;
+  totalDurationMs: number;
+  loopCount: number;
+  finished: boolean;
+}
+

@@ -44,6 +44,11 @@ import {
   type AffinityEventType,
 } from './engine/affinityEngine';
 import {
+  DirectorEngine,
+  getSceneDefaultForSpecies,
+  resolveDirectorScene,
+} from './engine/directorEngine';
+import {
   InteractionEngine,
   type InteractionLogEntry,
   type InteractionType,
@@ -92,6 +97,9 @@ import type {
   BehaviorSnapshot,
   ClothingStyle,
   CoreEmotionState,
+  DirectorCue,
+  DirectorScene,
+  DirectorSnapshot,
   EmotionId,
   EmotionInterpolationSnapshot,
   EmotionMachineState,
@@ -122,6 +130,18 @@ type WorkbenchTab =
 const STORAGE_KEY = 'rigforge_profiles_v1';
 const SPECIES_STORAGE_KEY = 'rigforge_custom_species_v1';
 const VOICE_OVERRIDES_STORAGE_KEY = 'rigforge_voice_overrides_v1';
+const DIRECTOR_SCENES_STORAGE_KEY = 'rigforge_director_scenes_v1';
+
+function loadDirectorScenes(): Record<string, DirectorScene> {
+  try {
+    const raw = localStorage.getItem(DIRECTOR_SCENES_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, DirectorScene>;
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
 
 function loadVoiceOverrides(): Record<string, Partial<VoiceProfile>> {
   try {
@@ -266,6 +286,14 @@ export default function App() {
     saccadeCount: 0,
     blinkTriggered: false,
   });
+  const [directorScenes, setDirectorScenes] = useState<Record<string, DirectorScene>>(() =>
+    loadDirectorScenes()
+  );
+  const directorEngineRef = useRef<DirectorEngine>(new DirectorEngine());
+  const [directorSnapshot, setDirectorSnapshot] = useState<DirectorSnapshot>(() =>
+    directorEngineRef.current.getSnapshot()
+  );
+  const executeDirectorCueRef = useRef<((cue: DirectorCue) => void) | null>(null);
 
   const activeProfile = useMemo(
     () => profiles.find((p) => p.id === activeId) ?? profiles[0],
@@ -287,6 +315,13 @@ export default function App() {
   const activeMoodBaseline = useMemo(
     () => computeMoodBaseline(activeAffinity),
     [activeAffinity]
+  );
+  const activeDirectorScene = useMemo(
+    () =>
+      resolveDirectorScene(
+        directorScenes[activeProfile.id] ?? getSceneDefaultForSpecies(activeSpeciesObj.id)
+      ),
+    [directorScenes, activeProfile.id, activeSpeciesObj.id]
   );
 
   const initialSpeciesInterp = getSpeciesInterpolation(getEffectiveSpecies(activeProfile));
@@ -408,7 +443,13 @@ export default function App() {
     }
     springPhysicsRef.current.setSpecies(sp);
     gazeEngineRef.current.setSpecies(sp);
-  }, [activeProfile]);
+    directorEngineRef.current.setScene(
+      resolveDirectorScene(
+        directorScenes[activeProfile.id] ?? getSceneDefaultForSpecies(sp.id)
+      )
+    );
+    setDirectorSnapshot(directorEngineRef.current.getSnapshot());
+  }, [activeProfile, directorScenes]);
 
   // Persist profiles & custom species locally
   useEffect(() => {
@@ -434,6 +475,14 @@ export default function App() {
       // Ignore quota errors in restricted browsing contexts
     }
   }, [voiceOverrides]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(DIRECTOR_SCENES_STORAGE_KEY, JSON.stringify(directorScenes));
+    } catch {
+      // Ignore quota errors in restricted browsing contexts
+    }
+  }, [directorScenes]);
 
   const showNotice = useCallback((msg: string) => {
     setNotice(msg);
@@ -554,6 +603,45 @@ export default function App() {
     },
     [dispatchInteraction, stopSpeech, voiceOverrides]
   );
+
+  const executeDirectorCue = useCallback(
+    (cue: DirectorCue) => {
+      const now = performance.now();
+      setEmotion(cue.emotion);
+      emotionRef.current = cue.emotion;
+      interpolatorRef.current.setTarget(cue.emotion, now);
+      setInterpSnapshot(interpolatorRef.current.getSnapshot());
+      const fsmRes = transitionEmotionDirect(
+        emotionMachineRef.current,
+        toCoreEmotion(cue.emotion),
+        now,
+        {
+          source: 'rule',
+          inputPreview: `Director: ${cue.label}`,
+          gestureOverride: cue.gesture,
+        }
+      );
+      emotionMachineRef.current = fsmRes.state;
+      setEmotionMachine(fsmRes.state);
+      if (cue.gesture !== 'none') {
+        triggerGesture(cue.gesture);
+      }
+      if (cue.joltPhysics) {
+        springPhysicsRef.current.triggerJolt(1.15, 1);
+      }
+      if (cue.audioBurst) {
+        ambientAudioRef.current.triggerBurst();
+      }
+      if (cue.line.trim()) {
+        playSpeechText(cue.line, cue.emotion);
+      }
+    },
+    [playSpeechText, triggerGesture]
+  );
+
+  useEffect(() => {
+    executeDirectorCueRef.current = executeDirectorCue;
+  }, [executeDirectorCue]);
 
   // Sync active habitat environment into live procedural audio engine
   useEffect(() => {
@@ -728,6 +816,13 @@ export default function App() {
       // Advance autonomous additive BehaviorEngine (runs concurrently with active emotions)
       const behSnap = behaviorEngineRef.current.update(nowMs);
       setBehaviorSnapshot(behSnap);
+
+      // Advance Director Scene Sequencer timeline
+      const dirRes = directorEngineRef.current.update(nowMs);
+      setDirectorSnapshot(dirRes.snapshot);
+      if (dirRes.enteredCue) {
+        executeDirectorCueRef.current?.(dirRes.enteredCue);
+      }
 
       // Advance Gaze & Reactive Input engine (saccades, head lag, mic dilation, clap startle)
       const gazeCfg = resolveGazeConfig(profileRef.current);
@@ -1204,6 +1299,7 @@ export default function App() {
       {
         includeEditor,
         voiceProfile: activeVoice,
+        directorScene: activeDirectorScene,
       }
     );
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -1307,6 +1403,7 @@ export default function App() {
               gazeSnapshot={gazeSnapshot}
               moodBaseline={activeMoodBaseline}
               affinityScore={activeAffinity.score}
+              directorSnapshot={directorSnapshot}
               isTestingTransition={isTestingTransition}
               onTapAvatar={() => {
                 dispatchInteraction('tap', { note: 'Canvas poke', triggerGestureToo: true });
@@ -1641,6 +1738,31 @@ export default function App() {
                   onToggleMic={handleToggleMic}
                   onPreviewViseme={setPreviewViseme}
                   onUpdateProfile={updateActiveProfile}
+                  directorScene={activeDirectorScene}
+                  directorSnapshot={directorSnapshot}
+                  onUpdateDirectorScene={(nextScene) => {
+                    setDirectorScenes((prev) => ({ ...prev, [activeProfile.id]: nextScene }));
+                    directorEngineRef.current.setScene(nextScene);
+                    setDirectorSnapshot(directorEngineRef.current.getSnapshot());
+                  }}
+                  onPlayDirectorScene={(startIndex = 0) => {
+                    directorEngineRef.current.setScene(activeDirectorScene);
+                    const first = directorEngineRef.current.start(performance.now(), startIndex);
+                    setDirectorSnapshot(directorEngineRef.current.getSnapshot());
+                    if (first) executeDirectorCue(first);
+                    showNotice(`Playing scene: ${activeDirectorScene.name}`);
+                  }}
+                  onStopDirectorScene={() => {
+                    directorEngineRef.current.stop();
+                    stopSpeech();
+                    setDirectorSnapshot(directorEngineRef.current.getSnapshot());
+                  }}
+                  onPreviewDirectorCue={(cue, index) => {
+                    directorEngineRef.current.setScene(activeDirectorScene);
+                    directorEngineRef.current.seekCue(index, performance.now());
+                    setDirectorSnapshot(directorEngineRef.current.getSnapshot());
+                    executeDirectorCue(cue);
+                  }}
                 />
               )}
 

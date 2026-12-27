@@ -55,6 +55,13 @@ import {
   encodeCreatureDna,
 } from './creatureDna';
 import {
+  BUILTIN_DIRECTOR_SCENES,
+  computeTotalSceneDuration,
+  DirectorEngine,
+  parseDirectorSceneJson,
+  resolveDirectorScene,
+} from './directorEngine';
+import {
   analyzeChatSentiment,
   createEmotionMachine,
   getEmotionRigAdjustment,
@@ -1347,3 +1354,73 @@ test('buildTransparentOverlayBundle and buildStandaloneHtmlBundle embed CREATURE
   assert.ok(bundle.includes('meta name="rigforge-dna"'));
   assert.ok(!/https?:\/\//i.test(bundle), 'Standalone bundle must contain zero external URLs');
 });
+
+test('directorEngine sequences cues, fires enteredCue once per transition, loops, finishes cleanly, seeks, clamps, and validates JSON', () => {
+  const custom = resolveDirectorScene({
+    id: 'test-scene',
+    name: 'Test Arc',
+    description: 'Unit test sequence',
+    loop: true,
+    cues: [
+      { id: 'c1', label: 'Start', durationMs: 1000, emotion: 'neutral', gesture: 'nod', line: '' },
+      { id: 'c2', label: 'Pop', durationMs: 1500, emotion: 'surprised', gesture: 'recoil', line: 'Hey!', joltPhysics: true },
+      { id: 'c3', label: 'ClampTest', durationMs: 999999, emotion: 'happy', gesture: 'bounce', line: '' },
+    ],
+  });
+  assert.equal(custom.cues[2].durationMs, 15000, 'Duration must clamp to 15000ms max');
+  assert.equal(computeTotalSceneDuration(custom), 17500);
+
+  const engine = new DirectorEngine(custom);
+  const first = engine.start(0);
+  assert.equal(first?.id, 'c1');
+
+  // Mid-cue update should NOT re-fire enteredCue
+  const mid = engine.update(500);
+  assert.equal(mid.enteredCue, null);
+  assert.equal(mid.snapshot.activeCueIndex, 0);
+  assert.ok(Math.abs(mid.snapshot.cueProgress - 0.5) < 0.01);
+
+  // Crossing boundary enters c2 exactly once
+  const next = engine.update(1050);
+  assert.equal(next.enteredCue?.id, 'c2');
+  assert.equal(next.snapshot.activeCueIndex, 1);
+
+  // Seeking jumps cleanly
+  const sought = engine.seekCue(2, 2000);
+  assert.equal(sought?.id, 'c3');
+  assert.equal(engine.getSnapshot().activeCueIndex, 2);
+
+  // Wrapping around loop increments loopCount and enters c1
+  const wrapped = engine.update(17100);
+  assert.equal(wrapped.enteredCue?.id, 'c1');
+  assert.equal(wrapped.snapshot.loopCount, 1);
+
+  // Non-looping scene stops cleanly at end
+  const once = new DirectorEngine({ ...custom, loop: false, cues: custom.cues.slice(0, 2) });
+  once.start(0);
+  once.update(1100);
+  const done = once.update(3000);
+  assert.equal(done.snapshot.playing, false);
+  assert.equal(done.snapshot.finished, true);
+
+  // JSON parse validation
+  const okJson = parseDirectorSceneJson(JSON.stringify(BUILTIN_DIRECTOR_SCENES[0]));
+  assert.equal(okJson.ok, true);
+  const badJson = parseDirectorSceneJson('{"cues":[]}');
+  assert.equal(badJson.ok, false);
+});
+
+test('buildStandaloneHtmlBundle embeds DIRECTOR_SCENE with zero external URLs', () => {
+  const frog = createProfileFromSpecies(
+    BUILTIN_PROFILES[0],
+    BUILTIN_SPECIES.find((s) => s.id === 'frog')!
+  );
+  const html = buildStandaloneHtmlBundle(frog, {
+    includeEditor: true,
+    directorScene: BUILTIN_DIRECTOR_SCENES[1],
+  });
+  assert.ok(html.includes('DIRECTOR_SCENE'));
+  assert.ok(html.includes('Dramatic Reveal'));
+  assert.ok(!/https?:\/\//i.test(html), 'Exported director HTML bundle must contain zero external URLs');
+});
+

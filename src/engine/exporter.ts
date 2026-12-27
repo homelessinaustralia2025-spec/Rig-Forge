@@ -22,12 +22,15 @@ import { getAllSlotAnchors, resolveEquippedProps } from './propsEngine';
 import { getSpeciesGazePreset, resolveGazeConfig } from './gazeEngine';
 import { computeMoodBaseline, resolveAffinityState } from './affinityEngine';
 import { encodeCreatureDna } from './creatureDna';
+import { getSceneDefaultForSpecies, resolveDirectorScene } from './directorEngine';
 import { getEffectiveSpecies } from './species';
+import type { DirectorScene } from './types';
 
 export interface ExportBundleOptions {
   includeEditor: boolean;
   autoStartSpeech?: boolean;
   voiceProfile?: VoiceProfile;
+  directorScene?: DirectorScene;
 }
 
 /**
@@ -89,6 +92,10 @@ export function buildStandaloneHtmlBundle(
   const safeSpringCfgJson = JSON.stringify(springCfg).replace(/</g, '\\u003c');
   const safePropsJson = JSON.stringify(equippedProps).replace(/</g, '\\u003c');
   const safePropAnchorsJson = JSON.stringify(propAnchors).replace(/</g, '\\u003c');
+  const activeDirectorScene = resolveDirectorScene(
+    options.directorScene ?? getSceneDefaultForSpecies(effSpecies.id)
+  );
+  const safeDirectorSceneJson = JSON.stringify(activeDirectorScene).replace(/</g, '\\u003c');
   const creatureDna = encodeCreatureDna(bakedProfile);
   const safeDnaCodeJson = JSON.stringify(creatureDna.shortCode).replace(/</g, '\\u003c');
   const safeDnaCodeAttr = creatureDna.shortCode.replace(/[<>&"]/g, '');
@@ -341,6 +348,7 @@ export function buildStandaloneHtmlBundle(
   var AFFINITY_STATE = ${safeAffinityJson};
   var MOOD_BASELINE = ${safeMoodBaselineJson};
   var CREATURE_DNA_CODE = ${safeDnaCodeJson};
+  var DIRECTOR_SCENE = ${safeDirectorSceneJson};
   var gazeState = { x: 0, y: 0, tx: 0, ty: 0, hx: 0, hy: 0, nextMs: 1200, lastMoveMs: -9999, lastPx: 0, lastPy: 0, blinkUntil: 0, lastMs: 0 };
   var spState = { tail: 0, tailV: 0, ear: 0, earV: 0, sq: 0, sqV: 0, lastRot: 0, lastMs: 0 };
   function joltSprings(mag) {
