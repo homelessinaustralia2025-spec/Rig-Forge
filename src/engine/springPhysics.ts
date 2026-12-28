@@ -208,6 +208,107 @@ export function getSpeciesSpringProfile(species: SpeciesDefinition): SpeciesSpri
     };
   }
 
+  if (species.id === 'jellyfish') {
+    ch.squash = { stiffness: 52, damping: 3.8, maxValue: 0.22, inertia: 0.0038 };
+    ch.jiggle = { stiffness: 46, damping: 3.4, maxValue: 0.2, inertia: 0.0034 };
+    ch.limbL = { stiffness: 38, damping: 3.8, maxValue: 32, inertia: 0.85 };
+    ch.limbR = { stiffness: 40, damping: 3.9, maxValue: 32, inertia: 0.85 };
+    ch.tail = { stiffness: 36, damping: 3.6, maxValue: 36, inertia: 0.96 };
+    ch.headLag = { stiffness: 54, damping: 4.8, maxValue: 14, inertia: 0.28 };
+    return {
+      speciesId: species.id,
+      label: 'Pelagic Tentacle Drift',
+      summary: 'Ultra-buoyant low-damping bell pulse and trailing silk tentacle physics.',
+      channels: ch,
+    };
+  }
+
+  if (species.id === 'moth') {
+    ch.earL = { stiffness: 215, damping: 7.2, maxValue: 30, inertia: 0.62 };
+    ch.earR = { stiffness: 215, damping: 7.2, maxValue: 30, inertia: 0.62 };
+    ch.limbL = { stiffness: 240, damping: 6.4, maxValue: 32, inertia: 0.56 };
+    ch.limbR = { stiffness: 240, damping: 6.4, maxValue: 32, inertia: 0.56 };
+    ch.headLag = { stiffness: 175, damping: 9.8, maxValue: 12, inertia: 0.2 };
+    return {
+      speciesId: species.id,
+      label: 'Fluttering Luna Wing',
+      summary: 'Light airy wing flutter rebound paired with feathery antenna sway.',
+      channels: ch,
+    };
+  }
+
+  if (species.id === 'bat') {
+    ch.earL = { stiffness: 245, damping: 9.4, maxValue: 30, inertia: 0.58 };
+    ch.earR = { stiffness: 245, damping: 9.4, maxValue: 30, inertia: 0.58 };
+    ch.limbL = { stiffness: 135, damping: 7.8, maxValue: 34, inertia: 0.6 };
+    ch.limbR = { stiffness: 135, damping: 7.8, maxValue: 34, inertia: 0.6 };
+    ch.headLag = { stiffness: 165, damping: 10.6, maxValue: 12, inertia: 0.2 };
+    return {
+      speciesId: species.id,
+      label: 'Nocturnal Wing Wrap',
+      summary: 'Snappy sonar-tracking ears with leathery membrane wing settle.',
+      channels: ch,
+    };
+  }
+
+  if (species.id === 'centaur') {
+    ch.tail = { stiffness: 68, damping: 5.6, maxValue: 36, inertia: 0.86 };
+    ch.limbL = { stiffness: 130, damping: 9.8, maxValue: 24, inertia: 0.38 };
+    ch.limbR = { stiffness: 130, damping: 9.8, maxValue: 24, inertia: 0.38 };
+    ch.headLag = { stiffness: 150, damping: 12.6, maxValue: 9, inertia: 0.14 };
+    ch.squash = { stiffness: 155, damping: 10.2, maxValue: 0.12, inertia: 0.002 };
+    return {
+      speciesId: species.id,
+      label: 'Cantering Stride',
+      summary: 'Balanced equine gait suspension with flowing horse-tail lag.',
+      channels: ch,
+    };
+  }
+
+  if (species.id === 'unicorn') {
+    ch.tail = { stiffness: 60, damping: 5.0, maxValue: 38, inertia: 0.92 };
+    ch.earL = { stiffness: 195, damping: 9.6, maxValue: 22, inertia: 0.42 };
+    ch.earR = { stiffness: 195, damping: 9.6, maxValue: 22, inertia: 0.42 };
+    ch.headLag = { stiffness: 135, damping: 11.2, maxValue: 10, inertia: 0.16 };
+    ch.squash = { stiffness: 140, damping: 9.8, maxValue: 0.11, inertia: 0.0018 };
+    return {
+      speciesId: species.id,
+      label: 'Starlight Mane Flow',
+      summary: 'Silky luminous mane and ribbon-tail follow-through with poised head turns.',
+      channels: ch,
+    };
+  }
+
+  if (species.id === 'vampire') {
+    ch.headLag = { stiffness: 120, damping: 12.8, maxValue: 8, inertia: 0.12 };
+    ch.limbL = { stiffness: 76, damping: 8.6, maxValue: 18, inertia: 0.24 };
+    ch.limbR = { stiffness: 76, damping: 8.6, maxValue: 18, inertia: 0.24 };
+    ch.squash = { stiffness: 130, damping: 13.5, maxValue: 0.05, inertia: 0.0008 };
+    ch.jiggle = { stiffness: 120, damping: 12.4, maxValue: 0.05, inertia: 0.0008 };
+    return {
+      speciesId: species.id,
+      label: 'Velvet Levitation',
+      summary: 'Aristocratic damped float with trailing cape inertia and calm poise.',
+      channels: ch,
+    };
+  }
+
+  if (species.id === 'robot') {
+    ch.earL = { stiffness: 320, damping: 16.0, maxValue: 18, inertia: 0.34 };
+    ch.earR = { stiffness: 320, damping: 16.0, maxValue: 18, inertia: 0.34 };
+    ch.headLag = { stiffness: 280, damping: 18.0, maxValue: 6, inertia: 0.09 };
+    ch.limbL = { stiffness: 260, damping: 16.5, maxValue: 16, inertia: 0.22 };
+    ch.limbR = { stiffness: 260, damping: 16.5, maxValue: 16, inertia: 0.22 };
+    ch.squash = { stiffness: 290, damping: 19.0, maxValue: 0.04, inertia: 0.0006 };
+    ch.jiggle = { stiffness: 290, damping: 19.0, maxValue: 0.04, inertia: 0.0006 };
+    return {
+      speciesId: species.id,
+      label: 'Hydraulic Servo Lock',
+      summary: 'High-stiffness damped mechanical actuators with crisp pneumatic rebound.',
+      channels: ch,
+    };
+  }
+
   if (species.id === 'humanoid') {
     ch.headLag = { stiffness: 165, damping: 14.5, maxValue: 8, inertia: 0.11 };
     ch.limbL = { stiffness: 140, damping: 13.0, maxValue: 14, inertia: 0.18 };

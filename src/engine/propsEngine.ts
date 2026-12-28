@@ -304,6 +304,125 @@ export function getSlotAnchor(
     }
   }
 
+  if (species.id === 'jellyfish' || species.silhouette === 'jellyfish') {
+    switch (slot) {
+      case 'head':
+        return { slot, x: 0, y: -60 * rig.headH, scale: 0.96, rotation: 0, compatibility: 'floating', note: 'Floats softly atop translucent bell dome.' };
+      case 'face':
+        return { slot, x: 0, y: rig.eyeY, scale: 1.04 * Math.max(0.9, eyeSpacing), rotation: 0, compatibility: 'adapted', note: 'Suspended smoothly inside glassy bell face.' };
+      case 'neck':
+        return { slot, x: 0, y: 16 * rig.torsoH, scale: 1.02, rotation: 0, compatibility: 'floating', note: 'Orbits along scalloped bell mantle.' };
+      case 'back':
+        return { slot, x: 0, y: -18 * rig.torsoH, scale: 1.08, rotation: 0, compatibility: 'floating', note: 'Drifts behind translucent jellyfish dome.' };
+      case 'hand':
+        return { slot, x: 88 * rig.torsoW, y: 10 * rig.torsoH, scale: 0.88, rotation: 6, compatibility: 'floating', note: 'Tangled playfully near outer tentacle.' };
+      case 'aura':
+        return { slot, x: 0, y: -28 * rig.torsoH, scale: 1.18, rotation: 0, compatibility: 'native', note: 'Pulses with bioluminescent currents.' };
+    }
+  }
+
+  if (species.id === 'moth' || species.silhouette === 'moth') {
+    switch (slot) {
+      case 'head':
+        return { slot, x: 0, y: -58 * rig.headH, scale: 0.86, rotation: 0, compatibility: 'adapted', note: 'Tucked between feathery moth antennae.' };
+      case 'face':
+        return { slot, x: 0, y: rig.eyeY, scale: 1.02 * Math.max(0.9, eyeSpacing), rotation: 0, compatibility: 'native', note: 'Fitted cleanly over bright nocturnal eyes.' };
+      case 'neck':
+        return { slot, x: 0, y: -32 * rig.torsoH, scale: 1.02, rotation: 0, compatibility: 'native', note: 'Rests atop fluffy cream thorax ruff.' };
+      case 'back':
+        return { slot, x: 0, y: -8 * rig.torsoH, scale: 1.04, rotation: 0, compatibility: 'adapted', note: 'Layered cleanly behind luna moth wings.' };
+      case 'hand':
+        return { slot, x: 76 * rig.torsoW, y: 8 * rig.torsoH, scale: 0.86, rotation: -4, compatibility: 'floating', note: 'Orbits gently beside fluttering forewing.' };
+      case 'aura':
+        return { slot, x: 0, y: -42 * rig.torsoH, scale: 1.12, rotation: 0, compatibility: 'native', note: 'Draws soft moth glow motes.' };
+    }
+  }
+
+  if (species.id === 'bat' || species.silhouette === 'bat') {
+    switch (slot) {
+      case 'head':
+        return { slot, x: 0, y: -56 * rig.headH, scale: 0.82, rotation: -3, compatibility: 'adapted', note: 'Seated neatly between tall nocturnal ears.' };
+      case 'face':
+        return { slot, x: 0, y: rig.eyeY, scale: 1.04 * Math.max(0.9, eyeSpacing), rotation: 0, compatibility: 'native', note: 'Aligned above muzzle and tiny fangs.' };
+      case 'neck':
+        return { slot, x: 0, y: -32 * rig.torsoH, scale: 0.96, rotation: 0, compatibility: 'native', note: 'Snug beneath folded wing collar.' };
+      case 'back':
+        return { slot, x: 0, y: -10 * rig.torsoH, scale: 1.02, rotation: 0, compatibility: 'adapted', note: 'Tucked cleanly behind scalloped bat wings.' };
+      case 'hand':
+        return { slot, x: 74 * rig.torsoW, y: 12 * rig.torsoH, scale: 0.86, rotation: 4, compatibility: 'adapted', note: 'Hooked near right wing thumb claw.' };
+      case 'aura':
+        return { slot, x: 0, y: -40 * rig.torsoH, scale: 1.08, rotation: 0, compatibility: 'native', note: 'Syncs with sonar-ping rings.' };
+    }
+  }
+
+  if (species.id === 'centaur' || species.silhouette === 'centaur') {
+    switch (slot) {
+      case 'head':
+        return { slot, x: -24, y: -54 * rig.headH, scale: 0.82, rotation: 0, compatibility: 'native', note: 'Fitted cleanly on upright human rider crown.' };
+      case 'face':
+        return { slot, x: -24, y: rig.eyeY, scale: 0.86 * Math.max(0.9, eyeSpacing), rotation: 0, compatibility: 'native', note: 'Aligned over woodland ranger eyes.' };
+      case 'neck':
+        return { slot, x: -24, y: -58 * rig.torsoH, scale: 0.86, rotation: 0, compatibility: 'native', note: 'Drapes along tunic collar.' };
+      case 'back':
+        return { slot, x: -10, y: -38 * rig.torsoH, scale: 0.98, rotation: -6, compatibility: 'adapted', note: 'Clearance over chestnut equine barrel.' };
+      case 'hand':
+        return { slot, x: 34, y: -28 * rig.torsoH, scale: 0.82, rotation: -4, compatibility: 'native', note: 'Held in upright human hand.' };
+      case 'aura':
+        return { slot, x: -4, y: -48 * rig.torsoH, scale: 1.24, rotation: 0, compatibility: 'native', note: 'Frames full centaur horse-and-rider rig.' };
+    }
+  }
+
+  if (species.id === 'unicorn' || species.silhouette === 'unicorn') {
+    switch (slot) {
+      case 'head':
+        return { slot, x: 0, y: -62 * rig.headH, scale: 0.86, rotation: 4, compatibility: 'adapted', note: 'Offset gently around spiraled horn.' };
+      case 'face':
+        return { slot, x: 0, y: rig.eyeY, scale: 1.04 * Math.max(0.9, eyeSpacing), rotation: 0, compatibility: 'native', note: 'Positioned smoothly below forehead horn.' };
+      case 'neck':
+        return { slot, x: 0, y: -32 * rig.torsoH, scale: 0.98, rotation: 0, compatibility: 'native', note: 'Rests beneath flowing pastel mane.' };
+      case 'back':
+        return { slot, x: 0, y: -8 * rig.torsoH, scale: 1.04, rotation: 0, compatibility: 'native', note: 'Draped behind starlight silhouette.' };
+      case 'hand':
+        return { slot, x: 76 * rig.torsoW, y: 8 * rig.torsoH, scale: 0.88, rotation: -4, compatibility: 'floating', note: 'Orbits magically beside golden hooves.' };
+      case 'aura':
+        return { slot, x: 0, y: -44 * rig.torsoH, scale: 1.14, rotation: 0, compatibility: 'native', note: 'Harmonizes with horn spiral glow.' };
+    }
+  }
+
+  if (species.id === 'vampire' || species.silhouette === 'vampire') {
+    switch (slot) {
+      case 'head':
+        return { slot, x: 0, y: -62 * rig.headH, scale: 0.94, rotation: 0, compatibility: 'native', note: 'Seated on slicked widow’s-peak crown.' };
+      case 'face':
+        return { slot, x: 0, y: rig.eyeY, scale: 0.98 * Math.max(0.9, eyeSpacing), rotation: 0, compatibility: 'native', note: 'Frames glowing ruby eyes.' };
+      case 'neck':
+        return { slot, x: 0, y: -42 * rig.torsoH, scale: 0.98, rotation: 0, compatibility: 'native', note: 'Nestles inside upturned velvet cloak collar.' };
+      case 'back':
+        return { slot, x: 0, y: -12 * rig.torsoH, scale: 1.08, rotation: 0, compatibility: 'adapted', note: 'Blends behind dramatic crimson mantle.' };
+      case 'hand':
+        return { slot, x: 78 * rig.torsoW, y: 12 * rig.torsoH, scale: 0.92, rotation: 0, compatibility: 'native', note: 'Carried beside pale aristocrat hand.' };
+      case 'aura':
+        return { slot, x: 0, y: -48 * rig.torsoH, scale: 1.12, rotation: 0, compatibility: 'native', note: 'Drifts with vampire shadow trail.' };
+    }
+  }
+
+  if (species.id === 'robot' || species.silhouette === 'robot') {
+    switch (slot) {
+      case 'head':
+        return { slot, x: 0, y: -56 * rig.headH, scale: 0.92, rotation: 0, compatibility: 'adapted', note: 'Bolted smoothly atop boxy chassis visor.' };
+      case 'face':
+        return { slot, x: 0, y: rig.eyeY, scale: 1.08 * Math.max(0.9, eyeSpacing), rotation: 0, compatibility: 'native', note: 'Aligns cleanly with CRT optical strip.' };
+      case 'neck':
+        return { slot, x: 0, y: -38 * rig.torsoH, scale: 0.98, rotation: 0, compatibility: 'native', note: 'Clamps over articulated neck piston.' };
+      case 'back':
+        return { slot, x: 0, y: -8 * rig.torsoH, scale: 1.06, rotation: 0, compatibility: 'native', note: 'Mounts flush against steel rear plate.' };
+      case 'hand':
+        return { slot, x: 84 * rig.torsoW, y: 12 * rig.torsoH, scale: 0.92, rotation: 0, compatibility: 'native', note: 'Gripped securely by mechanical claw.' };
+      case 'aura':
+        return { slot, x: 0, y: -44 * rig.torsoH, scale: 1.1, rotation: 0, compatibility: 'native', note: 'Orbits twin sensor antennae.' };
+    }
+  }
+
   if (species.id === 'blobSprite' || species.silhouette === 'blob') {
     switch (slot) {
       case 'head':

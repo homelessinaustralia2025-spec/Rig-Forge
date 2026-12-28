@@ -1425,10 +1425,22 @@ test('buildStandaloneHtmlBundle embeds DIRECTOR_SCENE with zero external URLs', 
   assert.ok(!/https?:\/\//i.test(html), 'Exported director HTML bundle must contain zero external URLs');
 });
 
-test('all 10 built-in species (including cat, platypus, bird, ibis) integrate across Passes 1-7', () => {
-  assert.equal(BUILTIN_SPECIES.length, 10);
-  const newIds = ['cat', 'platypus', 'bird', 'ibis'];
-  for (const id of newIds) {
+test('all 17 built-in species (Batch 1 + Batch 2) integrate across Passes 1-7', () => {
+  assert.equal(BUILTIN_SPECIES.length, 17);
+  const batchIds = [
+    'cat',
+    'platypus',
+    'bird',
+    'ibis',
+    'jellyfish',
+    'moth',
+    'bat',
+    'centaur',
+    'unicorn',
+    'vampire',
+    'robot',
+  ];
+  for (const id of batchIds) {
     assert.ok(
       BUILTIN_SPECIES.some((s) => s.id === id),
       `Missing species definition for ${id}`
@@ -1477,10 +1489,54 @@ test('all 10 built-in species (including cat, platypus, bird, ibis) integrate ac
     'Bird (Parrot) must include head-tilt animation sequence'
   );
 
-  // Caeley voice override & standalone offline HTML export for all 4 new presets
-  const caeleyVoice = resolveVoiceProfile('cat', 'caeley-cat');
-  assert.equal(caeleyVoice.id, 'voice-caeley-cat');
-  for (const presetId of ['caeley-cat', 'billie-platypus', 'kiwi-bird', 'binford-ibis']) {
+  // Batch 2 signature checks: Moth light-tracking + wing flutter, Bat sonar-ping, Jellyfish soft tentacles, Robot hydraulic-hiss
+  const moth = BUILTIN_SPECIES.find((s) => s.id === 'moth')!;
+  assert.match(getSpeciesGazePreset(moth).label, /light-tracking/i);
+  assert.ok(
+    generateBehaviorProfile(moth, { seed: 7 }).sequence.some((a) => /flutter/i.test(a.label)),
+    'Moth must include fluttering wing animation'
+  );
+
+  const bat = BUILTIN_SPECIES.find((s) => s.id === 'bat')!;
+  assert.ok(
+    generateBehaviorProfile(bat, { seed: 7 }).sequence.some((a) => /sonar/i.test(a.label)),
+    'Bat must include sonar-ping behavior'
+  );
+  assert.ok(
+    generateBehaviorProfile(bat, { seed: 7 }).sequence.some((a) => /wing-wrap/i.test(a.label)),
+    'Bat must include wing-wrap idle'
+  );
+
+  const jellyfish = BUILTIN_SPECIES.find((s) => s.id === 'jellyfish')!;
+  assert.ok(
+    getSpeciesSpringProfile(jellyfish).channels.tail.damping < 5,
+    'Jellyfish tentacles must use low-damping buoyant spring physics'
+  );
+
+  const robot = BUILTIN_SPECIES.find((s) => s.id === 'robot')!;
+  assert.ok(
+    generateBehaviorProfile(robot, { seed: 7 }).sequence.some((a) => /hydraulic/i.test(a.label)),
+    'Robot must include hydraulic-hiss idle'
+  );
+
+  // Voice overrides & standalone offline HTML export for all Batch 1 + Batch 2 presets (preserving sora-anime)
+  assert.ok(BUILTIN_PROFILES.some((p) => p.id === 'sora-anime'), 'Original sora-anime preset must remain intact');
+  assert.equal(resolveVoiceProfile('cat', 'caeley-cat').id, 'voice-caeley-cat');
+  assert.equal(resolveVoiceProfile('moth', 'sora-moth').id, 'voice-sora-moth');
+
+  for (const presetId of [
+    'caeley-cat',
+    'billie-platypus',
+    'kiwi-bird',
+    'binford-ibis',
+    'annie-jellyfish',
+    'sora-moth',
+    'vesper-bat',
+    'chiron-centaur',
+    'lyra-unicorn',
+    'vlad-vampire',
+    'unit-r0b',
+  ]) {
     const preset = BUILTIN_PROFILES.find((p) => p.id === presetId);
     assert.ok(preset, `Missing built-in preset ${presetId}`);
     const html = buildStandaloneHtmlBundle(preset!, { includeEditor: false });

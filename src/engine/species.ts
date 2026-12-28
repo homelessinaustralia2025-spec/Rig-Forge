@@ -32,6 +32,13 @@ export const SILHOUETTE_OPTIONS: Array<{ id: SpeciesSilhouette; label: string }>
   { id: 'platypus', label: 'Platypus' },
   { id: 'bird', label: 'Bird (Parrot)' },
   { id: 'ibis', label: 'Ibis' },
+  { id: 'jellyfish', label: 'Jellyfish' },
+  { id: 'moth', label: 'Moth' },
+  { id: 'bat', label: 'Bat' },
+  { id: 'centaur', label: 'Centaur' },
+  { id: 'unicorn', label: 'Unicorn' },
+  { id: 'vampire', label: 'Vampire' },
+  { id: 'robot', label: 'Robot' },
   { id: 'triangle', label: 'Triangle' },
   { id: 'diamond', label: 'Diamond' },
   { id: 'orb', label: 'Orb' },
@@ -686,6 +693,426 @@ export const BUILTIN_SPECIES: SpeciesDefinition[] = [
       headScale: 1.0,
     },
   },
+  {
+    id: 'jellyfish',
+    name: 'Jellyfish',
+    tagline: 'Translucent pelagic drifter with glowing inner mantle, tentacle spring physics, and buoyant floating idle.',
+    bodyPlan: 'floating',
+    silhouette: 'jellyfish',
+    eyeLayout: 'pair',
+    earType: 'none',
+    tailType: 'ribbon',
+    snoutType: 'none',
+    limbPlan: 'tentacles',
+    mouthStyle: 'glowSlit',
+    faceMask: false,
+    bellyPatch: false,
+    spots: true,
+    stripes: false,
+    builtIn: true,
+    rig: {
+      rootY: 214,
+      torsoW: 1.08,
+      torsoH: 0.92,
+      headY: -26,
+      headW: 1.26,
+      headH: 0.96,
+      neckVisible: false,
+      eyeY: -6,
+      eyeSpacing: 1.08,
+      mouthY: 20,
+      earScale: 0.9,
+      tailScale: 1.2,
+      snoutLength: 0.6,
+      hoverAmp: 14,
+      hoverSpeed: 0.72,
+      limbSpread: 1.12,
+      limbScale: 1.06,
+      squashAmt: 0.08,
+    },
+    emotionInterpolation: {
+      durationMs: 620,
+      easing: 'easeInOutCubic',
+      morphScale: 1.12,
+    },
+    defaultPalette: {
+      skin: '#7EE8FA',
+      skinShadow: '#2B9EB3',
+      hair: '#134E6F',
+      hairHighlight: '#D8F8FF',
+      eyes: '#173A5E',
+      primaryCloth: '#48BFE3',
+      secondaryCloth: '#1B6B8C',
+      accent: '#F6B8FF',
+      background: '#0C1B2A',
+    },
+    defaultProportions: {
+      eyeSize: 1.04,
+      eyeSpacing: 1.06,
+      mouthWidth: 0.86,
+      headScale: 1.04,
+    },
+  },
+  {
+    id: 'moth',
+    name: 'Moth',
+    tagline: 'Nocturnal luna moth with wide fluttering wings, feathery antennae, fluffy collar ruff, and light-tracking gaze.',
+    bodyPlan: 'avian',
+    silhouette: 'moth',
+    eyeLayout: 'pair',
+    earType: 'antennae',
+    tailType: 'none',
+    snoutType: 'none',
+    limbPlan: 'wings',
+    mouthStyle: 'human',
+    faceMask: false,
+    bellyPatch: true,
+    spots: true,
+    stripes: false,
+    builtIn: true,
+    rig: {
+      rootY: 252,
+      torsoW: 0.96,
+      torsoH: 0.98,
+      headY: -68,
+      headW: 1.04,
+      headH: 0.96,
+      neckVisible: false,
+      eyeY: -8,
+      eyeSpacing: 1.08,
+      mouthY: 22,
+      earScale: 1.18,
+      tailScale: 0.9,
+      snoutLength: 0.7,
+      hoverAmp: 7,
+      hoverSpeed: 1.1,
+      limbSpread: 1.12,
+      limbScale: 1.04,
+      squashAmt: 0.032,
+    },
+    emotionInterpolation: {
+      durationMs: 320,
+      easing: 'elastic',
+      morphScale: 1.18,
+    },
+    defaultPalette: {
+      skin: '#F4EEE1',
+      skinShadow: '#CFC7B8',
+      hair: '#2B3540',
+      hairHighlight: '#FFFDF5',
+      eyes: '#1E2430',
+      primaryCloth: '#C7D8C5',
+      secondaryCloth: '#8EA88E',
+      accent: '#E8D49E',
+      background: '#141B22',
+    },
+    defaultProportions: {
+      eyeSize: 1.18,
+      eyeSpacing: 1.06,
+      mouthWidth: 0.86,
+      headScale: 1.02,
+    },
+  },
+  {
+    id: 'bat',
+    name: 'Bat',
+    tagline: 'Midnight wing-wrapped critter with tall radar ears, perch hanging idle, tiny fangs, and sonar-ping echolocation.',
+    bodyPlan: 'avian',
+    silhouette: 'bat',
+    eyeLayout: 'pair',
+    earType: 'tall',
+    tailType: 'none',
+    snoutType: 'catMuzzle',
+    limbPlan: 'wings',
+    mouthStyle: 'snout',
+    faceMask: false,
+    bellyPatch: true,
+    spots: false,
+    stripes: false,
+    builtIn: true,
+    rig: {
+      rootY: 274,
+      torsoW: 0.92,
+      torsoH: 0.98,
+      headY: -66,
+      headW: 1.06,
+      headH: 0.96,
+      neckVisible: false,
+      eyeY: -8,
+      eyeSpacing: 1.08,
+      mouthY: 20,
+      earScale: 1.14,
+      tailScale: 0.8,
+      snoutLength: 0.92,
+      hoverAmp: 5,
+      hoverSpeed: 0.9,
+      limbSpread: 1.1,
+      limbScale: 1.02,
+      squashAmt: 0.03,
+    },
+    emotionInterpolation: {
+      durationMs: 280,
+      easing: 'bounce',
+      morphScale: 1.14,
+    },
+    defaultPalette: {
+      skin: '#5B4D6E',
+      skinShadow: '#352B42',
+      hair: '#221B2B',
+      hairHighlight: '#C9B7DF',
+      eyes: '#F2A65A',
+      primaryCloth: '#413452',
+      secondaryCloth: '#261E32',
+      accent: '#E2B7E8',
+      background: '#120E19',
+    },
+    defaultProportions: {
+      eyeSize: 1.06,
+      eyeSpacing: 1.06,
+      mouthWidth: 0.92,
+      headScale: 1.02,
+    },
+  },
+  {
+    id: 'centaur',
+    name: 'Centaur',
+    tagline: 'Mythic hybrid uniting a proud chestnut horse lower rig with an upright woodland human torso and cantering idle.',
+    bodyPlan: 'quadruped',
+    silhouette: 'centaur',
+    eyeLayout: 'pair',
+    earType: 'none',
+    tailType: 'bushy',
+    snoutType: 'human',
+    limbPlan: 'paws',
+    mouthStyle: 'human',
+    faceMask: false,
+    bellyPatch: false,
+    spots: false,
+    stripes: false,
+    builtIn: true,
+    rig: {
+      rootY: 300,
+      torsoW: 1.18,
+      torsoH: 1.02,
+      headY: -116,
+      headW: 0.88,
+      headH: 0.88,
+      neckVisible: true,
+      eyeY: -6,
+      eyeSpacing: 0.96,
+      mouthY: 22,
+      earScale: 0.85,
+      tailScale: 1.12,
+      snoutLength: 0.9,
+      hoverAmp: 0,
+      hoverSpeed: 1.0,
+      limbSpread: 1.12,
+      limbScale: 1.02,
+      squashAmt: 0.026,
+    },
+    emotionInterpolation: {
+      durationMs: 360,
+      easing: 'easeInOutCubic',
+      morphScale: 1.05,
+    },
+    defaultPalette: {
+      skin: '#D9B294',
+      skinShadow: '#A66844',
+      hair: '#4D3220',
+      hairHighlight: '#F0D5BC',
+      eyes: '#5C8A58',
+      primaryCloth: '#3F6B4F',
+      secondaryCloth: '#264432',
+      accent: '#E2B05E',
+      background: '#141F1A',
+    },
+    defaultProportions: {
+      eyeSize: 0.96,
+      eyeSpacing: 0.96,
+      mouthWidth: 0.92,
+      headScale: 0.96,
+    },
+  },
+  {
+    id: 'unicorn',
+    name: 'Unicorn',
+    tagline: 'Radiant horned horse with flowing pastel mane, ribbon tail, and a spiraling starlight horn aura.',
+    bodyPlan: 'quadruped',
+    silhouette: 'unicorn',
+    eyeLayout: 'pair',
+    earType: 'horns',
+    tailType: 'ribbon',
+    snoutType: 'muzzle',
+    limbPlan: 'paws',
+    mouthStyle: 'snout',
+    faceMask: false,
+    bellyPatch: true,
+    spots: false,
+    stripes: false,
+    builtIn: true,
+    rig: {
+      rootY: 300,
+      torsoW: 1.02,
+      torsoH: 1.0,
+      headY: -78,
+      headW: 1.04,
+      headH: 1.02,
+      neckVisible: false,
+      eyeY: -8,
+      eyeSpacing: 1.04,
+      mouthY: 22,
+      earScale: 1.12,
+      tailScale: 1.15,
+      snoutLength: 1.04,
+      hoverAmp: 0,
+      hoverSpeed: 0.95,
+      limbSpread: 1.0,
+      limbScale: 0.98,
+      squashAmt: 0.024,
+    },
+    emotionInterpolation: {
+      durationMs: 420,
+      easing: 'easeInOutCubic',
+      morphScale: 1.1,
+    },
+    defaultPalette: {
+      skin: '#F7F3FA',
+      skinShadow: '#CFC2E0',
+      hair: '#7A63A8',
+      hairHighlight: '#FFFFFF',
+      eyes: '#5B8EF4',
+      primaryCloth: '#E6DCF2',
+      secondaryCloth: '#BFA7DC',
+      accent: '#F4C95D',
+      background: '#191428',
+    },
+    defaultProportions: {
+      eyeSize: 1.08,
+      eyeSpacing: 1.04,
+      mouthWidth: 0.9,
+      headScale: 1.02,
+    },
+  },
+  {
+    id: 'vampire',
+    name: 'Vampire',
+    tagline: 'Nocturnal aristocrat with alabaster features, crisp fangs, crimson-lined cape, levitation idle, and shadow trail.',
+    bodyPlan: 'floating',
+    silhouette: 'vampire',
+    eyeLayout: 'pair',
+    earType: 'pointed',
+    tailType: 'none',
+    snoutType: 'none',
+    limbPlan: 'arms',
+    mouthStyle: 'human',
+    faceMask: false,
+    bellyPatch: false,
+    spots: false,
+    stripes: false,
+    builtIn: true,
+    rig: {
+      rootY: 266,
+      torsoW: 0.98,
+      torsoH: 1.08,
+      headY: -84,
+      headW: 0.94,
+      headH: 1.0,
+      neckVisible: true,
+      eyeY: -10,
+      eyeSpacing: 0.98,
+      mouthY: 24,
+      earScale: 0.92,
+      tailScale: 1.0,
+      snoutLength: 0.85,
+      hoverAmp: 12,
+      hoverSpeed: 0.78,
+      limbSpread: 1.02,
+      limbScale: 1.0,
+      squashAmt: 0.015,
+    },
+    emotionInterpolation: {
+      durationMs: 460,
+      easing: 'easeInOutCubic',
+      morphScale: 1.04,
+    },
+    defaultPalette: {
+      skin: '#EDE8EE',
+      skinShadow: '#C6BBD0',
+      hair: '#191821',
+      hairHighlight: '#5A5068',
+      eyes: '#C82A44',
+      primaryCloth: '#1F1B26',
+      secondaryCloth: '#4A1525',
+      accent: '#A62639',
+      background: '#110C15',
+    },
+    defaultProportions: {
+      eyeSize: 0.98,
+      eyeSpacing: 0.98,
+      mouthWidth: 0.96,
+      headScale: 1.0,
+    },
+  },
+  {
+    id: 'robot',
+    name: 'Robot',
+    tagline: 'Blocky mechanical chassis with CRT visor head, emissive eye glow, power core bars, and hydraulic-hiss vapor idle.',
+    bodyPlan: 'geometric',
+    silhouette: 'robot',
+    eyeLayout: 'pair',
+    earType: 'antennae',
+    tailType: 'none',
+    snoutType: 'none',
+    limbPlan: 'arms',
+    mouthStyle: 'glowSlit',
+    faceMask: false,
+    bellyPatch: false,
+    spots: false,
+    stripes: true,
+    builtIn: true,
+    rig: {
+      rootY: 298,
+      torsoW: 1.08,
+      torsoH: 1.02,
+      headY: -72,
+      headW: 1.04,
+      headH: 0.94,
+      neckVisible: true,
+      eyeY: -6,
+      eyeSpacing: 1.04,
+      mouthY: 20,
+      earScale: 0.96,
+      tailScale: 0.8,
+      snoutLength: 0.7,
+      hoverAmp: 0,
+      hoverSpeed: 1.0,
+      limbSpread: 1.08,
+      limbScale: 1.0,
+      squashAmt: 0.012,
+    },
+    emotionInterpolation: {
+      durationMs: 220,
+      easing: 'easeInOutCubic',
+      morphScale: 1.0,
+    },
+    defaultPalette: {
+      skin: '#9FB0C4',
+      skinShadow: '#66788E',
+      hair: '#27313F',
+      hairHighlight: '#E2EEFA',
+      eyes: '#36E5FF',
+      primaryCloth: '#4F6175',
+      secondaryCloth: '#2D3A49',
+      accent: '#36E5FF',
+      background: '#0F1620',
+    },
+    defaultProportions: {
+      eyeSize: 1.04,
+      eyeSpacing: 1.04,
+      mouthWidth: 1.02,
+      headScale: 1.0,
+    },
+  },
 ];
 
 export const CREATURE_PALETTES: Array<{ name: string; palette: AvatarPalette }> = [
@@ -882,6 +1309,13 @@ export function randomizeSpecies(seed?: number): SpeciesDefinition {
     'platypus',
     'bird',
     'ibis',
+    'jellyfish',
+    'moth',
+    'bat',
+    'centaur',
+    'unicorn',
+    'vampire',
+    'robot',
     'triangle',
     'diamond',
     'orb',
@@ -897,6 +1331,13 @@ export function randomizeSpecies(seed?: number): SpeciesDefinition {
     platypus: 'amphibian',
     bird: 'avian',
     ibis: 'avian',
+    jellyfish: 'floating',
+    moth: 'avian',
+    bat: 'avian',
+    centaur: 'quadruped',
+    unicorn: 'quadruped',
+    vampire: 'floating',
+    robot: 'geometric',
     triangle: 'geometric',
     diamond: 'geometric',
     orb: 'floating',
@@ -910,14 +1351,18 @@ export function randomizeSpecies(seed?: number): SpeciesDefinition {
   const earType = pick(EAR_TYPE_OPTIONS).id;
   const tailType = pick(TAIL_TYPE_OPTIONS).id;
   const limbPlan = isFloat
-    ? pick<SpeciesLimbPlan>(['floatingOrbs', 'tentacles', 'none'])
+    ? silhouette === 'jellyfish'
+      ? 'tentacles'
+      : silhouette === 'vampire' || silhouette === 'robot'
+        ? 'arms'
+        : pick<SpeciesLimbPlan>(['floatingOrbs', 'tentacles', 'none'])
     : bodyPlan === 'avian'
       ? 'wings'
       : pick<SpeciesLimbPlan>(['frogLegs', 'paws', 'arms', 'tentacles']);
   const snoutType: SpeciesSnoutType =
     silhouette === 'frog'
       ? 'wideFrog'
-      : silhouette === 'cat'
+      : silhouette === 'cat' || silhouette === 'bat'
         ? 'catMuzzle'
         : silhouette === 'platypus'
           ? 'bill'
@@ -925,9 +1370,15 @@ export function randomizeSpecies(seed?: number): SpeciesDefinition {
             ? 'parrotBeak'
             : silhouette === 'ibis'
               ? 'ibisBeak'
-              : silhouette === 'raccoon'
-                ? pick(['muzzle', 'mask'])
-                : pick(['none', 'beak', 'muzzle']);
+              : silhouette === 'jellyfish' || silhouette === 'moth' || silhouette === 'vampire' || silhouette === 'robot'
+                ? 'none'
+                : silhouette === 'centaur'
+                  ? 'human'
+                  : silhouette === 'unicorn'
+                    ? 'muzzle'
+                    : silhouette === 'raccoon'
+                      ? pick(['muzzle', 'mask'])
+                      : pick(['none', 'beak', 'muzzle']);
   const mouthStyle: SpeciesMouthStyle = isFloat
     ? pick(['glowSlit', 'geometric', 'wideAmphibian'])
     : pick(['wideAmphibian', 'snout', 'human']);
@@ -1061,6 +1512,20 @@ export function getSpeciesTorsoPath(species: SpeciesDefinition): string {
       return `M ${-w * 0.74} ${h * 0.72} C ${-w * 0.96} ${h * 0.06} ${-w * 0.78} ${-h * 0.78} 0 ${-h * 0.82} C ${w * 0.78} ${-h * 0.78} ${w * 0.96} ${h * 0.06} ${w * 0.74} ${h * 0.72} Q 0 ${h * 1.02} ${-w * 0.74} ${h * 0.72} Z`;
     case 'ibis':
       return `M ${-w * 0.82} ${h * 0.66} C ${-w * 1.12} ${h * 0.08} ${-w * 0.86} ${-h * 0.68} 0 ${-h * 0.82} C ${w * 0.86} ${-h * 0.68} ${w * 1.12} ${h * 0.08} ${w * 0.82} ${h * 0.66} Q 0 ${h * 0.92} ${-w * 0.82} ${h * 0.66} Z`;
+    case 'jellyfish':
+      return `M ${-w * 0.86} ${h * 0.1} C ${-w * 0.82} ${-h * 0.42} ${w * 0.82} ${-h * 0.42} ${w * 0.86} ${h * 0.1} Q ${w * 0.45} ${h * 0.34} 0 ${h * 0.24} Q ${-w * 0.45} ${h * 0.34} ${-w * 0.86} ${h * 0.1} Z`;
+    case 'moth':
+      return `M ${-w * 0.72} ${h * 0.74} C ${-w * 0.92} ${h * 0.08} ${-w * 0.84} ${-h * 0.76} 0 ${-h * 0.8} C ${w * 0.84} ${-h * 0.76} ${w * 0.92} ${h * 0.08} ${w * 0.72} ${h * 0.74} Q 0 ${h * 1.0} ${-w * 0.72} ${h * 0.74} Z`;
+    case 'bat':
+      return `M ${-w * 0.76} ${h * 0.72} C ${-w * 0.94} ${h * 0.04} ${-w * 0.78} ${-h * 0.74} 0 ${-h * 0.78} C ${w * 0.78} ${-h * 0.74} ${w * 0.94} ${h * 0.04} ${w * 0.76} ${h * 0.72} Q 0 ${h * 0.96} ${-w * 0.76} ${h * 0.72} Z`;
+    case 'centaur':
+      return `M ${-w * 0.88} ${h * 0.24} C ${-w * 1.02} ${-h * 0.18} ${-w * 0.56} ${-h * 0.44} ${w * 0.1} ${-h * 0.4} L ${w * 0.68} ${-h * 0.36} C ${w * 1.04} ${-h * 0.32} ${w * 1.12} ${h * 0.18} ${w * 0.86} ${h * 0.36} L ${-w * 0.62} ${h * 0.42} Z`;
+    case 'unicorn':
+      return `M ${-w * 0.78} ${h * 0.82} C ${-w * 0.9} ${h * 0.12} ${-w * 0.7} ${-h * 0.76} 0 ${-h * 0.8} C ${w * 0.7} ${-h * 0.76} ${w * 0.9} ${h * 0.12} ${w * 0.78} ${h * 0.82} Q 0 ${h * 1.02} ${-w * 0.78} ${h * 0.82} Z`;
+    case 'vampire':
+      return `M ${-w * 0.86} ${h * 0.92} L ${-w * 0.68} ${-h * 0.62} Q 0 ${-h * 0.86} ${w * 0.68} ${-h * 0.62} L ${w * 0.86} ${h * 0.92} Q ${w * 0.42} ${h * 0.74} 0 ${h * 0.94} Q ${-w * 0.42} ${h * 0.74} ${-w * 0.86} ${h * 0.92} Z`;
+    case 'robot':
+      return `M ${-w * 0.72} ${-h * 0.72} L ${w * 0.72} ${-h * 0.72} L ${w * 0.86} ${-h * 0.56} L ${w * 0.86} ${h * 0.58} L ${w * 0.72} ${h * 0.74} L ${-w * 0.72} ${h * 0.74} L ${-w * 0.86} ${h * 0.58} L ${-w * 0.86} ${-h * 0.56} Z`;
     case 'triangle':
       return `M 0 ${-h * 1.02} L ${w * 1.12} ${h * 0.62} L ${-w * 1.12} ${h * 0.62} Z`;
     case 'diamond':
@@ -1096,6 +1561,20 @@ export function getSpeciesHeadPath(species: SpeciesDefinition, jawMod = 1.0): st
       return `M ${-hw * 0.92} 0 C ${-hw * 0.92} ${-hh * 1.06} ${hw * 0.92} ${-hh * 1.06} ${hw * 0.92} 0 C ${hw * 0.96} ${hh * 0.76} ${hw * 0.56} ${hh * 0.98} 0 ${hh * 0.98} C ${-hw * 0.56} ${hh * 0.98} ${-hw * 0.96} ${hh * 0.76} ${-hw * 0.92} 0 Z`;
     case 'ibis':
       return `M ${-hw * 0.82} 2 C ${-hw * 0.84} ${-hh * 0.98} ${hw * 0.84} ${-hh * 0.98} ${hw * 0.82} 2 C ${hw * 0.86} ${hh * 0.76} ${hw * 0.52} ${hh * 1.02} 0 ${hh * 1.02} C ${-hw * 0.52} ${hh * 1.02} ${-hw * 0.86} ${hh * 0.76} ${-hw * 0.82} 2 Z`;
+    case 'jellyfish':
+      return `M ${-hw * 1.08} ${hh * 0.42} C ${-hw * 1.12} ${-hh * 0.68} ${-hw * 0.54} ${-hh * 1.28} 0 ${-hh * 1.28} C ${hw * 0.54} ${-hh * 1.28} ${hw * 1.12} ${-hh * 0.68} ${hw * 1.08} ${hh * 0.42} Q ${hw * 0.66} ${hh * 0.68} ${hw * 0.34} ${hh * 0.48} Q 0 ${hh * 0.72} ${-hw * 0.34} ${hh * 0.48} Q ${-hw * 0.66} ${hh * 0.68} ${-hw * 1.08} ${hh * 0.42} Z`;
+    case 'moth':
+      return `M ${-hw * 0.92} -6 C ${-hw * 0.9} ${-hh * 1.02} ${hw * 0.9} ${-hh * 1.02} ${hw * 0.92} -6 C ${hw * 1.04} ${hh * 0.44} ${hw * 0.62} ${hh * 0.94} 0 ${hh * 0.94} C ${-hw * 0.62} ${hh * 0.94} ${-hw * 1.04} ${hh * 0.44} ${-hw * 0.92} -6 Z`;
+    case 'bat':
+      return `M ${-hw * 0.94} -8 C ${-hw * 0.92} ${-hh * 1.04} ${hw * 0.92} ${-hh * 1.04} ${hw * 0.94} -8 C ${hw * 1.06} ${hh * 0.38} ${hw * 0.64} ${hh * 0.92} 0 ${hh * 0.94} C ${-hw * 0.64} ${hh * 0.92} ${-hw * 1.06} ${hh * 0.38} ${-hw * 0.94} -8 Z`;
+    case 'centaur':
+      return `M ${-hw * 0.76} -16 C ${-hw * 0.76} ${-hh * 1.02} ${hw * 0.76} ${-hh * 1.02} ${hw * 0.76} -16 C ${hw * 0.78} ${hh * 0.56} ${hw * 0.42} ${hh * 0.98} 0 ${hh * 1.0} C ${-hw * 0.42} ${hh * 0.98} ${-hw * 0.78} ${hh * 0.56} ${-hw * 0.76} -16 Z`;
+    case 'unicorn':
+      return `M ${-hw * 0.88} -12 C ${-hw * 0.84} ${-hh * 1.06} ${hw * 0.84} ${-hh * 1.06} ${hw * 0.88} -12 C ${hw * 1.0} ${hh * 0.46} ${hw * 0.58} ${hh * 1.0} 0 ${hh * 1.02} C ${-hw * 0.58} ${hh * 1.0} ${-hw * 1.0} ${hh * 0.46} ${-hw * 0.88} -12 Z`;
+    case 'vampire':
+      return `M ${-hw * 0.84} -20 C ${-hw * 0.84} ${-hh * 1.08} ${hw * 0.84} ${-hh * 1.08} ${hw * 0.84} -20 C ${hw * 0.82} ${hh * 0.48} ${hw * 0.44} ${hh * 1.04} 0 ${hh * 1.08} C ${-hw * 0.44} ${hh * 1.04} ${-hw * 0.82} ${hh * 0.48} ${-hw * 0.84} -20 Z`;
+    case 'robot':
+      return `M ${-hw * 0.84} ${-hh * 0.84} L ${hw * 0.84} ${-hh * 0.84} L ${hw * 0.98} ${-hh * 0.62} L ${hw * 0.98} ${hh * 0.66} L ${hw * 0.82} ${hh * 0.86} L ${-hw * 0.82} ${hh * 0.86} L ${-hw * 0.98} ${hh * 0.66} L ${-hw * 0.98} ${-hh * 0.62} Z`;
     case 'triangle':
       return `M 0 ${-hh * 1.38} L ${hw * 1.14} ${hh * 0.96} L ${-hw * 1.14} ${hh * 0.96} Z`;
     case 'diamond':
@@ -1141,8 +1620,20 @@ export function getSpeciesTailPath(species: SpeciesDefinition): string {
 export function getSpeciesEarAnchor(species: SpeciesDefinition, side: -1 | 1): { x: number; y: number } {
   const hw = 58 * species.rig.headW;
   const hh = 52 * species.rig.headH;
-  if (species.silhouette === 'cat') {
+  if (species.silhouette === 'cat' || species.silhouette === 'bat') {
     return { x: side * hw * 0.56, y: -hh * 0.68 };
+  }
+  if (species.silhouette === 'moth') {
+    return { x: side * hw * 0.44, y: -hh * 0.72 };
+  }
+  if (species.silhouette === 'unicorn') {
+    return { x: side * hw * 0.54, y: -hh * 0.66 };
+  }
+  if (species.silhouette === 'vampire') {
+    return { x: side * hw * 0.86, y: -hh * 0.08 };
+  }
+  if (species.silhouette === 'robot') {
+    return { x: side * hw * 0.56, y: -hh * 0.82 };
   }
   if (species.silhouette === 'triangle') {
     return { x: side * hw * 0.42, y: -hh * 0.78 };

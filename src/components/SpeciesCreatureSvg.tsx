@@ -40,7 +40,18 @@ export function SpeciesCreatureSvg({
   const strokeW = isAnime ? 2.4 : isAbstract ? 0 : isPixel ? 3.2 : 1.3;
   const strokeCol = isAnime ? '#181A22' : isPixel ? '#12151C' : 'rgba(18, 22, 30, 0.42)';
 
-  const isFloating = species.bodyPlan === 'floating' || species.bodyPlan === 'geometric';
+  const isJellyfish = species.silhouette === 'jellyfish';
+  const isMoth = species.silhouette === 'moth';
+  const isBat = species.silhouette === 'bat';
+  const isCentaur = species.silhouette === 'centaur';
+  const isUnicorn = species.silhouette === 'unicorn';
+  const isVampire = species.silhouette === 'vampire';
+  const isRobot = species.silhouette === 'robot';
+  const isFloating =
+    (species.bodyPlan === 'floating' || species.bodyPlan === 'geometric') && !isRobot;
+  const showOrbitRing =
+    isFloating && !isJellyfish && !isVampire;
+  const centaurHeadShiftX = isCentaur ? -24 : 0;
   const torsoPath = getSpeciesTorsoPath(species);
   const headPath = getSpeciesHeadPath(species, proportions.jawWidth);
   const tailPath = getSpeciesTailPath(species);
@@ -95,7 +106,23 @@ export function SpeciesCreatureSvg({
             <circle cx={side * 6} cy="-12" r="6" fill={palette.hairHighlight} opacity="0.55" />
           </>
         )}
-        {species.earType === 'pointed' && (
+        {species.earType === 'pointed' && isVampire && (
+          <>
+            <path
+              d={`M ${-side * 4} -8 L ${side * 16} -2 L ${side * 2} 14 Z`}
+              fill={palette.skin}
+              stroke={strokeCol}
+              strokeWidth={strokeW * 0.85}
+              strokeLinejoin="round"
+            />
+            <path
+              d={`M ${-side * 1} -3 L ${side * 10} 0 L ${side * 2} 8 Z`}
+              fill={palette.skinShadow}
+              opacity="0.58"
+            />
+          </>
+        )}
+        {species.earType === 'pointed' && !isVampire && (
           <>
             <path
               d={`M ${-side * 12} 4 L ${side * 8} -42 L ${side * 22} 8 Z`}
@@ -125,7 +152,49 @@ export function SpeciesCreatureSvg({
             <ellipse cx={side * 4} cy="-30" rx="5.5" ry="20" fill={palette.accent} opacity="0.65" />
           </>
         )}
-        {species.earType === 'antennae' && (
+        {species.earType === 'antennae' && isMoth && (
+          <>
+            <path
+              d={`M 0 4 Q ${side * 10} -24 ${side * 24} -48`}
+              fill="none"
+              stroke={palette.hair}
+              strokeWidth="2.8"
+              strokeLinecap="round"
+            />
+            {[0.25, 0.45, 0.65, 0.82].map((t, i) => {
+              const bx = side * (t * 20 + i * 0.8);
+              const by = -t * 46;
+              return (
+                <g key={i} stroke={palette.accent} strokeWidth="2.2" strokeLinecap="round" opacity="0.92">
+                  <line x1={bx} y1={by} x2={bx + side * (12 - i * 1.4)} y2={by - 7} />
+                  <line x1={bx} y1={by} x2={bx - side * (7 - i * 0.8)} y2={by - 9} />
+                </g>
+              );
+            })}
+            <circle cx={side * 24} cy="-48" r="2.8" fill={palette.hairHighlight} opacity={0.7 + coreShimmer * 0.3} />
+          </>
+        )}
+        {species.earType === 'antennae' && isRobot && (
+          <>
+            <line x1="0" y1="2" x2={side * 6} y2="-32" stroke={palette.skinShadow} strokeWidth="4" strokeLinecap="round" />
+            <circle
+              cx={side * 6}
+              cy="-35"
+              r={7 + coreShimmer * 3.5}
+              fill={palette.accent}
+              opacity={0.22 + coreShimmer * 0.35}
+            />
+            <circle
+              cx={side * 6}
+              cy="-35"
+              r="5"
+              fill={palette.accent}
+              stroke={palette.hair}
+              strokeWidth="1.6"
+            />
+          </>
+        )}
+        {species.earType === 'antennae' && !isMoth && !isRobot && (
           <>
             <path
               d={`M 0 2 Q ${side * 10} -28 ${side * 18} -48`}
@@ -172,7 +241,23 @@ export function SpeciesCreatureSvg({
             opacity="0.88"
           />
         )}
-        {species.earType === 'horns' && (
+        {species.earType === 'horns' && isUnicorn && (
+          <>
+            <path
+              d={`M ${-side * 9} 8 L ${side * 10} -32 L ${side * 18} 10 Z`}
+              fill={palette.skin}
+              stroke={strokeCol}
+              strokeWidth={strokeW * 0.85}
+              strokeLinejoin="round"
+            />
+            <path
+              d={`M ${-side * 3} 4 L ${side * 10} -20 L ${side * 12} 4 Z`}
+              fill="#F3B8D8"
+              opacity="0.72"
+            />
+          </>
+        )}
+        {species.earType === 'horns' && !isUnicorn && (
           <path
             d={`M ${-side * 6} 6 Q ${side * 4} -26 ${side * 26} -38 Q ${side * 14} -12 ${side * 14} 8 Z`}
             fill={palette.hairHighlight}
@@ -195,6 +280,57 @@ export function SpeciesCreatureSvg({
   };
 
   const renderTail = () => {
+    if (isJellyfish) return null;
+    if (isCentaur) {
+      return (
+        <g transform={`translate(${66 * rig.torsoW}, -8) rotate(${bones.tail.rot * 0.82})`}>
+          <path
+            d="M -6 -6 C 22 -12 42 4 36 44 C 28 58 16 66 6 60 C 16 40 12 18 -4 8 Z"
+            fill={palette.hair}
+            stroke={strokeCol}
+            strokeWidth={strokeW * 0.8}
+            strokeLinejoin="round"
+          />
+          <path
+            d="M 6 4 C 20 10 26 28 22 48"
+            fill="none"
+            stroke={palette.skinShadow}
+            strokeWidth="3.2"
+            strokeLinecap="round"
+            opacity="0.65"
+          />
+        </g>
+      );
+    }
+    if (isUnicorn) {
+      return (
+        <g transform={`translate(${44 * rig.torsoW}, ${26 * rig.torsoH}) rotate(${bones.tail.rot * 0.78})`}>
+          <path
+            d="M 0 0 C 32 -12 58 8 64 42 C 50 38 40 48 34 64 C 22 46 20 26 0 18 Z"
+            fill={palette.hair}
+            stroke={strokeCol}
+            strokeWidth={strokeW * 0.75}
+            strokeLinejoin="round"
+          />
+          <path
+            d="M 6 6 C 28 0 46 16 52 38"
+            fill="none"
+            stroke="#F5B8E1"
+            strokeWidth="7"
+            strokeLinecap="round"
+            opacity="0.88"
+          />
+          <path
+            d="M 8 10 C 24 10 34 26 36 46"
+            fill="none"
+            stroke={palette.accent}
+            strokeWidth="4.2"
+            strokeLinecap="round"
+            opacity="0.82"
+          />
+        </g>
+      );
+    }
     // Pip preset includes a small playful agile tail stub for Tail Flick idle behavior
     if (profile.id === 'pip-frog' && species.tailType === 'none') {
       return (
@@ -368,6 +504,212 @@ export function SpeciesCreatureSvg({
       );
     }
 
+    if (isJellyfish) {
+      const swayL = bones.limbL.rot * 0.9 + oozeWave * 14;
+      const swayR = bones.limbR.rot * 0.9 - oozeWave * 14;
+      const swayC = bones.tail.rot * 0.72 + Math.sin(mouthTimeMs * 0.0022) * 10;
+      const strands = [
+        { x: -58, len: 86, sway: swayL * 1.15, w: 6.5, col: palette.skin, op: 0.74 },
+        { x: -34, len: 102, sway: swayL * 0.85 + swayC * 0.4, w: 5.5, col: palette.accent, op: 0.78 },
+        { x: -12, len: 112, sway: swayC, w: 9, col: palette.accent, op: 0.58 },
+        { x: 12, len: 108, sway: -swayC * 0.9, w: 9, col: palette.hairHighlight, op: 0.52 },
+        { x: 34, len: 98, sway: swayR * 0.85 - swayC * 0.35, w: 5.5, col: palette.skin, op: 0.78 },
+        { x: 58, len: 82, sway: swayR * 1.1, w: 6.5, col: palette.skin, op: 0.72 },
+      ];
+      return (
+        <g data-testid="jellyfish-tentacles">
+          {strands.map((st, idx) => (
+            <path
+              key={idx}
+              d={`M ${st.x} 6 Q ${st.x + st.sway * 0.75} ${st.len * 0.36} ${st.x - st.sway * 0.45} ${st.len * 0.68} T ${st.x + st.sway * 0.8} ${st.len}`}
+              fill="none"
+              stroke={st.col}
+              strokeWidth={st.w}
+              strokeLinecap="round"
+              opacity={st.op}
+            />
+          ))}
+        </g>
+      );
+    }
+
+    if (isCentaur) {
+      const canterA = Math.sin(mouthTimeMs * 0.0046) * 8 + oozeWave * 6;
+      const canterB = -canterA;
+      const legs = [
+        { x: -46, y: 20, swing: canterA * 0.9, lift: Math.max(0, -canterA * 0.7), shade: palette.hair },
+        { x: 54, y: 18, swing: canterB * 0.9, lift: Math.max(0, -canterB * 0.7), shade: palette.hair },
+        { x: -24, y: 22, swing: canterB, lift: Math.max(0, -canterB * 0.85), shade: palette.skinShadow },
+        { x: 74, y: 20, swing: canterA, lift: Math.max(0, -canterA * 0.85), shade: palette.skinShadow },
+      ];
+      return (
+        <g data-testid="centaur-horse-legs">
+          {legs.map((leg, i) => (
+            <g key={i} transform={`translate(${leg.x}, ${leg.y}) rotate(${leg.swing})`}>
+              <path
+                d={`M -9 -2 L 9 -2 L 7 ${52 - leg.lift * 0.6} L -7 ${52 - leg.lift * 0.6} Z`}
+                fill={leg.shade}
+                stroke={strokeCol}
+                strokeWidth={strokeW * 0.85}
+                strokeLinejoin="round"
+              />
+              <path
+                d={`M -8 ${50 - leg.lift * 0.6} L 8 ${50 - leg.lift * 0.6} L 9 ${62 - leg.lift * 0.6} L -9 ${62 - leg.lift * 0.6} Z`}
+                fill="#241C17"
+                stroke={strokeCol}
+                strokeWidth={strokeW * 0.65}
+              />
+            </g>
+          ))}
+        </g>
+      );
+    }
+
+    if (isRobot) {
+      return (
+        <g data-testid="robot-arms">
+          {([-1, 1] as const).map((side) => {
+            const bone = side < 0 ? bones.limbL : bones.limbR;
+            return (
+              <g
+                key={side}
+                transform={`translate(${side * 66 * rig.torsoW}, -26) rotate(${bone.rot * 0.55})`}
+              >
+                <circle cx="0" cy="0" r="14" fill={palette.secondaryCloth} stroke={strokeCol} strokeWidth={strokeW * 0.9} />
+                <rect x={side < 0 ? -24 : 0} y="-4" width="24" height="44" rx="6" fill={palette.skin} stroke={strokeCol} strokeWidth={strokeW * 0.9} />
+                <rect x={side < 0 ? -20 : 4} y="10" width="16" height="8" rx="2" fill={palette.accent} opacity="0.65" />
+                <path
+                  d={`M ${side < 0 ? -22 : 2} 42 L ${side < 0 ? -22 : 2} 58 L ${side < 0 ? -15 : 9} 64 M ${side < 0 ? -2 : 22} 42 L ${side < 0 ? -2 : 22} 58 L ${side < 0 ? -9 : 15} 64`}
+                  fill="none"
+                  stroke={palette.hair}
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                />
+              </g>
+            );
+          })}
+        </g>
+      );
+    }
+
+    if (isMoth) {
+      const flutter = Math.sin(mouthTimeMs * 0.015) * 8 + oozeWave * 7;
+      return (
+        <g data-testid="moth-wings">
+          {([-1, 1] as const).map((side) => {
+            const bone = side < 0 ? bones.limbL : bones.limbR;
+            const rot = side * (flutter * 0.85) + bone.rot * 0.45;
+            return (
+              <g key={side} transform={`translate(${side * 18}, -22) rotate(${rot})`}>
+                {/* Sweeping luna hindwing with long swallowtail */}
+                <path
+                  d={`M 0 10 C ${side * 58} 12 ${side * 96} 44 ${side * 78} 78 C ${side * 68} 96 ${side * 78} 118 ${side * 68} 130 C ${side * 54} 114 ${side * 50} 90 ${side * 22} 72 C ${side * 6} 62 0 42 0 10 Z`}
+                  fill={palette.secondaryCloth}
+                  stroke={strokeCol}
+                  strokeWidth={strokeW * 0.85}
+                  strokeLinejoin="round"
+                  opacity="0.95"
+                />
+                {/* Wide scalloped luna forewing */}
+                <path
+                  d={`M 0 0 C ${side * 44} -58 ${side * 124} -64 ${side * 138} -24 C ${side * 144} 4 ${side * 102} 38 ${side * 56} 40 C ${side * 24} 40 4 24 0 0 Z`}
+                  fill={palette.primaryCloth}
+                  stroke={strokeCol}
+                  strokeWidth={strokeW * 0.9}
+                  strokeLinejoin="round"
+                />
+                {/* Cream wing rim & golden eyespot */}
+                <path
+                  d={`M ${side * 12} -14 C ${side * 52} -44 ${side * 104} -42 ${side * 122} -20`}
+                  fill="none"
+                  stroke={palette.skin}
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                  opacity="0.72"
+                />
+                <circle cx={side * 78} cy="-4" r="13" fill={palette.accent} opacity="0.9" stroke={palette.hair} strokeWidth="2.2" />
+                <circle cx={side * 78} cy="-4" r="6" fill={palette.hairHighlight} />
+                <circle cx={side * 50} cy="56" r="8" fill={palette.accent} opacity="0.78" stroke={palette.hair} strokeWidth="1.6" />
+              </g>
+            );
+          })}
+        </g>
+      );
+    }
+
+    if (isBat) {
+      const wrapAmount = Math.max(0, -oozeWave);
+      return (
+        <g data-testid="bat-wings">
+          {/* Overhead moonlit perch rail & clinging silhouettes */}
+          <line x1="-118" y1="68" x2="118" y2="68" stroke="#3E334D" strokeWidth="8" strokeLinecap="round" />
+          <line x1="-112" y1="66" x2="112" y2="66" stroke="#7A6A8F" strokeWidth="2" strokeLinecap="round" opacity="0.55" />
+          {([-1, 1] as const).map((side) => (
+            <g key={`bat-foot-${side}`} transform={`translate(${side * 18}, 64)`}>
+              <path d={`M ${-side * 6} -6 L ${-side * 8} 6 M 0 -6 L 0 7 M ${side * 6} -6 L ${side * 8} 6`} stroke="#221B2B" strokeWidth="3.6" strokeLinecap="round" />
+            </g>
+          ))}
+          {([-1, 1] as const).map((side) => {
+            const bone = side < 0 ? bones.limbL : bones.limbR;
+            const rot = side * (-wrapAmount * 22) + bone.rot * 0.4;
+            return (
+              <g key={`bat-wing-${side}`} transform={`translate(${side * 24}, -26) rotate(${rot})`}>
+                <path
+                  d={`M 0 0 C ${side * 38} -52 ${side * 96} -56 ${side * 124} -14 Q ${side * 98} 10 ${side * 88} 36 Q ${side * 68} 20 ${side * 56} 46 Q ${side * 36} 30 ${side * 24} 52 Q ${side * 8} 34 0 28 Z`}
+                  fill={palette.hair}
+                  stroke={strokeCol}
+                  strokeWidth={strokeW * 0.85}
+                  strokeLinejoin="round"
+                />
+                <path
+                  d={`M ${side * 6} -2 Q ${side * 56} -28 ${side * 96} -8 M ${side * 12} 4 Q ${side * 46} 2 ${side * 64} 28`}
+                  fill="none"
+                  stroke={palette.accent}
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  opacity="0.4"
+                />
+                {/* Tiny thumb claw mounted on upper wing ridge */}
+                <circle cx={side * 46} cy="-38" r="3.6" fill={palette.hairHighlight} opacity="0.9" />
+              </g>
+            );
+          })}
+        </g>
+      );
+    }
+
+    if (isVampire) {
+      return (
+        <g data-testid="vampire-cape-arms">
+          {([-1, 1] as const).map((side) => {
+            const bone = side < 0 ? bones.limbL : bones.limbR;
+            return (
+              <g
+                key={side}
+                transform={`translate(${side * 42}, -36) rotate(${bone.rot * 0.35})`}
+              >
+                <path
+                  d={`M ${-side * 4} -4 C ${side * 24} 6 ${side * 34} 52 ${side * 28} 92 Q ${side * 8} 82 ${-side * 6} 90 Z`}
+                  fill={palette.primaryCloth}
+                  stroke={strokeCol}
+                  strokeWidth={strokeW * 0.85}
+                  strokeLinejoin="round"
+                />
+                <path
+                  d={`M ${side * 2} 8 C ${side * 16} 22 ${side * 20} 58 ${side * 16} 82`}
+                  fill="none"
+                  stroke={palette.secondaryCloth}
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  opacity="0.72"
+                />
+              </g>
+            );
+          })}
+        </g>
+      );
+    }
+
     if (species.limbPlan === 'wings') {
       const isIbis = species.silhouette === 'ibis';
       return (
@@ -453,6 +795,48 @@ export function SpeciesCreatureSvg({
       );
     }
 
+    if (isUnicorn) {
+      return (
+        <g data-testid="unicorn-legs">
+          {([-1, 1] as const).map((side) => {
+            const bone = side < 0 ? bones.limbL : bones.limbR;
+            return (
+              <g
+                key={side}
+                transform={`translate(${side * 48 * rig.torsoW}, ${-8 * rig.torsoH}) rotate(${bone.rot * 0.4}) scale(${rig.limbScale})`}
+              >
+                {/* Upper leg tucked seamlessly inside the torso shoulder */}
+                <path
+                  d={`M ${-side * 16} -10 C ${side * 16} -4 ${side * 32} 22 ${side * 28} 54 Q ${side * 16} 62 ${side * 2} 54 Q ${-side * 2} 24 ${-side * 16} -10 Z`}
+                  fill={palette.skin}
+                  stroke={strokeCol}
+                  strokeWidth={strokeW}
+                  strokeLinejoin="round"
+                />
+                {/* Soft lavender fetlock feathering */}
+                <path
+                  d={`M ${side * 5} 42 Q ${side * 15} 47 ${side * 25} 42`}
+                  fill="none"
+                  stroke={palette.hairHighlight}
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                  opacity="0.82"
+                />
+                {/* Rounded golden hoof */}
+                <path
+                  d={`M ${side * 4} 49 Q ${side * 15} 46 ${side * 26} 49 Q ${side * 27} 58 ${side * 15} 59 Q ${side * 3} 58 ${side * 4} 49 Z`}
+                  fill={palette.accent}
+                  stroke={strokeCol}
+                  strokeWidth={strokeW * 0.65}
+                  strokeLinejoin="round"
+                />
+              </g>
+            );
+          })}
+        </g>
+      );
+    }
+
     // Paws (with webbed variant for Platypus) or Arms
     const isPlatypus = species.silhouette === 'platypus';
     return (
@@ -481,12 +865,29 @@ export function SpeciesCreatureSvg({
                         ? `M ${-side * 8} -8 Q ${side * 22} 8 ${side * 18} 44 Q ${side * 6} 56 ${-side * 12} 42 Z`
                         : `M ${-side * 6} -12 Q ${side * 24} 6 ${side * 26} 68 Q ${side * 10} 76 ${-side * 10} 66 Z`
                     }
-                    fill={isPaws ? (species.silhouette === 'cat' ? palette.skin : palette.hair) : palette.primaryCloth}
+                    fill={
+                      isPaws
+                        ? species.silhouette === 'cat'
+                          ? palette.skin
+                          : palette.hair
+                        : palette.primaryCloth
+                    }
                     stroke={strokeCol}
                     strokeWidth={strokeW}
                   />
                   {isPaws && (
-                    <ellipse cx={side * 5} cy="40" rx="10" ry="7" fill={species.silhouette === 'cat' ? palette.accent : palette.skinShadow} opacity={species.silhouette === 'cat' ? 0.55 : 1} />
+                    <ellipse
+                      cx={side * 5}
+                      cy="40"
+                      rx="10"
+                      ry="7"
+                      fill={
+                        species.silhouette === 'cat'
+                          ? palette.accent
+                          : palette.skinShadow
+                      }
+                      opacity={species.silhouette === 'cat' ? 0.55 : 1}
+                    />
                   )}
                 </>
               )}
@@ -518,28 +919,65 @@ export function SpeciesCreatureSvg({
           />
         )}
         <g transform={`scale(1, ${openScale})`}>
-          <circle
-            r={socket.r}
-            fill={species.silhouette === 'blob' ? palette.hair : '#F6F8FB'}
-            stroke={strokeCol}
-            strokeWidth={isAbstract ? 0 : 1.5}
-          />
-          {species.silhouette === 'blob' ? (
+          {isRobot && (
             <>
-              <circle cx={pOffX * 0.6 - socket.r * 0.28} cy={pOffY * 0.6 - socket.r * 0.28} r={socket.r * 0.3} fill="#FFFFFF" opacity="0.92" />
-              <circle cx={pOffX * 0.6 + socket.r * 0.26} cy={pOffY * 0.6 + socket.r * 0.26} r={socket.r * 0.14} fill="#FFFFFF" opacity="0.65" />
-            </>
-          ) : (
-            <>
-              <circle cx={pOffX} cy={pOffY} r={irisR} fill={palette.eyes} />
-              <circle cx={pOffX} cy={pOffY} r={pupilR} fill="#12141B" />
-              <circle
-                cx={pOffX - irisR * 0.38}
-                cy={pOffY - irisR * 0.38}
-                r={Math.max(2, socket.r * 0.2)}
-                fill="#FFFFFF"
-                opacity="0.94"
+              <rect
+                x={-socket.r * 1.18}
+                y={-socket.r * 0.95}
+                width={socket.r * 2.36}
+                height={socket.r * 1.9}
+                rx="6"
+                fill={palette.accent}
+                opacity={0.28 + coreShimmer * 0.34}
               />
+              <rect
+                x={-socket.r * 0.95}
+                y={-socket.r * 0.68}
+                width={socket.r * 1.9}
+                height={socket.r * 1.36}
+                rx="4.5"
+                fill={palette.eyes}
+              />
+              <rect
+                x={-socket.r * 0.55 + pOffX * 0.35}
+                y={-socket.r * 0.35 + pOffY * 0.35}
+                width={socket.r * 1.1}
+                height={socket.r * 0.4}
+                rx="2"
+                fill="#FFFFFF"
+                opacity="0.88"
+              />
+            </>
+          )}
+          {!isRobot && (
+            <>
+              <circle
+                r={socket.r}
+                fill={species.silhouette === 'blob' ? palette.hair : '#F6F8FB'}
+                stroke={strokeCol}
+                strokeWidth={isAbstract ? 0 : 1.5}
+              />
+              {species.silhouette === 'blob' ? (
+                <>
+                  <circle cx={pOffX * 0.6 - socket.r * 0.28} cy={pOffY * 0.6 - socket.r * 0.28} r={socket.r * 0.3} fill="#FFFFFF" opacity="0.92" />
+                  <circle cx={pOffX * 0.6 + socket.r * 0.26} cy={pOffY * 0.6 + socket.r * 0.26} r={socket.r * 0.14} fill="#FFFFFF" opacity="0.65" />
+                </>
+              ) : (
+                <>
+                  {isVampire && (
+                    <circle cx={pOffX} cy={pOffY} r={irisR + 3.5} fill={palette.eyes} opacity="0.32" />
+                  )}
+                  <circle cx={pOffX} cy={pOffY} r={irisR} fill={palette.eyes} />
+                  <circle cx={pOffX} cy={pOffY} r={pupilR} fill="#12141B" />
+                  <circle
+                    cx={pOffX - irisR * 0.38}
+                    cy={pOffY - irisR * 0.38}
+                    r={Math.max(2, socket.r * 0.2)}
+                    fill="#FFFFFF"
+                    opacity="0.94"
+                  />
+                </>
+              )}
             </>
           )}
         </g>
@@ -559,7 +997,7 @@ export function SpeciesCreatureSvg({
   };
 
   const renderMouth = () => {
-    const strokeMouth = isFloating ? palette.accent : '#2A1A20';
+    const strokeMouth = isVampire ? '#362430' : isFloating ? palette.accent : '#2A1A20';
     const breathArc =
       mouthMorph.breathPuff > 0.12 ? (
         <g aria-hidden="true" opacity={Math.min(0.65, mouthMorph.breathPuff * 0.85)}>
@@ -834,21 +1272,57 @@ export function SpeciesCreatureSvg({
 
       {/* Grounded / hover shadow */}
       <ellipse
-        cx="200"
-        cy={isFloating ? 344 : Math.min(378, bones.root.y + 62 * rig.torsoH)}
-        rx={isFloating ? 54 - bones.torso.y * 0.65 : 78 * rig.torsoW}
-        ry={isFloating ? 11 : 15}
+        cx={isCentaur ? 210 : 200}
+        cy={isFloating ? 348 : isCentaur ? 378 : Math.min(378, bones.root.y + 62 * rig.torsoH)}
+        rx={isFloating ? 54 - bones.torso.y * 0.65 : isCentaur ? 104 : 78 * rig.torsoW}
+        ry={isFloating ? 11 : 14}
         fill="#05070B"
-        opacity={isFloating ? 0.34 : 0.42}
+        opacity={isFloating ? 0.32 : 0.42}
       />
 
       <g shapeRendering={isPixel ? 'crispEdges' : undefined}>
         <g transform={`translate(${bones.root.x}, ${bones.root.y})`}>
+          {/* Vampire layered translucent shadow trail afterimages */}
+          {isVampire && (
+            <g aria-hidden="true" data-testid="vampire-shadow-trail" className="pointer-events-none">
+              <g transform={`translate(${bones.torso.x * 0.5 - 24 - coreShimmer * 14}, ${bones.torso.y + 4})`} opacity={0.18 + coreShimmer * 0.14}>
+                <path d={torsoPath} fill="#1A0E24" />
+              </g>
+              <g transform={`translate(${bones.torso.x * 0.25 - 46 - coreShimmer * 22}, ${bones.torso.y + 10})`} opacity={0.1 + coreShimmer * 0.1}>
+                <path d={torsoPath} fill="#2A0F22" />
+              </g>
+              <g transform={`translate(${bones.torso.x * 0.75 + 16 + coreShimmer * 8}, ${bones.torso.y + 2})`} opacity={0.12 + coreShimmer * 0.08}>
+                <path d={torsoPath} fill="#1A0E24" />
+              </g>
+            </g>
+          )}
+
+          {/* Bat sonar-ping concentric echolocation rings */}
+          {isBat && (reactionGlow > 0.04 || coreShimmer > 0.1) && (
+            <g aria-hidden="true" data-testid="bat-sonar-rings" className="pointer-events-none">
+              {[0, 1, 2].map((i) => {
+                const wave = ((mouthTimeMs * 0.0014 + i * 0.33) % 1);
+                return (
+                  <circle
+                    key={i}
+                    cx="0"
+                    cy={-68}
+                    r={44 + wave * 112}
+                    fill="none"
+                    stroke={palette.accent}
+                    strokeWidth="2.4"
+                    opacity={(1 - wave) * (0.28 + Math.max(reactionGlow, coreShimmer) * 0.52)}
+                  />
+                );
+              })}
+            </g>
+          )}
+
           <g
             transform={`translate(${bones.torso.x}, ${bones.torso.y}) rotate(${bones.torso.rot}) scale(${bones.torso.scaleX}, ${bones.torso.scaleY})`}
           >
             {/* Optional floating orbit ring + Aether Orb pulse resonance */}
-            {isFloating && (
+            {showOrbitRing && (
               <g transform={`rotate(${bones.appendage.rot})`} opacity={0.45 + coreShimmer * 0.35}>
                 <ellipse
                   rx={106 * rig.torsoW * (1 + orbPulse * 0.45)}
@@ -881,13 +1355,127 @@ export function SpeciesCreatureSvg({
               <g opacity={layers.body.opacity}>
                 {renderTail()}
                 {renderLimbs()}
+                {isVampire && (
+                  <>
+                    {/* Dramatic high-collared crimson-lined cape framing neck and pale face */}
+                    <path
+                      d="M -78 -36 L -74 -128 L -22 -74 L 22 -74 L 74 -128 L 78 -36 L 48 -18 L -48 -18 Z"
+                      fill={palette.primaryCloth}
+                      stroke={strokeCol}
+                      strokeWidth={strokeW * 0.9}
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M -66 -40 L -62 -112 L -18 -70 L 18 -70 L 62 -112 L 66 -40 Z"
+                      fill={palette.secondaryCloth}
+                    />
+                  </>
+                )}
                 <path
                   d={torsoPath}
-                  fill={style === 'realistic' ? 'url(#rf-sp-skin)' : palette.primaryCloth}
+                  fill={
+                    isCentaur
+                      ? palette.skinShadow
+                      : isJellyfish
+                        ? palette.primaryCloth
+                        : style === 'realistic'
+                          ? 'url(#rf-sp-skin)'
+                          : palette.primaryCloth
+                  }
+                  fillOpacity={isJellyfish ? 0.34 : 1}
                   stroke={strokeCol}
-                  strokeWidth={strokeW}
+                  strokeWidth={isJellyfish ? strokeW * 0.65 : strokeW}
                   strokeLinejoin="round"
                 />
+                {isMoth && (
+                  <g>
+                    {/* Fluffy cream moth thorax ruff */}
+                    <ellipse cx="0" cy="-38" rx="44" ry="18" fill={palette.skin} stroke={strokeCol} strokeWidth={strokeW * 0.75} />
+                    <ellipse cx="-24" cy="-36" rx="14" ry="12" fill={palette.hairHighlight} opacity="0.82" />
+                    <ellipse cx="24" cy="-36" rx="14" ry="12" fill={palette.hairHighlight} opacity="0.82" />
+                    <ellipse cx="0" cy="-32" rx="18" ry="11" fill={palette.hairHighlight} opacity="0.85" />
+                  </g>
+                )}
+                {isCentaur && (
+                  <g data-testid="centaur-rider-torso">
+                    {/* Upright woodland ranger human torso seamlessly joining chestnut horse barrel at x = -24 */}
+                    <rect x="-48" y="-82" width="48" height="68" rx="14" fill={palette.primaryCloth} stroke={strokeCol} strokeWidth={strokeW * 0.9} />
+                    <line x1="-42" y1="-78" x2="-6" y2="-18" stroke={palette.hair} strokeWidth="6" strokeLinecap="round" opacity="0.82" />
+                    <rect x="-52" y="-22" width="56" height="10" rx="5" fill={palette.hair} stroke={strokeCol} strokeWidth={strokeW * 0.6} />
+                    <circle cx="-24" cy="-17" r="4.5" fill={palette.accent} />
+                    {/* Human ranger arms with tunic sleeves */}
+                    <path d="M -48 -70 C -66 -54 -68 -26 -58 -10" fill="none" stroke={palette.skin} strokeWidth="10" strokeLinecap="round" />
+                    <path d="M -48 -70 C -58 -62 -62 -52 -62 -44" fill="none" stroke={palette.primaryCloth} strokeWidth="13" strokeLinecap="round" />
+                    <path d="M 0 -70 C 18 -54 22 -30 14 -14" fill="none" stroke={palette.skin} strokeWidth="10" strokeLinecap="round" />
+                    <path d="M 0 -70 C 10 -62 14 -52 15 -44" fill="none" stroke={palette.primaryCloth} strokeWidth="13" strokeLinecap="round" />
+                    {/* Human neck */}
+                    <rect x="-32" y="-96" width="16" height="20" rx="6" fill={palette.skin} />
+                  </g>
+                )}
+                {isRobot && (
+                  <g data-testid="robot-chassis-details">
+                    {/* Neck piston */}
+                    <rect x="-12" y="-66" width="24" height="18" rx="3" fill={palette.hair} stroke={strokeCol} strokeWidth="1.6" />
+                    {/* Corner bolts */}
+                    {[[-46, -42], [46, -42], [-46, 38], [46, 38]].map(([bx, by], i) => (
+                      <circle key={i} cx={bx} cy={by} r="3.6" fill={palette.skinShadow} stroke={palette.hair} strokeWidth="1.2" />
+                    ))}
+                    {/* Chest diagnostic power-core bars */}
+                    <rect x="-34" y="-22" width="68" height="38" rx="6" fill={palette.hair} stroke={palette.skinShadow} strokeWidth="2" />
+                    {[-22, -6, 10, 26].map((mx, i) => (
+                      <rect
+                        key={i}
+                        x={mx - 4}
+                        y={-12 + (i % 2 === 0 ? 0 : 6)}
+                        width="8"
+                        height={20 - (i % 2 === 0 ? 0 : 6)}
+                        rx="2"
+                        fill={palette.accent}
+                        opacity={0.55 + coreShimmer * 0.4}
+                      />
+                    ))}
+                    {/* Twin hydraulic shoulder steam valves + puffs */}
+                    {([-1, 1] as const).map((side) => (
+                      <g key={side} transform={`translate(${side * 58}, -52)`}>
+                        <rect x="-7" y="-12" width="14" height="16" rx="3" fill={palette.hair} stroke={palette.skinShadow} strokeWidth="1.6" />
+                        {(sporeRelease > 0.04 || throatPulse > 0.35) && (
+                          <g aria-hidden="true" data-testid="robot-steam-puff" opacity={Math.max(sporeRelease, throatPulse * 0.65) * 0.85}>
+                            <circle cx={side * (8 + sporeRelease * 12)} cy={-22 - sporeRelease * 24} r={7 + sporeRelease * 8} fill="#E6F4FF" />
+                            <circle cx={side * (2 + sporeRelease * 8)} cy={-36 - sporeRelease * 32} r={5 + sporeRelease * 6} fill="#FFFFFF" opacity="0.72" />
+                          </g>
+                        )}
+                      </g>
+                    ))}
+                  </g>
+                )}
+                {isVampire && (
+                  <g>
+                    {/* Crisp ivory shirt V and glowing ruby cravat brooch */}
+                    <path d="M -22 -42 L 0 18 L 22 -42 Z" fill={palette.skin} />
+                    <polygon points="0,-24 11,-6 0,12 -11,-6" fill={palette.accent} stroke={palette.hair} strokeWidth="2" />
+                    <circle cx="-3" cy="-10" r="2.5" fill="#FFFFFF" opacity="0.68" />
+                  </g>
+                )}
+                {isUnicorn && (
+                  <g>
+                    {/* Flowing pastel unicorn mane behind neck */}
+                    <path
+                      d="M -38 -62 C -74 -52 -82 -14 -68 24 C -54 12 -46 0 -36 -18 Z"
+                      fill={palette.hair}
+                      stroke={strokeCol}
+                      strokeWidth={strokeW * 0.7}
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M -42 -48 C -64 -38 -68 -10 -58 14"
+                      fill="none"
+                      stroke="#F5B8E1"
+                      strokeWidth="6"
+                      strokeLinecap="round"
+                      opacity="0.86"
+                    />
+                  </g>
+                )}
                 <g clipPath="url(#rf-sp-torso-clip)">
                   {species.bellyPatch && (
                     <ellipse
@@ -895,22 +1483,25 @@ export function SpeciesCreatureSvg({
                       cy={18 * rig.torsoH}
                       rx={38 * rig.torsoW}
                       ry={42 * rig.torsoH}
-                      fill={palette.accent}
-                      opacity="0.72"
+                      fill={isUnicorn ? '#F6EEFF' : palette.accent}
+                      opacity={isUnicorn ? '0.88' : '0.72'}
                     />
                   )}
-                  {species.spots && (
+                  {species.spots && !isJellyfish && (
                     <g fill={palette.skinShadow} opacity="0.45">
                       <circle cx={-34 * rig.torsoW} cy={-8 * rig.torsoH} r="9" />
                       <circle cx={38 * rig.torsoW} cy={14 * rig.torsoH} r="7" />
                       <circle cx={-26 * rig.torsoW} cy={32 * rig.torsoH} r="6" />
                     </g>
                   )}
-                  {species.stripes && (
+                  {species.stripes && !isRobot && (
                     <g stroke={palette.hair} strokeWidth="6" strokeLinecap="round" opacity="0.38">
                       <line x1={-28 * rig.torsoW} y1={-8 * rig.torsoH} x2={28 * rig.torsoW} y2={-8 * rig.torsoH} />
                       <line x1={-22 * rig.torsoW} y1={14 * rig.torsoH} x2={22 * rig.torsoW} y2={14 * rig.torsoH} />
                     </g>
+                  )}
+                  {isCentaur && (
+                    <ellipse cx="14" cy="24" rx="54" ry="18" fill={palette.hairHighlight} opacity="0.32" />
                   )}
                   {species.silhouette === 'blob' && (
                     <path
@@ -923,8 +1514,8 @@ export function SpeciesCreatureSvg({
                     />
                   )}
                 </g>
-                {/* Moss Slime autonomous bubble pops & drifting spores */}
-                {species.silhouette === 'blob' && (
+                {/* Moss Slime / Jellyfish bubbles & Unicorn/Moth sparkles */}
+                {(species.silhouette === 'blob' || isJellyfish) && (
                   <g aria-hidden="true" className="pointer-events-none">
                     {bubblePop > 0.04 && (
                       <g opacity={Math.sin(Math.min(1, bubblePop) * Math.PI) * 0.92}>
@@ -948,7 +1539,7 @@ export function SpeciesCreatureSvg({
                         />
                       </g>
                     )}
-                    {sporeRelease > 0.04 && (
+                    {sporeRelease > 0.04 && species.silhouette === 'blob' && (
                       <g opacity={Math.sin(Math.min(1, sporeRelease) * Math.PI) * 0.9}>
                         <circle cx={-42 * rig.torsoW - sporeRelease * 14} cy={-38 * rig.torsoH - sporeRelease * 36} r="3" fill={palette.hairHighlight} />
                         <circle cx={-12 * rig.torsoW + sporeRelease * 10} cy={-54 * rig.torsoH - sporeRelease * 42} r="2.4" fill={palette.accent} />
@@ -992,93 +1583,192 @@ export function SpeciesCreatureSvg({
             {/* Held / Orbit hand prop */}
             <PropsSvgLayer slot="hand" profile={profile} species={species} frame={frame} />
 
-            {/* Head Bone Group */}
+            {/* Head Bone Group (centaur shifts upright human head to x=-24 to match rider & prop anchors) */}
             <g
               transform={`translate(${bones.head.x}, ${bones.head.y}) rotate(${bones.head.rot}) scale(${bones.head.scaleX}, ${bones.head.scaleY})`}
             >
-              {/* Ears / Antennae / Fins / Horns behind head */}
-              {layers.body.visible && (
-                <g opacity={layers.body.opacity}>
-                  {renderEar(-1)}
-                  {renderEar(1)}
-                </g>
-              )}
-
-              {/* LAYER 2: Head / Face */}
-              {layers.face.visible && (
-                <g opacity={layers.face.opacity}>
-                  <path
-                    d={headPath}
-                    fill={style === 'realistic' ? 'url(#rf-sp-skin)' : palette.skin}
-                    stroke={strokeCol}
-                    strokeWidth={strokeW}
-                    strokeLinejoin="round"
-                  />
-
-                  <g clipPath="url(#rf-sp-head-clip)">
-                    {/* Geometric facet shadow */}
-                    {(species.silhouette === 'triangle' ||
-                      species.silhouette === 'diamond' ||
-                      species.silhouette === 'crystal' ||
-                      isAbstract) && (
-                      <rect
-                        x="0"
-                        y={-120 * rig.headH}
-                        width={140 * rig.headW}
-                        height={240 * rig.headH}
-                        fill={palette.skinShadow}
-                        opacity="0.28"
-                      />
-                    )}
-
-                    {/* Signature Raccoon / Critter Bandit Mask */}
-                    {species.faceMask && (
-                      <path
-                        d={`M ${-56 * rig.headW} ${rig.eyeY + 2} Q ${-28 * rig.headW} ${rig.eyeY - 22} 0 ${rig.eyeY - 8} Q ${28 * rig.headW} ${rig.eyeY - 22} ${56 * rig.headW} ${rig.eyeY + 2} Q ${40 * rig.headW} ${rig.eyeY + 22} 0 ${rig.eyeY + 8} Q ${-40 * rig.headW} ${rig.eyeY + 22} ${-56 * rig.headW} ${rig.eyeY + 2} Z`}
-                        fill={palette.hair}
-                        opacity="0.88"
-                      />
-                    )}
-
-                    {/* Head spots */}
-                    {species.spots && (
-                      <g fill={palette.skinShadow} opacity="0.45">
-                        <circle cx={-34 * rig.headW} cy={-26 * rig.headH} r="7.5" />
-                        <circle cx={28 * rig.headW} cy={-32 * rig.headH} r="5.5" />
-                      </g>
-                    )}
-
-                    {/* Iconic coral parrot cheek patches */}
-                    {species.silhouette === 'bird' && (
-                      <g fill={palette.accent} opacity="0.86">
-                        <circle cx={-34 * rig.headW} cy={rig.eyeY + 22} r="10.5" />
-                        <circle cx={34 * rig.headW} cy={rig.eyeY + 22} r="10.5" />
-                      </g>
-                    )}
-
-                    {/* Cheek blush */}
-                    {pose.cheekTint > 0.14 && (
-                      <g opacity={pose.cheekTint * 0.48}>
-                        <ellipse cx={-34 * rig.headW} cy={rig.mouthY - 4} rx="11" ry="6" fill={pose.browLRot > 10 ? '#D94D4D' : '#EE7E85'} />
-                        <ellipse cx={34 * rig.headW} cy={rig.mouthY - 4} rx="11" ry="6" fill={pose.browLRot > 10 ? '#D94D4D' : '#EE7E85'} />
-                      </g>
-                    )}
-
-                    {/* Specular sheen for smooth creatures */}
-                    {!isAbstract && (
-                      <ellipse
-                        cx={-18 * rig.headW}
-                        cy={-28 * rig.headH}
-                        rx={14 * rig.headW}
-                        ry={6.5 * rig.headH}
-                        fill="#FFFFFF"
-                        opacity={species.silhouette === 'blob' ? '0.42' : '0.18'}
-                        transform={`rotate(-18 ${-18 * rig.headW} ${-28 * rig.headH})`}
-                      />
-                    )}
+              <g transform={centaurHeadShiftX ? `translate(${centaurHeadShiftX}, 0)` : undefined}>
+                {/* Ears / Antennae / Fins / Horns behind head */}
+                {layers.body.visible && (
+                  <g opacity={layers.body.opacity}>
+                    {renderEar(-1)}
+                    {renderEar(1)}
                   </g>
-                </g>
-              )}
+                )}
+
+                {/* Unicorn signature spiraled golden horn + animated spiraling glow */}
+                {isUnicorn && (
+                  <g data-testid="unicorn-spiral-horn">
+                    <path
+                      d="M -11 -44 L 0 -116 L 11 -44 Z"
+                      fill={palette.accent}
+                      stroke={strokeCol}
+                      strokeWidth={strokeW * 0.7}
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M -9 -56 L 8 -62 M -7 -72 L 6 -78 M -5 -88 L 4 -94 M -2 -102 L 2 -105"
+                      stroke="#FFF6D6"
+                      strokeWidth="2.8"
+                      strokeLinecap="round"
+                    />
+                    {/* Animated spiraling glow aura around the horn */}
+                    <path
+                      d={`M -16 -52 C 20 -60 -18 -76 16 -84 C -14 -92 12 -104 0 -118`}
+                      fill="none"
+                      stroke="#FFE99A"
+                      strokeWidth={3.6 + coreShimmer * 2}
+                      strokeLinecap="round"
+                      strokeDasharray="16 10"
+                      strokeDashoffset={-Math.round((mouthTimeMs * 0.04) % 26)}
+                      opacity={0.55 + coreShimmer * 0.42}
+                    />
+                    <circle cx="0" cy="-116" r={10 + coreShimmer * 7} fill="#FFF2B8" opacity={0.28 + coreShimmer * 0.42} />
+                    <circle cx="0" cy="-116" r="3.6" fill="#FFFFFF" opacity="0.96" />
+                    <circle cx={-16 - coreShimmer * 5} cy="-90" r="2.8" fill="#F5B8E1" opacity={0.5 + coreShimmer * 0.45} />
+                    <circle cx={15 + coreShimmer * 5} cy="-76" r="2.4" fill="#A5E5FF" opacity={0.5 + coreShimmer * 0.45} />
+                  </g>
+                )}
+
+                {/* LAYER 2: Head / Face */}
+                {layers.face.visible && (
+                  <g opacity={layers.face.opacity}>
+                    {isJellyfish && (
+                      <>
+                        {/* Translucent bioluminescent inner mantle dome */}
+                        <path
+                          d={`M ${-48 * rig.headW} 14 C ${-48 * rig.headW} -48 ${48 * rig.headW} -48 ${48 * rig.headW} 14 Q 0 28 ${-48 * rig.headW} 14 Z`}
+                          fill={palette.accent}
+                          opacity={0.34 + coreShimmer * 0.32}
+                        />
+                      </>
+                    )}
+                    <path
+                      d={headPath}
+                      fill={
+                        isJellyfish
+                          ? palette.skin
+                          : style === 'realistic'
+                            ? 'url(#rf-sp-skin)'
+                            : palette.skin
+                      }
+                      fillOpacity={isJellyfish ? 0.62 : 1}
+                      stroke={strokeCol}
+                      strokeWidth={strokeW}
+                      strokeLinejoin="round"
+                    />
+
+                    {/* Robot CRT dark glass visor bezel */}
+                    {isRobot && (
+                      <rect
+                        x={-46 * rig.headW}
+                        y={-28 * rig.headH}
+                        width={92 * rig.headW}
+                        height={46 * rig.headH}
+                        rx="9"
+                        fill={palette.hair}
+                        stroke={palette.skinShadow}
+                        strokeWidth="2.4"
+                      />
+                    )}
+
+                    <g clipPath="url(#rf-sp-head-clip)">
+                      {/* Geometric facet shadow */}
+                      {(species.silhouette === 'triangle' ||
+                        species.silhouette === 'diamond' ||
+                        species.silhouette === 'crystal' ||
+                        isAbstract) && (
+                        <rect
+                          x="0"
+                          y={-120 * rig.headH}
+                          width={140 * rig.headW}
+                          height={240 * rig.headH}
+                          fill={palette.skinShadow}
+                          opacity="0.28"
+                        />
+                      )}
+
+                      {/* Signature Raccoon / Critter Bandit Mask */}
+                      {species.faceMask && (
+                        <path
+                          d={`M ${-56 * rig.headW} ${rig.eyeY + 2} Q ${-28 * rig.headW} ${rig.eyeY - 22} 0 ${rig.eyeY - 8} Q ${28 * rig.headW} ${rig.eyeY - 22} ${56 * rig.headW} ${rig.eyeY + 2} Q ${40 * rig.headW} ${rig.eyeY + 22} 0 ${rig.eyeY + 8} Q ${-40 * rig.headW} ${rig.eyeY + 22} ${-56 * rig.headW} ${rig.eyeY + 2} Z`}
+                          fill={palette.hair}
+                          opacity="0.88"
+                        />
+                      )}
+
+                      {/* Jellyfish translucent bell spots */}
+                      {isJellyfish && (
+                        <g fill="#FFFFFF" opacity="0.48">
+                          <circle cx={-34 * rig.headW} cy={-26 * rig.headH} r="6" />
+                          <circle cx={38 * rig.headW} cy={-22 * rig.headH} r="4.5" />
+                          <circle cx={12 * rig.headW} cy={-44 * rig.headH} r="3.5" />
+                        </g>
+                      )}
+
+                      {/* Head spots */}
+                      {species.spots && !isJellyfish && !isMoth && (
+                        <g fill={palette.skinShadow} opacity="0.45">
+                          <circle cx={-34 * rig.headW} cy={-26 * rig.headH} r="7.5" />
+                          <circle cx={28 * rig.headW} cy={-32 * rig.headH} r="5.5" />
+                        </g>
+                      )}
+
+                      {/* Iconic coral parrot cheek patches */}
+                      {species.silhouette === 'bird' && (
+                        <g fill={palette.accent} opacity="0.86">
+                          <circle cx={-34 * rig.headW} cy={rig.eyeY + 22} r="10.5" />
+                          <circle cx={34 * rig.headW} cy={rig.eyeY + 22} r="10.5" />
+                        </g>
+                      )}
+
+                      {/* Swept hair for Centaur ranger */}
+                      {isCentaur && (
+                        <path
+                          d="M -46 -20 C -44 -58 44 -58 46 -20 Q 28 -36 0 -28 Q -28 -38 -46 -20 Z"
+                          fill={palette.hair}
+                        />
+                      )}
+
+                      {/* Slicked widow's-peak hair for Vampire */}
+                      {isVampire && (
+                        <path
+                          d="M -52 -16 C -50 -62 50 -62 52 -16 Q 28 -44 10 -34 L 0 -18 L -10 -34 Q -28 -44 -52 -16 Z"
+                          fill={palette.hair}
+                        />
+                      )}
+
+                      {/* Pastel forelock mane for Unicorn */}
+                      {isUnicorn && (
+                        <path
+                          d="M -46 -18 C -36 -54 18 -56 44 -20 Q 14 -32 -8 -18 Q -24 -30 -46 -18 Z"
+                          fill={palette.hair}
+                        />
+                      )}
+
+                      {/* Cheek blush */}
+                      {pose.cheekTint > 0.14 && !isRobot && (
+                        <g opacity={pose.cheekTint * 0.48}>
+                          <ellipse cx={-34 * rig.headW} cy={rig.mouthY - 4} rx="11" ry="6" fill={pose.browLRot > 10 ? '#D94D4D' : '#EE7E85'} />
+                          <ellipse cx={34 * rig.headW} cy={rig.mouthY - 4} rx="11" ry="6" fill={pose.browLRot > 10 ? '#D94D4D' : '#EE7E85'} />
+                        </g>
+                      )}
+
+                      {/* Specular sheen for smooth creatures */}
+                      {!isAbstract && !isRobot && (
+                        <ellipse
+                          cx={-18 * rig.headW}
+                          cy={-28 * rig.headH}
+                          rx={isJellyfish ? 24 * rig.headW : 14 * rig.headW}
+                          ry={isJellyfish ? 9 * rig.headH : 6.5 * rig.headH}
+                          fill="#FFFFFF"
+                          opacity={isJellyfish ? '0.58' : species.silhouette === 'blob' ? '0.42' : '0.18'}
+                          transform={`rotate(-18 ${-18 * rig.headW} ${-28 * rig.headH})`}
+                        />
+                      )}
+                    </g>
+                  </g>
+                )}
 
               {/* Snout / Muzzle / Beak */}
               {layers.face.visible && species.snoutType !== 'none' && species.snoutType !== 'human' && (
@@ -1095,18 +1785,20 @@ export function SpeciesCreatureSvg({
                   )}
                   {species.snoutType === 'catMuzzle' && (
                     <g>
-                      {/* Soft cheeks & whiskers */}
+                      {/* Soft cheeks & whiskers (omit whiskers on bat for crisp nocturnal snout) */}
                       <ellipse cx="-10" cy="4" rx="13" ry="10" fill={palette.hairHighlight} opacity="0.88" />
                       <ellipse cx="10" cy="4" rx="13" ry="10" fill={palette.hairHighlight} opacity="0.88" />
-                      <g stroke={palette.hair} strokeWidth="1.9" strokeLinecap="round" opacity="0.62">
-                        <line x1="-22" y1="2" x2="-52" y2="-4" />
-                        <line x1="-24" y1="7" x2="-54" y2="8" />
-                        <line x1="-21" y1="12" x2="-48" y2="18" />
-                        <line x1="22" y1="2" x2="52" y2="-4" />
-                        <line x1="24" y1="7" x2="54" y2="8" />
-                        <line x1="21" y1="12" x2="48" y2="18" />
-                      </g>
-                      {/* Pink triangular nose */}
+                      {!isBat && (
+                        <g stroke={palette.hair} strokeWidth="1.9" strokeLinecap="round" opacity="0.62">
+                          <line x1="-22" y1="2" x2="-52" y2="-4" />
+                          <line x1="-24" y1="7" x2="-54" y2="8" />
+                          <line x1="-21" y1="12" x2="-48" y2="18" />
+                          <line x1="22" y1="2" x2="52" y2="-4" />
+                          <line x1="24" y1="7" x2="54" y2="8" />
+                          <line x1="21" y1="12" x2="48" y2="18" />
+                        </g>
+                      )}
+                      {/* Cute triangular nose */}
                       <path
                         d="M -7 -5 Q 0 -9 7 -5 Q 4 2 0 4 Q -4 2 -7 -5 Z"
                         fill={palette.accent}
@@ -1218,6 +1910,22 @@ export function SpeciesCreatureSvg({
                   transform={`translate(${bones.mouth.x}, ${bones.mouth.y})`}
                 >
                   {renderMouth()}
+                  {(isVampire || isBat) && (
+                    <g aria-hidden="true" data-testid="species-fangs">
+                      <polygon
+                        points={`${-mouthHalfW * 0.56},1 ${-mouthHalfW * 0.34},1 ${-mouthHalfW * 0.45},${isVampire ? 11 : 7}`}
+                        fill="#FFFFFF"
+                        stroke={strokeCol}
+                        strokeWidth="1"
+                      />
+                      <polygon
+                        points={`${mouthHalfW * 0.34},1 ${mouthHalfW * 0.56},1 ${mouthHalfW * 0.45},${isVampire ? 11 : 7}`}
+                        fill="#FFFFFF"
+                        stroke={strokeCol}
+                        strokeWidth="1"
+                      />
+                    </g>
+                  )}
                   {species.mouthStyle === 'wideAmphibian' && tongueFlick > 0.04 && (
                     <g aria-hidden="true" data-testid="frog-tongue-flick">
                       <path
@@ -1259,8 +1967,9 @@ export function SpeciesCreatureSvg({
                   <rect x={49 * rig.headW} y={rig.eyeY - 12} width="15" height="32" rx="7" fill={palette.accent} stroke="#1B1F27" strokeWidth="2" />
                 </g>
               )}
+              </g>
 
-              {/* Species-aware Face & Head props */}
+              {/* Species-aware Face & Head props (already carry centaur offset in propsEngine) */}
               <PropsSvgLayer slot="face" profile={profile} species={species} frame={frame} />
               <PropsSvgLayer slot="head" profile={profile} species={species} frame={frame} />
             </g>
