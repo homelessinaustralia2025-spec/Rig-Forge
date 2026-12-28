@@ -1076,6 +1076,11 @@ export function generateBehaviorProfile(
   if (presetId === 'lyra-unicorn') return buildUnicornProfile(seed, 'lyra-unicorn');
   if (presetId === 'vlad-vampire') return buildVampireProfile(seed, 'vlad-vampire');
   if (presetId === 'unit-r0b') return buildRobotProfile(seed, 'unit-r0b');
+  if (presetId === 'ember-dragon') return buildDragonProfile(seed, 'ember-dragon');
+  if (presetId === 'kumi-kitsune') return buildKitsuneProfile(seed, 'kumi-kitsune');
+  if (presetId === 'solaris-phoenix') return buildPhoenixProfile(seed, 'solaris-phoenix');
+  if (presetId === 'barnabas-owl') return buildOwlProfile(seed, 'barnabas-owl');
+  if (presetId === 'inky-octopus') return buildOctopusProfile(seed, 'inky-octopus');
 
   switch (species.id) {
     case 'humanoid':
@@ -1106,6 +1111,16 @@ export function generateBehaviorProfile(
       return buildVampireProfile(seed);
     case 'robot':
       return buildRobotProfile(seed);
+    case 'dragon':
+      return buildDragonProfile(seed);
+    case 'kitsune':
+      return buildKitsuneProfile(seed);
+    case 'phoenix':
+      return buildPhoenixProfile(seed);
+    case 'owl':
+      return buildOwlProfile(seed);
+    case 'octopus':
+      return buildOctopusProfile(seed);
     case 'triangleAlien':
       return buildPrismAlienProfile(seed);
     case 'abstractOrb':
@@ -2040,6 +2055,421 @@ function buildRobotProfile(seed: number, presetId?: string): BehaviorProfile {
         curve: 'snap',
         isTick: true,
         offsets: { headRot: -6, headY: 2.5, blinkAdd: 0.72 },
+      },
+    ],
+  };
+}
+
+function buildDragonProfile(seed: number, presetId?: string): BehaviorProfile {
+  return {
+    id: presetId ? `beh-${presetId}` : 'beh-dragon',
+    name: 'Ember Guardian Idle',
+    speciesId: 'dragon',
+    presetId,
+    summary: 'Heavy winged breaths, warm golden ember puffs, slow proud head turns, and sweeping spade-tail balance.',
+    seed,
+    tickWindowMs: [3400, 7600],
+    sequence: [
+      {
+        id: 'drg-ember-puff',
+        label: 'Ember Breath Puff',
+        channel: 'breath',
+        description: 'Deep chest inhale followed by rising warm ember sparks from nostrils.',
+        durationMs: 1850,
+        minIntervalMs: 1800,
+        maxIntervalMs: 3800,
+        repeatRange: [1, 2],
+        intensity: 0.92,
+        curve: 'pulse',
+        offsets: { sporeRelease: 0.96, throatSwell: 0.85, torsoY: -3.5, torsoScaleY: 0.03, coreShimmer: 0.45 },
+      },
+      {
+        id: 'drg-wing-stretch',
+        label: 'Mantle Wing Stretch',
+        channel: 'limbs',
+        description: 'Lifts bat-membrane wings slightly and rolls broad shoulders.',
+        durationMs: 2100,
+        minIntervalMs: 2200,
+        maxIntervalMs: 4200,
+        repeatRange: [1, 2],
+        intensity: 0.86,
+        curve: 'sine',
+        offsets: { limbLRot: -12, limbRRot: 12, torsoY: -2.5, headRot: 3 },
+      },
+      {
+        id: 'drg-tail-lash',
+        label: 'Spade Tail Sweep',
+        channel: 'tail',
+        description: 'Slow regal lash of the spade-tipped tail behind the flanks.',
+        durationMs: 2200,
+        minIntervalMs: 1900,
+        maxIntervalMs: 3900,
+        repeatRange: [1, 2],
+        intensity: 0.82,
+        curve: 'sine',
+        offsets: { tailRot: 16, torsoRot: 2.2 },
+      },
+    ],
+    ticks: [
+      {
+        id: 'drg-tick-snort',
+        label: 'Ember Snort',
+        channel: 'tick',
+        description: 'Quick defiant snort sending up twin spark curls.',
+        durationMs: 650,
+        minIntervalMs: 3800,
+        maxIntervalMs: 7800,
+        repeatRange: [1, 1],
+        intensity: 0.94,
+        curve: 'snap',
+        isTick: true,
+        offsets: { sporeRelease: 1.0, headY: -4, headRot: -5, throatSwell: 0.9 },
+      },
+      {
+        id: 'drg-tick-glare',
+        label: 'Treasure Check',
+        channel: 'tick',
+        description: 'Regal side-glance surveying the hoard.',
+        durationMs: 780,
+        minIntervalMs: 4600,
+        maxIntervalMs: 9200,
+        repeatRange: [1, 1],
+        intensity: 0.82,
+        curve: 'pulse',
+        isTick: true,
+        offsets: { headRot: 8, headX: 4, blinkAdd: 0.25 },
+      },
+    ],
+  };
+}
+
+function buildKitsuneProfile(seed: number, presetId?: string): BehaviorProfile {
+  return {
+    id: presetId ? `beh-${presetId}` : 'beh-kitsune',
+    name: 'Shrine Spirit Idle',
+    speciesId: 'kitsune',
+    presetId,
+    summary: 'Silky three-tail fan waves, drifting foxfire wisps, perked ear radar, and coy tilted gaze.',
+    seed,
+    tickWindowMs: [2800, 6800],
+    sequence: [
+      {
+        id: 'kts-tail-fan',
+        label: 'Three-Tail Fan Sway',
+        channel: 'tail',
+        description: 'Sweeps all three flame-tipped spirit tails in a silky harmonic wave.',
+        durationMs: 2400,
+        minIntervalMs: 1400,
+        maxIntervalMs: 3100,
+        repeatRange: [1, 3],
+        intensity: 0.9,
+        curve: 'sine',
+        offsets: { tailRot: 20, tailPuff: 0.28, torsoRot: 2.5 },
+      },
+      {
+        id: 'kts-foxfire',
+        label: 'Foxfire Wisp Drift',
+        channel: 'surface',
+        description: 'Kindles glowing kitsune-bi wisps floating around the ruff.',
+        durationMs: 1950,
+        minIntervalMs: 1600,
+        maxIntervalMs: 3600,
+        repeatRange: [1, 2],
+        intensity: 0.88,
+        curve: 'pulse',
+        offsets: { coreShimmer: 0.92, sporeRelease: 0.78, orbPulse: 0.14 },
+      },
+      {
+        id: 'kts-head-tilt',
+        label: 'Sly Shrine Tilt',
+        channel: 'head',
+        description: 'Tilts muzzle playfully while swiveling tall tipped ears.',
+        durationMs: 1600,
+        minIntervalMs: 1500,
+        maxIntervalMs: 3400,
+        repeatRange: [1, 2],
+        intensity: 0.84,
+        curve: 'sine',
+        offsets: { headRot: -11, earLRot: -10, earRRot: 8, coreShimmer: 0.35 },
+      },
+    ],
+    ticks: [
+      {
+        id: 'kts-tick-ear',
+        label: 'Fox Ear Flick',
+        channel: 'tick',
+        description: 'Crisp alert twitch of the tall vermilion-tipped ears.',
+        durationMs: 420,
+        minIntervalMs: 3000,
+        maxIntervalMs: 6500,
+        repeatRange: [1, 1],
+        intensity: 0.9,
+        curve: 'snap',
+        isTick: true,
+        offsets: { earLRot: -18, earRRot: 12, headRot: 3 },
+      },
+      {
+        id: 'kts-tick-wink',
+        label: 'Spirit Spark Blink',
+        channel: 'tick',
+        description: 'Soft mischievous blink accompanied by rising foxfire embers.',
+        durationMs: 520,
+        minIntervalMs: 4400,
+        maxIntervalMs: 8800,
+        repeatRange: [1, 1],
+        intensity: 0.86,
+        curve: 'pulse',
+        isTick: true,
+        offsets: { blinkAdd: 0.8, sporeRelease: 0.85, coreShimmer: 0.45 },
+      },
+    ],
+  };
+}
+
+function buildPhoenixProfile(seed: number, presetId?: string): BehaviorProfile {
+  return {
+    id: presetId ? `beh-${presetId}` : 'beh-phoenix',
+    name: 'Solar Ascent Idle',
+    speciesId: 'phoenix',
+    presetId,
+    summary: 'Buoyant radiant wingbeats, rising solar flare sparks, flowing ribbon plumes, and regal crest lifts.',
+    seed,
+    tickWindowMs: [3000, 7200],
+    sequence: [
+      {
+        id: 'phx-solar-flare',
+        label: 'Solar Flare Rise',
+        channel: 'surface',
+        description: 'Brightens the solar halo and sheds drifting golden flame sparks.',
+        durationMs: 2100,
+        minIntervalMs: 1400,
+        maxIntervalMs: 3200,
+        repeatRange: [1, 2],
+        intensity: 0.94,
+        curve: 'pulse',
+        offsets: { coreShimmer: 1.0, sporeRelease: 0.94, orbPulse: 0.18, hoverLift: -6 },
+      },
+      {
+        id: 'phx-wing-glide',
+        label: 'Blazing Wing Lift',
+        channel: 'limbs',
+        description: 'Smooth upward sweep of fiery layered wing feathers.',
+        durationMs: 1750,
+        minIntervalMs: 1200,
+        maxIntervalMs: 2800,
+        repeatRange: [1, 3],
+        intensity: 0.88,
+        curve: 'sine',
+        offsets: { limbLRot: -16, limbRRot: 16, hoverLift: -9, torsoY: -3 },
+      },
+      {
+        id: 'phx-plume-wave',
+        label: 'Ribbon Plume Trail',
+        channel: 'tail',
+        description: 'Let flowing golden tail ribbons shimmer in rising thermals.',
+        durationMs: 2300,
+        minIntervalMs: 1700,
+        maxIntervalMs: 3600,
+        repeatRange: [1, 2],
+        intensity: 0.85,
+        curve: 'sine',
+        offsets: { tailRot: 18, coreShimmer: 0.35, headRot: 4 },
+      },
+    ],
+    ticks: [
+      {
+        id: 'phx-tick-crest',
+        label: 'Solar Crest Flash',
+        channel: 'tick',
+        description: 'Bright burst through the layered crown plumes.',
+        durationMs: 560,
+        minIntervalMs: 3400,
+        maxIntervalMs: 7400,
+        repeatRange: [1, 1],
+        intensity: 0.95,
+        curve: 'snap',
+        isTick: true,
+        offsets: { coreShimmer: 1.0, sporeRelease: 0.9, headY: -4, limbLRot: -14, limbRRot: 14 },
+      },
+      {
+        id: 'phx-tick-call',
+        label: 'Chime Trill',
+        channel: 'tick',
+        description: 'Melodic upward beak lift with warm radiant pulse.',
+        durationMs: 600,
+        minIntervalMs: 4600,
+        maxIntervalMs: 9000,
+        repeatRange: [1, 1],
+        intensity: 0.86,
+        curve: 'pulse',
+        isTick: true,
+        offsets: { headRot: -8, throatSwell: 0.65, reactionGlow: 0.45 },
+      },
+    ],
+  };
+}
+
+function buildOwlProfile(seed: number, presetId?: string): BehaviorProfile {
+  return {
+    id: presetId ? `beh-${presetId}` : 'beh-owl',
+    name: 'Perch Watch Idle',
+    speciesId: 'owl',
+    presetId,
+    summary: 'Calm nocturnal breathing, wide slow head swivels and tilts, plush feather puffs, and soft ear-tuft focus.',
+    seed,
+    tickWindowMs: [3600, 8200],
+    sequence: [
+      {
+        id: 'owl-head-swivel',
+        label: 'Curiosity Head Swivel',
+        channel: 'head',
+        description: 'Slowly tilts and pans the heart-shaped facial disc to inspect sounds.',
+        durationMs: 2200,
+        minIntervalMs: 1800,
+        maxIntervalMs: 3800,
+        repeatRange: [1, 2],
+        intensity: 0.92,
+        curve: 'sine',
+        offsets: { headRot: 18, headX: 4, earLRot: -8, earRRot: 8 },
+      },
+      {
+        id: 'owl-plume-puff',
+        label: 'Plush Plumage Puff',
+        channel: 'breath',
+        description: 'Gentle cozy puff of speckled chest feathers while perched.',
+        durationMs: 1900,
+        minIntervalMs: 2000,
+        maxIntervalMs: 4200,
+        repeatRange: [1, 2],
+        intensity: 0.84,
+        curve: 'sine',
+        offsets: { torsoScaleY: 0.04, throatSwell: 0.62, torsoY: -2, limbLRot: 4, limbRRot: -4 },
+      },
+      {
+        id: 'owl-tilt-counter',
+        label: 'Nocturnal Tilt',
+        channel: 'head',
+        description: 'Rotates head smoothly opposite way with focused amber eyes.',
+        durationMs: 1800,
+        minIntervalMs: 2200,
+        maxIntervalMs: 4400,
+        repeatRange: [1, 2],
+        intensity: 0.88,
+        curve: 'sine',
+        offsets: { headRot: -15, headX: -3, earLRot: 6, earRRot: -6 },
+      },
+    ],
+    ticks: [
+      {
+        id: 'owl-tick-hoot',
+        label: 'Soft Hoot Swell',
+        channel: 'tick',
+        description: 'Cozy double chest puff accompanying a quiet woodland hoot.',
+        durationMs: 680,
+        minIntervalMs: 4200,
+        maxIntervalMs: 8600,
+        repeatRange: [1, 2],
+        intensity: 0.88,
+        curve: 'pulse',
+        isTick: true,
+        offsets: { throatSwell: 0.95, headY: -2, torsoScaleY: 0.03 },
+      },
+      {
+        id: 'owl-tick-tuft',
+        label: 'Ear Tuft Perk',
+        channel: 'tick',
+        description: 'Snaps feathery ear tufts upright at a faint rustle.',
+        durationMs: 460,
+        minIntervalMs: 3600,
+        maxIntervalMs: 7800,
+        repeatRange: [1, 1],
+        intensity: 0.84,
+        curve: 'snap',
+        isTick: true,
+        offsets: { earLRot: -14, earRRot: 14, headY: -3, blinkAdd: 0.2 },
+      },
+    ],
+  };
+}
+
+function buildOctopusProfile(seed: number, presetId?: string): BehaviorProfile {
+  return {
+    id: presetId ? `beh-${presetId}` : 'beh-octopus',
+    name: 'Buoyant Reef Drift',
+    speciesId: 'octopus',
+    presetId,
+    summary: 'Weightless mantle pulsing, six spring-curling tentacles drifting beneath, glossy reef curiosity, and playful ink puffs.',
+    seed,
+    tickWindowMs: [3200, 7400],
+    sequence: [
+      {
+        id: 'oct-mantle-pulse',
+        label: 'Mantle Buoyancy Pulse',
+        channel: 'posture',
+        description: 'Gently expands and compresses the reef mantle to hover smoothly.',
+        durationMs: 2400,
+        minIntervalMs: 1300,
+        maxIntervalMs: 2900,
+        repeatRange: [1, 3],
+        intensity: 0.9,
+        curve: 'sine',
+        offsets: { hoverLift: -11, torsoScaleY: 0.06, headY: -3, oozeWave: 0.45 },
+      },
+      {
+        id: 'oct-tentacle-curl',
+        label: 'Tentacle Curl Wave',
+        channel: 'tail',
+        description: 'Cascades a rippling wave through all six curling suction-cup arms.',
+        durationMs: 2300,
+        minIntervalMs: 1200,
+        maxIntervalMs: 2800,
+        repeatRange: [1, 3],
+        intensity: 0.92,
+        curve: 'sine',
+        offsets: { tailRot: 18, oozeWave: 0.65, limbLRot: 10, limbRRot: -10 },
+      },
+      {
+        id: 'oct-bio-shimmer',
+        label: 'Reef Spot Shimmer',
+        channel: 'surface',
+        description: 'Pulses shimmering bioluminescent mantle freckles.',
+        durationMs: 1900,
+        minIntervalMs: 1800,
+        maxIntervalMs: 3800,
+        repeatRange: [1, 2],
+        intensity: 0.84,
+        curve: 'pulse',
+        offsets: { coreShimmer: 0.92, orbPulse: 0.14 },
+      },
+    ],
+    ticks: [
+      {
+        id: 'oct-tick-ink',
+        label: 'Ink Puff Cloud',
+        channel: 'tick',
+        description: 'Playful startled puff releasing a violet underwater ink ring.',
+        durationMs: 740,
+        minIntervalMs: 4200,
+        maxIntervalMs: 8800,
+        repeatRange: [1, 1],
+        intensity: 0.94,
+        curve: 'pulse',
+        isTick: true,
+        offsets: { sporeRelease: 1.0, hoverLift: -12, torsoScaleY: -0.05, blinkAdd: 0.35 },
+      },
+      {
+        id: 'oct-tick-peek',
+        label: 'Curiosity Bob',
+        channel: 'tick',
+        description: 'Tilts the mantle curiously while curling arms inward.',
+        durationMs: 620,
+        minIntervalMs: 3400,
+        maxIntervalMs: 7400,
+        repeatRange: [1, 1],
+        intensity: 0.82,
+        curve: 'sine',
+        isTick: true,
+        offsets: { headRot: 10, headX: 3, limbLRot: -8, limbRRot: 8 },
       },
     ],
   };

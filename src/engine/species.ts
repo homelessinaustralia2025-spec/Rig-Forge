@@ -39,6 +39,11 @@ export const SILHOUETTE_OPTIONS: Array<{ id: SpeciesSilhouette; label: string }>
   { id: 'unicorn', label: 'Unicorn' },
   { id: 'vampire', label: 'Vampire' },
   { id: 'robot', label: 'Robot' },
+  { id: 'dragon', label: 'Dragon' },
+  { id: 'kitsune', label: 'Kitsune (Fox)' },
+  { id: 'phoenix', label: 'Phoenix' },
+  { id: 'owl', label: 'Owl' },
+  { id: 'octopus', label: 'Octopus' },
   { id: 'triangle', label: 'Triangle' },
   { id: 'diamond', label: 'Diamond' },
   { id: 'orb', label: 'Orb' },
@@ -1113,6 +1118,306 @@ export const BUILTIN_SPECIES: SpeciesDefinition[] = [
       headScale: 1.0,
     },
   },
+  {
+    id: 'dragon',
+    name: 'Dragon',
+    tagline: 'Ruby-scaled guardian with ivory horns, bat-membrane wings, golden belly ridge, spade tail, and ember steam puffs.',
+    bodyPlan: 'quadruped',
+    silhouette: 'dragon',
+    eyeLayout: 'pair',
+    earType: 'horns',
+    tailType: 'whip',
+    snoutType: 'muzzle',
+    limbPlan: 'wings',
+    mouthStyle: 'snout',
+    faceMask: false,
+    bellyPatch: true,
+    spots: false,
+    stripes: false,
+    builtIn: true,
+    rig: {
+      rootY: 288,
+      torsoW: 1.06,
+      torsoH: 1.02,
+      headY: -72,
+      headW: 0.96,
+      headH: 0.92,
+      neckVisible: true,
+      eyeY: -6,
+      eyeSpacing: 1.02,
+      mouthY: 20,
+      earScale: 1.18,
+      tailScale: 1.24,
+      snoutLength: 1.12,
+      hoverAmp: 0,
+      hoverSpeed: 0.9,
+      limbSpread: 1.18,
+      limbScale: 1.18,
+      squashAmt: 0.025,
+    },
+    emotionInterpolation: {
+      durationMs: 260,
+      easing: 'easeInOutCubic',
+      morphScale: 1.04,
+    },
+    defaultPalette: {
+      skin: '#B83B3E',
+      skinShadow: '#7A2228',
+      hair: '#3A1920',
+      hairHighlight: '#F4E3C1',
+      eyes: '#F6B73C',
+      primaryCloth: '#8C272C',
+      secondaryCloth: '#4F141A',
+      accent: '#E8A848',
+      background: '#1D1214',
+    },
+    defaultProportions: {
+      eyeSize: 1.02,
+      eyeSpacing: 1.02,
+      mouthWidth: 1.06,
+      headScale: 0.98,
+    },
+  },
+  {
+    id: 'kitsune',
+    name: 'Kitsune',
+    tagline: 'Cream-and-vermilion shrine fox with three flame-tipped spirit tails, tall tipped ears, neck ruff, and floating foxfire wisps.',
+    bodyPlan: 'quadruped',
+    silhouette: 'kitsune',
+    eyeLayout: 'pair',
+    earType: 'pointed',
+    tailType: 'bushy',
+    snoutType: 'catMuzzle',
+    limbPlan: 'paws',
+    mouthStyle: 'snout',
+    faceMask: false,
+    bellyPatch: true,
+    spots: false,
+    stripes: false,
+    builtIn: true,
+    rig: {
+      rootY: 298,
+      torsoW: 0.94,
+      torsoH: 0.98,
+      headY: -70,
+      headW: 0.96,
+      headH: 0.92,
+      neckVisible: true,
+      eyeY: -6,
+      eyeSpacing: 1.0,
+      mouthY: 18,
+      earScale: 1.28,
+      tailScale: 1.2,
+      snoutLength: 0.96,
+      hoverAmp: 0,
+      hoverSpeed: 1.0,
+      limbSpread: 1.0,
+      limbScale: 1.0,
+      squashAmt: 0.032,
+    },
+    emotionInterpolation: {
+      durationMs: 250,
+      easing: 'easeInOutCubic',
+      morphScale: 1.05,
+    },
+    defaultPalette: {
+      skin: '#F8EFE6',
+      skinShadow: '#DEC5B0',
+      hair: '#C94432',
+      hairHighlight: '#FFF9F2',
+      eyes: '#E0922C',
+      primaryCloth: '#C94432',
+      secondaryCloth: '#80231B',
+      accent: '#FF9E44',
+      background: '#1C1414',
+    },
+    defaultProportions: {
+      eyeSize: 1.04,
+      eyeSpacing: 1.02,
+      mouthWidth: 0.94,
+      headScale: 1.0,
+    },
+  },
+  {
+    id: 'phoenix',
+    name: 'Phoenix',
+    tagline: 'Blazing solar bird with layered golden crest plumes, ember chest feathers, flowing ribbon tail, and rising flame sparks.',
+    bodyPlan: 'avian',
+    silhouette: 'phoenix',
+    eyeLayout: 'pair',
+    earType: 'crest',
+    tailType: 'ribbon',
+    snoutType: 'parrotBeak',
+    limbPlan: 'wings',
+    mouthStyle: 'snout',
+    faceMask: false,
+    bellyPatch: true,
+    spots: false,
+    stripes: false,
+    builtIn: true,
+    rig: {
+      rootY: 242,
+      torsoW: 0.92,
+      torsoH: 0.98,
+      headY: -74,
+      headW: 0.92,
+      headH: 0.92,
+      neckVisible: true,
+      eyeY: -6,
+      eyeSpacing: 1.02,
+      mouthY: 16,
+      earScale: 1.24,
+      tailScale: 1.28,
+      snoutLength: 1.02,
+      hoverAmp: 10,
+      hoverSpeed: 1.05,
+      limbSpread: 1.22,
+      limbScale: 1.2,
+      squashAmt: 0.036,
+    },
+    emotionInterpolation: {
+      durationMs: 260,
+      easing: 'easeInOutCubic',
+      morphScale: 1.06,
+    },
+    defaultPalette: {
+      skin: '#E05A2B',
+      skinShadow: '#9B2C1F',
+      hair: '#7A1C16',
+      hairHighlight: '#FFE88A',
+      eyes: '#FFF0A5',
+      primaryCloth: '#F29F3D',
+      secondaryCloth: '#B53820',
+      accent: '#FFD95A',
+      background: '#221310',
+    },
+    defaultProportions: {
+      eyeSize: 1.04,
+      eyeSpacing: 1.02,
+      mouthWidth: 0.96,
+      headScale: 0.98,
+    },
+  },
+  {
+    id: 'owl',
+    name: 'Owl',
+    tagline: 'Cozy woodland owl with heart-shaped facial disc, tall ear tufts, wide amber eyes, speckled plumage, and slow head-swivel idle.',
+    bodyPlan: 'avian',
+    silhouette: 'owl',
+    eyeLayout: 'wide',
+    earType: 'pointed',
+    tailType: 'fan',
+    snoutType: 'beak',
+    limbPlan: 'wings',
+    mouthStyle: 'snout',
+    faceMask: false,
+    bellyPatch: true,
+    spots: true,
+    stripes: false,
+    builtIn: true,
+    rig: {
+      rootY: 274,
+      torsoW: 1.04,
+      torsoH: 0.96,
+      headY: -64,
+      headW: 1.08,
+      headH: 0.98,
+      neckVisible: false,
+      eyeY: -4,
+      eyeSpacing: 1.08,
+      mouthY: 16,
+      earScale: 1.12,
+      tailScale: 0.92,
+      snoutLength: 0.94,
+      hoverAmp: 0,
+      hoverSpeed: 0.85,
+      limbSpread: 0.96,
+      limbScale: 0.96,
+      squashAmt: 0.032,
+    },
+    emotionInterpolation: {
+      durationMs: 280,
+      easing: 'easeInOutCubic',
+      morphScale: 1.0,
+    },
+    defaultPalette: {
+      skin: '#8C684C',
+      skinShadow: '#593F2C',
+      hair: '#432E20',
+      hairHighlight: '#F4EBDC',
+      eyes: '#EBA634',
+      primaryCloth: '#6B4D36',
+      secondaryCloth: '#402B1D',
+      accent: '#D8B37C',
+      background: '#14171E',
+    },
+    defaultProportions: {
+      eyeSize: 1.16,
+      eyeSpacing: 1.08,
+      mouthWidth: 0.9,
+      headScale: 1.06,
+    },
+  },
+  {
+    id: 'octopus',
+    name: 'Octopus',
+    tagline: 'Playful coral-indigo reef octopus with bioluminescent mantle spots, glossy eyes, six springy curling tentacles, and ink-puff idle.',
+    bodyPlan: 'floating',
+    silhouette: 'octopus',
+    eyeLayout: 'pair',
+    earType: 'none',
+    tailType: 'none',
+    snoutType: 'none',
+    limbPlan: 'tentacles',
+    mouthStyle: 'human',
+    faceMask: false,
+    bellyPatch: false,
+    spots: true,
+    stripes: false,
+    builtIn: true,
+    rig: {
+      rootY: 214,
+      torsoW: 0.86,
+      torsoH: 0.72,
+      headY: -22,
+      headW: 1.08,
+      headH: 1.04,
+      neckVisible: false,
+      eyeY: 4,
+      eyeSpacing: 1.08,
+      mouthY: 26,
+      earScale: 0.8,
+      tailScale: 1.18,
+      snoutLength: 0.6,
+      hoverAmp: 11,
+      hoverSpeed: 0.85,
+      limbSpread: 1.1,
+      limbScale: 1.16,
+      squashAmt: 0.075,
+    },
+    emotionInterpolation: {
+      durationMs: 300,
+      easing: 'easeInOutCubic',
+      morphScale: 1.1,
+    },
+    defaultPalette: {
+      skin: '#E06C75',
+      skinShadow: '#A23E54',
+      hair: '#5A2942',
+      hairHighlight: '#FFC4C8',
+      eyes: '#231D2E',
+      primaryCloth: '#C45364',
+      secondaryCloth: '#7D2E42',
+      accent: '#F7D08A',
+      background: '#101B29',
+    },
+    defaultProportions: {
+      eyeSize: 1.14,
+      eyeSpacing: 1.08,
+      mouthWidth: 0.96,
+      headScale: 1.06,
+    },
+  },
 ];
 
 export const CREATURE_PALETTES: Array<{ name: string; palette: AvatarPalette }> = [
@@ -1316,6 +1621,11 @@ export function randomizeSpecies(seed?: number): SpeciesDefinition {
     'unicorn',
     'vampire',
     'robot',
+    'dragon',
+    'kitsune',
+    'phoenix',
+    'owl',
+    'octopus',
     'triangle',
     'diamond',
     'orb',
@@ -1338,6 +1648,11 @@ export function randomizeSpecies(seed?: number): SpeciesDefinition {
     unicorn: 'quadruped',
     vampire: 'floating',
     robot: 'geometric',
+    dragon: 'quadruped',
+    kitsune: 'quadruped',
+    phoenix: 'avian',
+    owl: 'avian',
+    octopus: 'floating',
     triangle: 'geometric',
     diamond: 'geometric',
     orb: 'floating',
@@ -1351,34 +1666,40 @@ export function randomizeSpecies(seed?: number): SpeciesDefinition {
   const earType = pick(EAR_TYPE_OPTIONS).id;
   const tailType = pick(TAIL_TYPE_OPTIONS).id;
   const limbPlan = isFloat
-    ? silhouette === 'jellyfish'
+    ? silhouette === 'jellyfish' || silhouette === 'octopus'
       ? 'tentacles'
       : silhouette === 'vampire' || silhouette === 'robot'
         ? 'arms'
         : pick<SpeciesLimbPlan>(['floatingOrbs', 'tentacles', 'none'])
-    : bodyPlan === 'avian'
+    : bodyPlan === 'avian' || silhouette === 'dragon'
       ? 'wings'
       : pick<SpeciesLimbPlan>(['frogLegs', 'paws', 'arms', 'tentacles']);
   const snoutType: SpeciesSnoutType =
     silhouette === 'frog'
       ? 'wideFrog'
-      : silhouette === 'cat' || silhouette === 'bat'
+      : silhouette === 'cat' || silhouette === 'bat' || silhouette === 'kitsune'
         ? 'catMuzzle'
         : silhouette === 'platypus'
           ? 'bill'
-          : silhouette === 'bird'
+          : silhouette === 'bird' || silhouette === 'phoenix'
             ? 'parrotBeak'
-            : silhouette === 'ibis'
-              ? 'ibisBeak'
-              : silhouette === 'jellyfish' || silhouette === 'moth' || silhouette === 'vampire' || silhouette === 'robot'
-                ? 'none'
-                : silhouette === 'centaur'
-                  ? 'human'
-                  : silhouette === 'unicorn'
-                    ? 'muzzle'
-                    : silhouette === 'raccoon'
-                      ? pick(['muzzle', 'mask'])
-                      : pick(['none', 'beak', 'muzzle']);
+            : silhouette === 'owl'
+              ? 'beak'
+              : silhouette === 'ibis'
+                ? 'ibisBeak'
+                : silhouette === 'jellyfish' ||
+                    silhouette === 'octopus' ||
+                    silhouette === 'moth' ||
+                    silhouette === 'vampire' ||
+                    silhouette === 'robot'
+                  ? 'none'
+                  : silhouette === 'centaur'
+                    ? 'human'
+                    : silhouette === 'unicorn' || silhouette === 'dragon'
+                      ? 'muzzle'
+                      : silhouette === 'raccoon'
+                        ? pick(['muzzle', 'mask'])
+                        : pick(['none', 'beak', 'muzzle']);
   const mouthStyle: SpeciesMouthStyle = isFloat
     ? pick(['glowSlit', 'geometric', 'wideAmphibian'])
     : pick(['wideAmphibian', 'snout', 'human']);
@@ -1526,6 +1847,16 @@ export function getSpeciesTorsoPath(species: SpeciesDefinition): string {
       return `M ${-w * 0.86} ${h * 0.92} L ${-w * 0.68} ${-h * 0.62} Q 0 ${-h * 0.86} ${w * 0.68} ${-h * 0.62} L ${w * 0.86} ${h * 0.92} Q ${w * 0.42} ${h * 0.74} 0 ${h * 0.94} Q ${-w * 0.42} ${h * 0.74} ${-w * 0.86} ${h * 0.92} Z`;
     case 'robot':
       return `M ${-w * 0.72} ${-h * 0.72} L ${w * 0.72} ${-h * 0.72} L ${w * 0.86} ${-h * 0.56} L ${w * 0.86} ${h * 0.58} L ${w * 0.72} ${h * 0.74} L ${-w * 0.72} ${h * 0.74} L ${-w * 0.86} ${h * 0.58} L ${-w * 0.86} ${-h * 0.56} Z`;
+    case 'dragon':
+      return `M ${-w * 0.86} ${h * 0.82} C ${-w * 1.06} ${h * 0.14} ${-w * 0.76} ${-h * 0.76} 0 ${-h * 0.82} C ${w * 0.76} ${-h * 0.76} ${w * 1.06} ${h * 0.14} ${w * 0.86} ${h * 0.82} Q 0 ${h * 1.08} ${-w * 0.86} ${h * 0.82} Z`;
+    case 'kitsune':
+      return `M ${-w * 0.8} ${h * 0.86} C ${-w * 0.94} ${h * 0.16} ${-w * 0.76} ${-h * 0.74} 0 ${-h * 0.8} C ${w * 0.76} ${-h * 0.74} ${w * 0.94} ${h * 0.16} ${w * 0.8} ${h * 0.86} Q 0 ${h * 1.04} ${-w * 0.8} ${h * 0.86} Z`;
+    case 'phoenix':
+      return `M ${-w * 0.7} ${h * 0.74} C ${-w * 0.96} ${h * 0.04} ${-w * 0.78} ${-h * 0.8} 0 ${-h * 0.86} C ${w * 0.78} ${-h * 0.8} ${w * 0.96} ${h * 0.04} ${w * 0.7} ${h * 0.74} Q 0 ${h * 1.04} ${-w * 0.7} ${h * 0.74} Z`;
+    case 'owl':
+      return `M ${-w * 0.84} ${h * 0.76} C ${-w * 1.12} ${h * 0.12} ${-w * 0.92} ${-h * 0.76} 0 ${-h * 0.8} C ${w * 0.92} ${-h * 0.76} ${w * 1.12} ${h * 0.12} ${w * 0.84} ${h * 0.76} Q 0 ${h * 1.02} ${-w * 0.84} ${h * 0.76} Z`;
+    case 'octopus':
+      return `M ${-w * 0.72} ${h * 0.08} C ${-w * 0.76} ${-h * 0.42} ${w * 0.76} ${-h * 0.42} ${w * 0.72} ${h * 0.08} Q ${w * 0.36} ${h * 0.32} 0 ${h * 0.24} Q ${-w * 0.36} ${h * 0.32} ${-w * 0.72} ${h * 0.08} Z`;
     case 'triangle':
       return `M 0 ${-h * 1.02} L ${w * 1.12} ${h * 0.62} L ${-w * 1.12} ${h * 0.62} Z`;
     case 'diamond':
@@ -1575,6 +1906,16 @@ export function getSpeciesHeadPath(species: SpeciesDefinition, jawMod = 1.0): st
       return `M ${-hw * 0.84} -20 C ${-hw * 0.84} ${-hh * 1.08} ${hw * 0.84} ${-hh * 1.08} ${hw * 0.84} -20 C ${hw * 0.82} ${hh * 0.48} ${hw * 0.44} ${hh * 1.04} 0 ${hh * 1.08} C ${-hw * 0.44} ${hh * 1.04} ${-hw * 0.82} ${hh * 0.48} ${-hw * 0.84} -20 Z`;
     case 'robot':
       return `M ${-hw * 0.84} ${-hh * 0.84} L ${hw * 0.84} ${-hh * 0.84} L ${hw * 0.98} ${-hh * 0.62} L ${hw * 0.98} ${hh * 0.66} L ${hw * 0.82} ${hh * 0.86} L ${-hw * 0.82} ${hh * 0.86} L ${-hw * 0.98} ${hh * 0.66} L ${-hw * 0.98} ${-hh * 0.62} Z`;
+    case 'dragon':
+      return `M ${-hw * 0.94} -10 C ${-hw * 0.88} ${-hh * 1.06} ${hw * 0.88} ${-hh * 1.06} ${hw * 0.94} -10 C ${hw * 1.08} ${hh * 0.38} ${hw * 0.66} ${hh * 0.94} 0 ${hh * 1.0} C ${-hw * 0.66} ${hh * 0.94} ${-hw * 1.08} ${hh * 0.38} ${-hw * 0.94} -10 Z`;
+    case 'kitsune':
+      return `M ${-hw * 0.92} -14 C ${-hw * 0.86} ${-hh * 1.04} ${hw * 0.86} ${-hh * 1.04} ${hw * 0.92} -14 C ${hw * 1.16} ${hh * 0.24} ${hw * 0.64} ${hh * 0.92} 0 ${hh * 1.0} C ${-hw * 0.64} ${hh * 0.92} ${-hw * 1.16} ${hh * 0.24} ${-hw * 0.92} -14 Z`;
+    case 'phoenix':
+      return `M ${-hw * 0.88} -4 C ${-hw * 0.88} ${-hh * 1.08} ${hw * 0.88} ${-hh * 1.08} ${hw * 0.88} -4 C ${hw * 0.92} ${hh * 0.72} ${hw * 0.54} ${hh * 0.98} 0 ${hh * 0.98} C ${-hw * 0.54} ${hh * 0.98} ${-hw * 0.92} ${hh * 0.72} ${-hw * 0.88} -4 Z`;
+    case 'owl':
+      return `M ${-hw * 1.02} 0 C ${-hw * 1.02} ${-hh * 0.98} ${hw * 1.02} ${-hh * 0.98} ${hw * 1.02} 0 C ${hw * 1.08} ${hh * 0.68} ${hw * 0.62} ${hh * 0.96} 0 ${hh * 0.96} C ${-hw * 0.62} ${hh * 0.96} ${-hw * 1.08} ${hh * 0.68} ${-hw * 1.02} 0 Z`;
+    case 'octopus':
+      return `M ${-hw * 0.92} ${hh * 0.42} C ${-hw * 1.18} ${-hh * 0.24} ${-hw * 0.96} ${-hh * 1.32} 0 ${-hh * 1.36} C ${hw * 0.96} ${-hh * 1.32} ${hw * 1.18} ${-hh * 0.24} ${hw * 0.92} ${hh * 0.42} Q ${hw * 0.5} ${hh * 0.88} 0 ${hh * 0.86} Q ${-hw * 0.5} ${hh * 0.88} ${-hw * 0.92} ${hh * 0.42} Z`;
     case 'triangle':
       return `M 0 ${-hh * 1.38} L ${hw * 1.14} ${hh * 0.96} L ${-hw * 1.14} ${hh * 0.96} Z`;
     case 'diamond':
@@ -1634,6 +1975,18 @@ export function getSpeciesEarAnchor(species: SpeciesDefinition, side: -1 | 1): {
   }
   if (species.silhouette === 'robot') {
     return { x: side * hw * 0.56, y: -hh * 0.82 };
+  }
+  if (species.silhouette === 'dragon') {
+    return { x: side * hw * 0.54, y: -hh * 0.72 };
+  }
+  if (species.silhouette === 'kitsune') {
+    return { x: side * hw * 0.56, y: -hh * 0.68 };
+  }
+  if (species.silhouette === 'phoenix') {
+    return { x: side * hw * 0.26, y: -hh * 0.94 };
+  }
+  if (species.silhouette === 'owl') {
+    return { x: side * hw * 0.56, y: -hh * 0.52 };
   }
   if (species.silhouette === 'triangle') {
     return { x: side * hw * 0.42, y: -hh * 0.78 };

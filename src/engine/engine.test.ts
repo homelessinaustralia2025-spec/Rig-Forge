@@ -1425,8 +1425,8 @@ test('buildStandaloneHtmlBundle embeds DIRECTOR_SCENE with zero external URLs', 
   assert.ok(!/https?:\/\//i.test(html), 'Exported director HTML bundle must contain zero external URLs');
 });
 
-test('all 17 built-in species (Batch 1 + Batch 2) integrate across Passes 1-7', () => {
-  assert.equal(BUILTIN_SPECIES.length, 17);
+test('all 22 built-in species (Batch 1 + Batch 2 + Batch 3) integrate across Passes 1-7', () => {
+  assert.equal(BUILTIN_SPECIES.length, 22);
   const batchIds = [
     'cat',
     'platypus',
@@ -1439,6 +1439,11 @@ test('all 17 built-in species (Batch 1 + Batch 2) integrate across Passes 1-7', 
     'unicorn',
     'vampire',
     'robot',
+    'dragon',
+    'kitsune',
+    'phoenix',
+    'owl',
+    'octopus',
   ];
   for (const id of batchIds) {
     assert.ok(
@@ -1519,8 +1524,45 @@ test('all 17 built-in species (Batch 1 + Batch 2) integrate across Passes 1-7', 
     'Robot must include hydraulic-hiss idle'
   );
 
-  // Voice overrides & standalone offline HTML export for all Batch 1 + Batch 2 presets (preserving sora-anime)
+  // Batch 3 signature checks: Dragon ember puff & Treasure Watch, Kitsune foxfire & Multi-Tail Silk,
+  // Phoenix solar flare & Solar Horizon, Owl head swivel & Nocturnal Lock, Octopus buoyant tentacles
+  const dragon = BUILTIN_SPECIES.find((s) => s.id === 'dragon')!;
+  assert.match(getSpeciesGazePreset(dragon).label, /treasure watch/i);
+  assert.ok(
+    generateBehaviorProfile(dragon, { seed: 7 }).sequence.some((a) => /ember/i.test(a.label)),
+    'Dragon must include ember puff animation'
+  );
+
+  const kitsune = BUILTIN_SPECIES.find((s) => s.id === 'kitsune')!;
+  assert.match(getSpeciesSpringProfile(kitsune).label, /multi-tail silk/i);
+  assert.ok(
+    generateBehaviorProfile(kitsune, { seed: 7 }).sequence.some((a) => /foxfire/i.test(a.label)),
+    'Kitsune must include foxfire wisp animation'
+  );
+
+  const phoenix = BUILTIN_SPECIES.find((s) => s.id === 'phoenix')!;
+  assert.match(getSpeciesGazePreset(phoenix).label, /solar horizon/i);
+  assert.ok(
+    generateBehaviorProfile(phoenix, { seed: 7 }).sequence.some((a) => /solar flare/i.test(a.label)),
+    'Phoenix must include solar flare animation'
+  );
+
+  const owl = BUILTIN_SPECIES.find((s) => s.id === 'owl')!;
+  assert.match(getSpeciesGazePreset(owl).label, /nocturnal lock/i);
+  assert.ok(
+    generateBehaviorProfile(owl, { seed: 7 }).sequence.some((a) => /head swivel/i.test(a.label)),
+    'Owl must include head swivel behavior'
+  );
+
+  const octopus = BUILTIN_SPECIES.find((s) => s.id === 'octopus')!;
+  assert.ok(
+    getSpeciesSpringProfile(octopus).channels.tail.damping < 5,
+    'Octopus tentacles must use low-damping spring physics'
+  );
+
+  // Voice overrides & standalone offline HTML export for all Batch 1-3 presets (preserving sora-anime & sora-moth)
   assert.ok(BUILTIN_PROFILES.some((p) => p.id === 'sora-anime'), 'Original sora-anime preset must remain intact');
+  assert.ok(BUILTIN_PROFILES.some((p) => p.id === 'sora-moth'), 'sora-moth preset must remain intact');
   assert.equal(resolveVoiceProfile('cat', 'caeley-cat').id, 'voice-caeley-cat');
   assert.equal(resolveVoiceProfile('moth', 'sora-moth').id, 'voice-sora-moth');
 
@@ -1536,6 +1578,11 @@ test('all 17 built-in species (Batch 1 + Batch 2) integrate across Passes 1-7', 
     'lyra-unicorn',
     'vlad-vampire',
     'unit-r0b',
+    'ember-dragon',
+    'kumi-kitsune',
+    'solaris-phoenix',
+    'barnabas-owl',
+    'inky-octopus',
   ]) {
     const preset = BUILTIN_PROFILES.find((p) => p.id === presetId);
     assert.ok(preset, `Missing built-in preset ${presetId}`);

@@ -264,7 +264,9 @@ export function getSceneDefaultForSpecies(speciesId: string): DirectorScene {
     speciesId === 'abstractOrb' ||
     speciesId === 'robot' ||
     speciesId === 'jellyfish' ||
-    speciesId === 'unicorn'
+    speciesId === 'unicorn' ||
+    speciesId === 'dragon' ||
+    speciesId === 'phoenix'
   ) {
     return cloneDirectorScene(BUILTIN_DIRECTOR_SCENES[1]);
   }
@@ -273,7 +275,8 @@ export function getSceneDefaultForSpecies(speciesId: string): DirectorScene {
     speciesId === 'cat' ||
     speciesId === 'ibis' ||
     speciesId === 'bat' ||
-    speciesId === 'vampire'
+    speciesId === 'vampire' ||
+    speciesId === 'kitsune'
   ) {
     return cloneDirectorScene(BUILTIN_DIRECTOR_SCENES[2]);
   }

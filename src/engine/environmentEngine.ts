@@ -255,6 +255,11 @@ export const SPECIES_DEFAULT_DNA: Record<string, string> = {
   unicorn: 'FV_CO_STG_HRM_S60_GLW_D_FSLV_F_AMP',
   vampire: 'BK_CO_AMB_VCS_ECL_ASH_M_GCRY_T_SIL',
   robot: 'MC_MI_HNR_DHM_FLK_ARC_M_MGRT_T_STG',
+  dragon: 'IR_SC_AMB_SWB_FLK_EMB_D_CSIL_T_AMP',
+  kitsune: 'DF_MI_AMB_RST_D24_GLW_M_GMSO_S_SWA',
+  phoenix: 'DS_SC_AMB_HRM_S60_EMB_D_CSIL_T_AMP',
+  owl: 'DF_CO_OVC_RST_D24_DST_L_GMSO_S_SIL',
+  octopus: 'UF_CO_BFL_WTC_PLP_SFL_M_DMUD_S_LQR',
   triangleAlien: 'CV_UN_HNR_STN_FLK_ARC_M_LCHR_V_STG',
   abstractOrb: 'SV_CZ_STG_HRM_S60_GLW_L_VOID_V_AMP',
   blobSprite: 'FW_CO_BFL_DRP_S60_SFL_D_GMSO_C_LPR',
@@ -288,6 +293,16 @@ const PRESET_DESCRIPTIONS: Record<string, string> = {
     'Candle-warmed gothic stone sanctum rising into shadowed arches beneath perpetual eclipse twilight. Pale ash drifts lazily around Noctis’s levitating cloak.',
   'unit-r0b':
     'Pressurized clockwork bay framed by iron catwalks, rhythmic vent pipes, and flickering crimson telemetry lights. Micro-static arcs snap between relays during each hydraulic hiss.',
+  'ember-dragon':
+    'High volcanic ridge glowing with warm amber updrafts and drifting hearth embers. Cinder’s crimson wings shimmer against layered dusk basalt.',
+  'kumi-kitsune':
+    'Quiet shrine clearing bathed in warm paper-lantern amber and drifting firefly wisps. Soft moss springs gently beneath Inari’s dancing spirit tails.',
+  'solaris-phoenix':
+    'Sun-drenched golden dunes humming with warm rising thermals and shimmering flame sparks. Radiant embers spiral upward whenever Ignis flares her wings.',
+  'barnabas-owl':
+    'Hushed moonlit pine canopy framed by cool overcast twilight and soft falling dust motes. Deep quiet falls whenever Hoots swivels to listen.',
+  'inky-octopus':
+    'Luminous reef observation pool rippling softly with bioluminescent cyan currents and floating spores. Every tap sends glossy tidepool rings radiating outward.',
   'vex-triangle':
     'Edge-less cybernetic void stretching across mirrored liquid chrome and crisp perspective gridlines. Flickering red neon rims snap with micro-static arcs whenever Vex-3 detects a new signal.',
 };

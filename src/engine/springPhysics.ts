@@ -309,6 +309,80 @@ export function getSpeciesSpringProfile(species: SpeciesDefinition): SpeciesSpri
     };
   }
 
+  if (species.id === 'dragon') {
+    ch.tail = { stiffness: 76, damping: 6.4, maxValue: 34, inertia: 0.88 };
+    ch.limbL = { stiffness: 120, damping: 8.6, maxValue: 30, inertia: 0.56 };
+    ch.limbR = { stiffness: 120, damping: 8.6, maxValue: 30, inertia: 0.56 };
+    ch.earL = { stiffness: 260, damping: 13.5, maxValue: 14, inertia: 0.24 };
+    ch.earR = { stiffness: 260, damping: 13.5, maxValue: 14, inertia: 0.24 };
+    ch.headLag = { stiffness: 145, damping: 11.8, maxValue: 9, inertia: 0.14 };
+    ch.squash = { stiffness: 165, damping: 11.2, maxValue: 0.1, inertia: 0.0016 };
+    return {
+      speciesId: species.id,
+      label: 'Heavy Wing & Tail Lash',
+      summary: 'Firm scaled wings and weighty spade-tail follow-through with solid horn poise.',
+      channels: ch,
+    };
+  }
+
+  if (species.id === 'kitsune') {
+    ch.earL = { stiffness: 235, damping: 9.8, maxValue: 30, inertia: 0.6 };
+    ch.earR = { stiffness: 235, damping: 9.8, maxValue: 30, inertia: 0.6 };
+    ch.tail = { stiffness: 58, damping: 4.8, maxValue: 40, inertia: 0.94 };
+    ch.headLag = { stiffness: 155, damping: 11.4, maxValue: 10, inertia: 0.16 };
+    ch.squash = { stiffness: 165, damping: 10.6, maxValue: 0.11, inertia: 0.0018 };
+    return {
+      speciesId: species.id,
+      label: 'Multi-Tail Silk',
+      summary: 'Silky underdamped fan tails paired with lively alert fox ears.',
+      channels: ch,
+    };
+  }
+
+  if (species.id === 'phoenix') {
+    ch.earL = { stiffness: 195, damping: 7.4, maxValue: 28, inertia: 0.58 };
+    ch.earR = { stiffness: 195, damping: 7.4, maxValue: 28, inertia: 0.58 };
+    ch.tail = { stiffness: 54, damping: 4.8, maxValue: 38, inertia: 0.95 };
+    ch.limbL = { stiffness: 140, damping: 7.2, maxValue: 32, inertia: 0.62 };
+    ch.limbR = { stiffness: 140, damping: 7.2, maxValue: 32, inertia: 0.62 };
+    ch.headLag = { stiffness: 150, damping: 10.8, maxValue: 11, inertia: 0.18 };
+    return {
+      speciesId: species.id,
+      label: 'Rising Plume Lift',
+      summary: 'Buoyant flame-wing loft with trailing golden ribbon-plume inertia.',
+      channels: ch,
+    };
+  }
+
+  if (species.id === 'owl') {
+    ch.earL = { stiffness: 215, damping: 9.2, maxValue: 26, inertia: 0.5 };
+    ch.earR = { stiffness: 215, damping: 9.2, maxValue: 26, inertia: 0.5 };
+    ch.squash = { stiffness: 132, damping: 7.8, maxValue: 0.16, inertia: 0.0024 };
+    ch.jiggle = { stiffness: 120, damping: 7.0, maxValue: 0.14, inertia: 0.002 };
+    ch.headLag = { stiffness: 185, damping: 10.4, maxValue: 14, inertia: 0.22 };
+    return {
+      speciesId: species.id,
+      label: 'Plush Plumage Bob',
+      summary: 'Soft feathered puff settle paired with snappy ear-tuft and head-swivel rebound.',
+      channels: ch,
+    };
+  }
+
+  if (species.id === 'octopus') {
+    ch.squash = { stiffness: 74, damping: 4.0, maxValue: 0.22, inertia: 0.0038 };
+    ch.jiggle = { stiffness: 66, damping: 3.7, maxValue: 0.2, inertia: 0.0035 };
+    ch.limbL = { stiffness: 44, damping: 4.0, maxValue: 34, inertia: 0.88 };
+    ch.limbR = { stiffness: 46, damping: 4.1, maxValue: 34, inertia: 0.88 };
+    ch.tail = { stiffness: 42, damping: 3.8, maxValue: 36, inertia: 0.92 };
+    ch.headLag = { stiffness: 76, damping: 5.4, maxValue: 12, inertia: 0.24 };
+    return {
+      speciesId: species.id,
+      label: 'Curled Tentacle Wave',
+      summary: 'Fluid low-damping curling tentacles with squishy buoyant mantle rebound.',
+      channels: ch,
+    };
+  }
+
   if (species.id === 'humanoid') {
     ch.headLag = { stiffness: 165, damping: 14.5, maxValue: 8, inertia: 0.11 };
     ch.limbL = { stiffness: 140, damping: 13.0, maxValue: 14, inertia: 0.18 };

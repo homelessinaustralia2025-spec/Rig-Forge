@@ -423,6 +423,91 @@ export function getSlotAnchor(
     }
   }
 
+  if (species.id === 'dragon' || species.silhouette === 'dragon') {
+    switch (slot) {
+      case 'head':
+        return { slot, x: 0, y: -58 * rig.headH, scale: 0.9, rotation: -3, compatibility: 'adapted', note: 'Perched proudly between swept ivory dragon horns.' };
+      case 'face':
+        return { slot, x: 0, y: rig.eyeY, scale: 1.06 * Math.max(0.9, eyeSpacing), rotation: 0, compatibility: 'native', note: 'Framed cleanly above warm scaled snout.' };
+      case 'neck':
+        return { slot, x: 0, y: -34 * rig.torsoH, scale: 1.02, rotation: 0, compatibility: 'native', note: 'Wraps across golden underbelly ridge.' };
+      case 'back':
+        return { slot, x: 0, y: -12 * rig.torsoH, scale: 1.08, rotation: 0, compatibility: 'adapted', note: 'Clears wide bat-membrane dragon wings.' };
+      case 'hand':
+        return { slot, x: 76 * rig.torsoW, y: 14 * rig.torsoH, scale: 0.9, rotation: 4, compatibility: 'native', note: 'Clutched beside scaled front claw.' };
+      case 'aura':
+        return { slot, x: 0, y: -48 * rig.torsoH, scale: 1.16, rotation: 0, compatibility: 'native', note: 'Circles horns, wings, and rising embers.' };
+    }
+  }
+
+  if (species.id === 'kitsune' || species.silhouette === 'kitsune') {
+    switch (slot) {
+      case 'head':
+        return { slot, x: 0, y: -58 * rig.headH, scale: 0.88, rotation: 2, compatibility: 'adapted', note: 'Nestled neatly between tall shrine-fox ears.' };
+      case 'face':
+        return { slot, x: 0, y: rig.eyeY, scale: 1.02 * Math.max(0.9, eyeSpacing), rotation: 0, compatibility: 'native', note: 'Aligned below crimson mystic forehead mark.' };
+      case 'neck':
+        return { slot, x: 0, y: -36 * rig.torsoH, scale: 1.02, rotation: 0, compatibility: 'native', note: 'Rests atop fluffy cream neck ruff.' };
+      case 'back':
+        return { slot, x: 0, y: -8 * rig.torsoH, scale: 1.06, rotation: 0, compatibility: 'adapted', note: 'Clearance over fanning multi-tail spirit plume.' };
+      case 'hand':
+        return { slot, x: 68 * rig.torsoW, y: 16 * rig.torsoH, scale: 0.88, rotation: -4, compatibility: 'native', note: 'Held gracefully beside fox paw and foxfire.' };
+      case 'aura':
+        return { slot, x: 0, y: -46 * rig.torsoH, scale: 1.14, rotation: 0, compatibility: 'native', note: 'Orbits floating kitsune-bi wisps.' };
+    }
+  }
+
+  if (species.id === 'phoenix' || species.silhouette === 'phoenix') {
+    switch (slot) {
+      case 'head':
+        return { slot, x: 0, y: -62 * rig.headH, scale: 0.86, rotation: 3, compatibility: 'adapted', note: 'Crowned lightly amidst blazing solar plumes.' };
+      case 'face':
+        return { slot, x: 0, y: rig.eyeY, scale: 1.0 * Math.max(0.9, eyeSpacing), rotation: 0, compatibility: 'adapted', note: 'Fitted cleanly above golden firebird beak.' };
+      case 'neck':
+        return { slot, x: 0, y: -34 * rig.torsoH, scale: 0.96, rotation: 0, compatibility: 'native', note: 'Contrasts smoothly with ember chest plumage.' };
+      case 'back':
+        return { slot, x: 0, y: -12 * rig.torsoH, scale: 1.1, rotation: 0, compatibility: 'adapted', note: 'Layered behind sweeping solar fire wings.' };
+      case 'hand':
+        return { slot, x: 80 * rig.torsoW, y: 10 * rig.torsoH, scale: 0.88, rotation: -6, compatibility: 'floating', note: 'Hovers beside flaming pinion tip.' };
+      case 'aura':
+        return { slot, x: 0, y: -46 * rig.torsoH, scale: 1.18, rotation: 0, compatibility: 'native', note: 'Blends into radiant solar halo ring.' };
+    }
+  }
+
+  if (species.id === 'owl' || species.silhouette === 'owl') {
+    switch (slot) {
+      case 'head':
+        return { slot, x: 0, y: -56 * rig.headH, scale: 0.9, rotation: -2, compatibility: 'adapted', note: 'Perches snugly between feathered ear tufts.' };
+      case 'face':
+        return { slot, x: 0, y: rig.eyeY, scale: 1.12 * Math.max(0.92, eyeSpacing), rotation: 0, compatibility: 'native', note: 'Ideal fit across heart-shaped facial disc.' };
+      case 'neck':
+        return { slot, x: 0, y: -32 * rig.torsoH, scale: 1.06, rotation: 0, compatibility: 'native', note: 'Drapes over scalloped owl chest.' };
+      case 'back':
+        return { slot, x: 0, y: -6 * rig.torsoH, scale: 1.08, rotation: 0, compatibility: 'native', note: 'Tucked cleanly behind cozy folded wings.' };
+      case 'hand':
+        return { slot, x: 74 * rig.torsoW, y: 12 * rig.torsoH, scale: 0.88, rotation: 4, compatibility: 'adapted', note: 'Carried neatly beside perched wing.' };
+      case 'aura':
+        return { slot, x: 0, y: -42 * rig.torsoH, scale: 1.08, rotation: 0, compatibility: 'native', note: 'Orbits nocturnal owl silhouette.' };
+    }
+  }
+
+  if (species.id === 'octopus' || species.silhouette === 'octopus') {
+    switch (slot) {
+      case 'head':
+        return { slot, x: 0, y: -60 * rig.headH, scale: 0.98, rotation: -3, compatibility: 'adapted', note: 'Rests playfully atop rounded bulbous mantle.' };
+      case 'face':
+        return { slot, x: 0, y: rig.eyeY, scale: 1.06 * Math.max(0.92, eyeSpacing), rotation: 0, compatibility: 'native', note: 'Fitted cleanly over wide glossy reef eyes.' };
+      case 'neck':
+        return { slot, x: 0, y: 12 * rig.torsoH, scale: 1.04, rotation: 0, compatibility: 'adapted', note: 'Banded cleanly above curling tentacle crown.' };
+      case 'back':
+        return { slot, x: 0, y: -14 * rig.torsoH, scale: 1.06, rotation: 0, compatibility: 'adapted', note: 'Layered behind glowing mantle dome.' };
+      case 'hand':
+        return { slot, x: 88 * rig.torsoW, y: 16 * rig.torsoH, scale: 0.9, rotation: 8, compatibility: 'adapted', note: 'Curled playfully in outer suction-cup arm.' };
+      case 'aura':
+        return { slot, x: 0, y: -32 * rig.torsoH, scale: 1.14, rotation: 0, compatibility: 'native', note: 'Floats around bobbing tidepool arms.' };
+    }
+  }
+
   if (species.id === 'blobSprite' || species.silhouette === 'blob') {
     switch (slot) {
       case 'head':
