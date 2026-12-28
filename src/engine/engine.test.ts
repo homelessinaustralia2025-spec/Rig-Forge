@@ -28,10 +28,16 @@ import {
   SpringPhysicsEngine,
 } from './springPhysics';
 import {
+  buildPropsLibraryJson,
   countEquippedProps,
+  filterPropsForSlot,
+  formatPropPromptsForSlot,
   getAllSlotAnchors,
   getPropById,
+  getPropsForSlot,
+  PROP_CATALOG,
   PROP_SLOTS,
+  PROP_THEMES,
   randomizeEquippedProps,
   resolveEquippedProps,
 } from './propsEngine';
@@ -1070,6 +1076,79 @@ test('buildStandaloneHtmlBundle embeds equipped props and anchors with zero exte
   assert.ok(html.includes('"sprout"'));
   assert.ok(html.includes('"lantern"'));
   assert.ok(!/https?:\/\//i.test(html), 'Exported props HTML bundle must contain zero external URLs');
+});
+
+test('expanded props library ships 84 unique items (10+ new per zone) with themes, fit types, and visual prompts', () => {
+  const legacyIds = [
+    'sprout', 'crown', 'beanie', 'wizardHat', 'halo',
+    'roundSpecs', 'cyberVisor', 'monocle', 'bandaid',
+    'bandana', 'bowtie', 'bellCollar', 'pendant',
+    'cape', 'leafCloak', 'jetpack', 'wings',
+    'lantern', 'mug', 'wand', 'crystal',
+    'fireflies', 'runeRing', 'notes',
+  ];
+
+  // Zero breaking changes to legacy prop IDs
+  for (const id of legacyIds) {
+    assert.ok(getPropById(id), `Legacy prop "${id}" must remain in PROP_CATALOG`);
+  }
+
+  // Total 84 items, unique IDs
+  assert.equal(PROP_CATALOG.length, 84, 'PROP_CATALOG should contain 24 legacy + 60 new = 84 props');
+  const seen = new Set<string>();
+  for (const item of PROP_CATALOG) {
+    assert.ok(!seen.has(item.id), `Duplicate prop id "${item.id}"`);
+    seen.add(item.id);
+    assert.ok(item.label.trim().length > 0, `${item.id} must have a name`);
+    assert.ok(item.tagline.trim().length > 0, `${item.id} must have a description`);
+    assert.ok(item.visualPrompt.trim().length > 20, `${item.id} must have a vivid visualPrompt`);
+    assert.ok(item.fitType.trim().length > 0, `${item.id} must have a fitType`);
+    assert.ok(PROP_THEMES.some((t) => t.id === item.theme), `${item.id} has invalid theme "${item.theme}"`);
+  }
+
+  // Every zone has at least 10 new props and at least 2 of every theme
+  for (const slotMeta of PROP_SLOTS) {
+    const items = getPropsForSlot(slotMeta.id);
+    const newItems = items.filter((i) => !i.isLegacy);
+    assert.equal(newItems.length, 10, `${slotMeta.id} zone must add exactly 10 new props`);
+    for (const theme of PROP_THEMES) {
+      const themed = filterPropsForSlot(slotMeta.id, { theme: theme.id });
+      const themedNew = themed.filter((i) => !i.isLegacy);
+      assert.equal(themedNew.length, 2, `${slotMeta.id} zone must add 2 new ${theme.id} props`);
+    }
+    const promptMd = formatPropPromptsForSlot(slotMeta.id);
+    assert.ok(promptMd.includes('Visual Prompt:'), `${slotMeta.id} prompt export must include visual prompts`);
+  }
+
+  // Search filtering and JSON library export
+  const searchHits = filterPropsForSlot('head', { query: 'koi' });
+  assert.ok(searchHits.some((i) => i.id === 'cryoFishbowl'));
+  const json = JSON.parse(buildPropsLibraryJson());
+  assert.equal(json.totalProps, 84);
+  assert.equal(json.items.length, 84);
+
+  // Offline HTML export with weird expanded props has zero external URLs
+  const weirdDragon = createProfileFromSpecies(
+    BUILTIN_PROFILES[0],
+    BUILTIN_SPECIES.find((s) => s.id === 'dragon')!
+  );
+  weirdDragon.props = {
+    slots: {
+      head: 'neuralJackCrown',
+      face: 'porcelainCrackMask',
+      neck: 'venusTrapRuff',
+      back: 'solarSailArray',
+      hand: 'mimicTeacup',
+      aura: 'koiSpirits',
+    },
+    tintColor: '#22D3EE',
+    scale: 1.0,
+    springLag: true,
+  };
+  const weirdHtml = buildStandaloneHtmlBundle(weirdDragon, { includeEditor: true });
+  assert.ok(weirdHtml.includes('"neuralJackCrown"'));
+  assert.ok(weirdHtml.includes('"koiSpirits"'));
+  assert.ok(!/https?:\/\//i.test(weirdHtml), 'Expanded props HTML bundle must contain zero external URLs');
 });
 
 test('gazeEngine differentiates species presets, tracks cursor with eye-leads-head lag, fires saccades, detects audio peaks, and stays finite', () => {

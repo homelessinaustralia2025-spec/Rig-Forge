@@ -9,6 +9,9 @@ import type {
   RigFrameState,
   SpeciesDefinition,
 } from '../engine/types';
+import { FacePropsExtraSvg, HeadPropsExtraSvg } from './props/HeadFacePropsSvg';
+import { BackPropsExtraSvg, NeckPropsExtraSvg } from './props/NeckBackPropsSvg';
+import { AuraPropsExtraSvg, HandPropsExtraSvg } from './props/HandAuraPropsSvg';
 
 interface PropsSvgLayerProps {
   slot: PropSlotId;
@@ -133,6 +136,9 @@ export function PropsSvgLayer({
           <ellipse rx="32" ry="8.5" fill="none" stroke="#FFF4CE" strokeWidth="3" />
         </g>
       )}
+      {slot === 'head' && (
+        <HeadPropsExtraSvg itemId={itemId} primary={primary} strokeW={strokeW} strokeCol={strokeCol} t={t} hairColor={palette.hair} />
+      )}
 
       {/* ────────── FACE / EYEWEAR ────────── */}
       {slot === 'face' && itemId === 'roundSpecs' && (
@@ -178,6 +184,9 @@ export function PropsSvgLayer({
           <circle cx="7.5" cy="0" r="0.9" fill="#9E7B56" />
         </g>
       )}
+      {slot === 'face' && (
+        <FacePropsExtraSvg itemId={itemId} primary={primary} strokeW={strokeW} strokeCol={strokeCol} t={t} hairColor={palette.hair} />
+      )}
 
       {/* ────────── NECK & COLLAR ────────── */}
       {slot === 'neck' && itemId === 'bandana' && (
@@ -217,6 +226,9 @@ export function PropsSvgLayer({
           <polygon points="0,4 8,16 0,28 -8,16" fill={primary} stroke={strokeCol} strokeWidth={strokeW * 0.75} strokeLinejoin="round" />
           <circle cx="-1" cy="13" r="2.2" fill="#FFFFFF" opacity="0.85" />
         </g>
+      )}
+      {slot === 'neck' && (
+        <NeckPropsExtraSvg itemId={itemId} primary={primary} strokeW={strokeW} strokeCol={strokeCol} t={t} hairColor={palette.hair} />
       )}
 
       {/* ────────── BACK & CAPE ────────── */}
@@ -278,6 +290,9 @@ export function PropsSvgLayer({
           />
         </g>
       )}
+      {slot === 'back' && (
+        <BackPropsExtraSvg itemId={itemId} primary={primary} strokeW={strokeW} strokeCol={strokeCol} t={t} hairColor={palette.hair} />
+      )}
 
       {/* ────────── HAND / ORBIT PROP ────────── */}
       {slot === 'hand' && itemId === 'lantern' && (
@@ -322,6 +337,9 @@ export function PropsSvgLayer({
           <polygon points="0,-24 14,-4 0,24" fill="#FFFFFF" opacity="0.24" />
         </g>
       )}
+      {slot === 'hand' && (
+        <HandPropsExtraSvg itemId={itemId} primary={primary} strokeW={strokeW} strokeCol={strokeCol} t={t} hairColor={palette.hair} />
+      )}
 
       {/* ────────── AURA RING ────────── */}
       {slot === 'aura' && itemId === 'fireflies' && (
@@ -360,6 +378,9 @@ export function PropsSvgLayer({
             <path d="M 3.5 8 L 3.5 -10 Q 12 -9 12 -2" fill="none" stroke={primary} strokeWidth="2.6" strokeLinecap="round" />
           </g>
         </g>
+      )}
+      {slot === 'aura' && (
+        <AuraPropsExtraSvg itemId={itemId} primary={primary} strokeW={strokeW} strokeCol={strokeCol} t={t} hairColor={palette.hair} />
       )}
     </g>
   );

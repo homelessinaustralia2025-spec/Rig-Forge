@@ -403,6 +403,14 @@ export function buildStandaloneHtmlBundle(
       } else if (id === 'runeRing') body = '<g transform="rotate(' + ((t * 16) % 360).toFixed(1) + ')" opacity="0.72"><ellipse rx="108" ry="26" fill="none" stroke="' + col + '" stroke-width="2.2" stroke-dasharray="10 6"/></g>';
       else if (id === 'notes') body = '<g fill="' + col + '"><circle cx="-84" cy="' + (-14 + Math.sin(t * 2.1) * 8).toFixed(1) + '" r="4.5"/><circle cx="76" cy="' + (-28 + Math.cos(t * 1.9) * 8).toFixed(1) + '" r="4.5"/></g>';
     }
+    if (!body && id) {
+      if (slot === 'head') body = '<g transform="translate(0,' + (-16 + Math.sin(t * 2.2) * 2.5).toFixed(1) + ')"><ellipse rx="28" ry="8" fill="' + col + '" fill-opacity="0.32" stroke="' + col + '" stroke-width="2.4"/><polygon points="0,-24 8,-8 0,2 -8,-8" fill="' + col + '" stroke="#1a1d26" stroke-width="1.6"/></g>';
+      else if (slot === 'face') body = '<rect x="-38" y="-10" width="76" height="20" rx="6" fill="' + col + '" fill-opacity="0.28" stroke="' + col + '" stroke-width="2.4"/>';
+      else if (slot === 'neck') body = '<path d="M -32 -4 Q 0 14 32 -4" fill="none" stroke="' + col + '" stroke-width="7" stroke-linecap="round"/><circle cx="0" cy="10" r="6" fill="' + col + '" stroke="#1a1d26" stroke-width="1.4"/>';
+      else if (slot === 'back') body = '<path d="M -52 -24 C -92 -48 -102 22 -52 38 Z" fill="' + col + '" fill-opacity="0.4" stroke="' + col + '" stroke-width="2"/><path d="M 52 -24 C 92 -48 102 22 52 38 Z" fill="' + col + '" fill-opacity="0.4" stroke="' + col + '" stroke-width="2"/>';
+      else if (slot === 'hand') body = '<g transform="translate(0,' + (Math.sin(t * 2.3) * 3).toFixed(1) + ')"><circle r="16" fill="' + col + '" fill-opacity="0.28" stroke="' + col + '" stroke-width="2.2"/><polygon points="0,-16 10,0 0,16 -10,0" fill="' + col + '"/></g>';
+      else if (slot === 'aura') body = '<g transform="rotate(' + ((t * 16) % 360).toFixed(1) + ')" opacity="0.78"><ellipse rx="104" ry="26" fill="none" stroke="' + col + '" stroke-width="2" stroke-dasharray="8 6"/><circle cx="104" cy="0" r="4" fill="' + col + '"/><circle cx="-104" cy="0" r="4" fill="#fff"/></g>';
+    }
     return body ? '<g data-prop-slot="' + slot + '" data-prop-id="' + id + '" transform="translate(' + a.x + ',' + py.toFixed(1) + ') rotate(' + rot.toFixed(1) + ') scale(' + sc.toFixed(2) + ')">' + body + '</g>' : '';
   }
   var ambientCtx = null, ambientGain = null, ambientFilter = null, ambientOn = false;
